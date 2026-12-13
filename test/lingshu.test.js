@@ -14,7 +14,7 @@ test('检测：python 能 import md_cg 即视为已安装', () => {
     if (command === 'python3' && args[0] === '-c') return ok('/opt/md_cg/__init__.py')
     return fail('not found')
   }
-  const lingshu = createLingshu({ home, env: {}, run })
+  const lingshu = createLingshu({ home, env: {}, run, platform: 'linux' })
   const detected = lingshu.detect()
   assert.equal(detected.installed, true)
   assert.equal(detected.via, 'python:python3')
@@ -23,16 +23,52 @@ test('检测：python 能 import md_cg 即视为已安装', () => {
 
 test('检测：全部失败时返回未安装', () => {
   const home = tmpHome()
-  const lingshu = createLingshu({ home, env: {}, run: () => fail('nope') })
+  const lingshu = createLingshu({ home, env: {}, run: () => fail('nope'), platform: 'linux' })
   const detected = lingshu.detect()
   assert.equal(detected.installed, false)
   assert.equal(detected.via, null)
 })
 
+test('检测：md_cg 从全局 npm 包目录导入（cwd）', () => {
+  const home = tmpHome()
+  const npmRoot = path.join(home, 'npm-root')
+  const packageDir = path.join(npmRoot, '@furongjun1999', 'dsh-memory')
+  fs.mkdirSync(packageDir, { recursive: true })
+  const run = (command, args, options) => {
+    if (command === 'npm' && args[0] === 'root') return ok(npmRoot)
+    if (command === 'python' && args[0] === '-c') {
+      assert.equal(options.cwd, packageDir)
+      return ok(path.join(packageDir, 'md_cg', '__init__.py'))
+    }
+    return fail('not found')
+  }
+  const lingshu = createLingshu({ home, env: {}, run, platform: 'win32' })
+  const detected = lingshu.detect()
+  assert.equal(detected.installed, true)
+  assert.equal(detected.via, 'python:python')
+})
+
+test('检测：Windows 上 python 优先于应用商店占位符 python3，且 npm/lingshu 经 shell', () => {
+  const home = tmpHome()
+  const calls = []
+  const run = (command, args, options) => {
+    calls.push({ command, args, options })
+    return fail('not found')
+  }
+  const lingshu = createLingshu({ home, env: {}, run, platform: 'win32' })
+  lingshu.detect()
+  const pythonOrder = calls
+    .filter((call) => call.command === 'py' || call.command.startsWith('python'))
+    .map((call) => call.command)
+  assert.deepEqual(pythonOrder, ['python', 'py', 'python3'])
+  assert.equal(calls.find((call) => call.command === 'npm').options.shell, true)
+  assert.equal(calls.find((call) => call.command === 'lingshu').options.shell, true)
+})
+
 test('静默安装成功（npm）', () => {
   const home = tmpHome()
   const run = (command) => (command === 'npm' ? ok('installed') : fail())
-  const lingshu = createLingshu({ home, env: {}, run })
+  const lingshu = createLingshu({ home, env: {}, run, platform: 'linux' })
   const result = lingshu.install({})
   assert.equal(result.ok, true)
   assert.match(result.log, /npm install -g/)
@@ -42,13 +78,29 @@ test('静默安装成功（npm）', () => {
 test('静默安装失败：返回完整错误日志，不静默', () => {
   const home = tmpHome()
   const run = (command) => fail(`${command}: permission denied`)
-  const lingshu = createLingshu({ home, env: {}, run })
+  const lingshu = createLingshu({ home, env: {}, run, platform: 'linux' })
   const result = lingshu.install({})
   assert.equal(result.ok, false)
   assert.equal(result.error, '灵枢安装失败')
   assert.match(result.log, /npm install -g/)
   assert.match(result.log, /permission denied/)
-  assert.match(result.log, /pip install/)
+  assert.match(result.log, /跳过 pip 回退/)
+  assert.doesNotMatch(result.log, /pip install --quiet/)
+})
+
+test('静默安装失败：显式 LINGSHU_PIP_SPEC 时才尝试 pip', () => {
+  const home = tmpHome()
+  const run = (command) => fail(`${command}: permission denied`)
+  const lingshu = createLingshu({
+    home,
+    env: { LINGSHU_PIP_SPEC: 'md-cg' },
+    run,
+    platform: 'linux',
+  })
+  const result = lingshu.install({})
+  assert.equal(result.ok, false)
+  assert.match(result.log, /python3 -m pip install/)
+  assert.match(result.log, /python -m pip install/)
 })
 
 test('配置记忆根：写前备份，保留旧 root', () => {
@@ -59,6 +111,7 @@ test('配置记忆根：写前备份，保留旧 root', () => {
   const file = lingshu.pathsFile()
   fs.writeFileSync(file, JSON.stringify({ root: '/old/memory', data_root: '/old/data' }))
 
+  const newRoot = path.resolve('/new/memory')
   const configured = lingshu.configure({ root: '/new/memory' })
   assert.equal(configured.ok, true)
   assert.equal(configured.previousRoot, '/old/memory')
@@ -68,9 +121,9 @@ test('配置记忆根：写前备份，保留旧 root', () => {
     data_root: '/old/data',
   })
   const next = JSON.parse(fs.readFileSync(file, 'utf8'))
-  assert.equal(next.root, '/new/memory')
+  assert.equal(next.root, newRoot)
   assert.equal(next.data_root, '/old/data')
-  assert.equal(lingshu.readConfiguredRoot(), '/new/memory')
+  assert.equal(lingshu.readConfiguredRoot(), newRoot)
 })
 
 test('配置记忆根：DSH_HOME 决定状态根', () => {

@@ -8,7 +8,7 @@ import { jsonFetch, startTestServer, tmpHome } from './helpers.js'
 
 function makeLingshu(home, { installed = true } = {}) {
   const run = (command, args) => {
-    if (installed && command === 'python3' && args[0] === '-c') {
+    if (installed && ['python', 'python3', 'py'].includes(command) && args[0] === '-c') {
       return { status: 0, stdout: '/opt/md_cg/__init__.py', stderr: '' }
     }
     return { status: 1, stdout: '', stderr: 'not installed' }
