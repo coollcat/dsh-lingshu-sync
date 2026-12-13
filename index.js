@@ -210,6 +210,16 @@ export function apply(ctx, config = {}) {
           return
         }
 
+        if (pathname === '/api/plugin/plugin-sync/reset' && req.method === 'POST') {
+          const body = await readJson(req)
+          try {
+            sendJson(res, 200, { ok: true, pluginSync: pluginSync.reset(body) })
+          } catch (error) {
+            sendJson(res, 400, { ok: false, error: error.message, pluginSync: pluginSync.snapshot() })
+          }
+          return
+        }
+
         if (pathname === '/api/plugin/plugin-sync/apply-package' && req.method === 'POST') {
           const body = await readJson(req)
           try {

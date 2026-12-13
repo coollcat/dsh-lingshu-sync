@@ -426,3 +426,37 @@ test('安装对端插件包：校验哈希、备份旧目录并更新 profile �
   assert.ok(pkg.dsh.profile.bundles.includes('dsh-fairy-skin'))
   assert.equal(sync.snapshot().pending.length, 0)
 })
+
+test('重置：清除分类/已选/已见记录，回到待确认', () => {
+  const { dir: profile } = makeProfile()
+  const syncRoot = tmpDir('lingshu-sync-root-')
+  const stateDir = tmpDir('lingshu-state-')
+  const sync = createPluginSync({
+    stateDir,
+    syncRoot,
+    profileDir: profile,
+    deviceName: '测试机',
+    deviceId: 'ps_test',
+    settings: makeSettings(),
+    now: () => 2000,
+  })
+  sync.update({
+    pluginId: 'dsh-fairy-skin',
+    category: 'sync',
+    confirmed: true,
+    values: { theme: 'light' },
+  })
+  assert.equal(
+    sync.snapshot().plugins.find((plugin) => plugin.id === 'dsh-fairy-skin').categorySource,
+    'manual',
+  )
+  const after = sync.reset({ pluginId: 'dsh-fairy-skin' })
+  assert.notEqual(
+    after.plugins.find((plugin) => plugin.id === 'dsh-fairy-skin').categorySource,
+    'manual',
+  )
+
+  sync.update({ pluginId: '@furongjun1999/dsh-memory', category: 'no-sync', confirmed: true })
+  sync.reset()
+  assert.ok(sync.snapshot().plugins.every((plugin) => plugin.categorySource !== 'manual'))
+})

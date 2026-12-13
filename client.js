@@ -102,6 +102,10 @@ window.__ModuleLoader__.load({
       rewriteWarning: '在本机接入会改写灵枢记忆根（写前自动备份）。',
       statusLabel: '状态',
       notConfigured: '（未配置）',
+      reset: '重置',
+      confirmReset: '确认重置',
+      resetAll: '重置全部',
+      resetDone: '已重置，可重新确认',
       onboardTitle: '欢迎使用灵枢同步',
       onboardWelcome: '先完成引导，之后可随时在插件页调整。',
       onboardStepSync: '同步',
@@ -129,7 +133,7 @@ window.__ModuleLoader__.load({
       onboardConnectHint: '选择这台设备作为核心，还是接入其他设备。',
       onboardCreate: '作为核心',
       onboardJoin: '接入设备',
-      onboardRestart: '重新引导',
+      onboardRestart: '重置引导',
       onboardDone: '引导完成',
       sectionConnect: '连接与配对',
       createConnection: '创建连接',
@@ -279,6 +283,10 @@ window.__ModuleLoader__.load({
       rewriteWarning: 'Joining rewrites this machine’s Lingshu memory root (backed up first).',
       statusLabel: 'Status',
       notConfigured: 'Not configured',
+      reset: 'Reset',
+      confirmReset: 'Confirm reset',
+      resetAll: 'Reset all',
+      resetDone: 'Reset; you can confirm again',
       onboardTitle: 'Welcome to Lingshu sync',
       onboardWelcome: 'Finish the setup once; you can change everything later on this page.',
       onboardStepSync: 'Sync',
@@ -306,7 +314,7 @@ window.__ModuleLoader__.load({
       onboardConnectHint: 'Choose whether this device is the core or joins another device.',
       onboardCreate: 'As core',
       onboardJoin: 'Join device',
-      onboardRestart: 'Run setup again',
+      onboardRestart: 'Reset setup',
       onboardDone: 'Setup complete',
       sectionConnect: 'Connection & pairing',
       createConnection: 'Create connection',
@@ -1357,7 +1365,7 @@ window.__ModuleLoader__.load({
       return parts.join(' · ')
     }
 
-    function PluginSyncPanel({ t, sync, onUpdate, onApply, onApplyPackage }) {
+    function PluginSyncPanel({ t, sync, onUpdate, onApply, onApplyPackage, onReset }) {
       const [draft, setDraft] = useState({})
       const [packageDraft, setPackageDraft] = useState({})
       const [busy, setBusy] = useState('')
@@ -1442,6 +1450,18 @@ window.__ModuleLoader__.load({
           await onUpdate({ pluginId: plugin.id, values })
           setDraft((current) => ({ ...current, [plugin.id]: {} }))
           show(t('syncSaved'))
+        })
+
+      const resetPlugin = (plugin) =>
+        run(`reset:${plugin.id}`, async () => {
+          await onReset({ pluginId: plugin.id })
+          show(t('resetDone'))
+        })
+
+      const resetAll = () =>
+        run('reset-all', async () => {
+          await onReset({})
+          show(t('resetDone'))
         })
 
       const applyPeer = (pluginId, deviceId) =>
@@ -1548,6 +1568,14 @@ window.__ModuleLoader__.load({
           { className: 'lsync-section-head' },
           h('h3', { className: 'lsync-section-title' }, t('sectionPlugins')),
           h('span', { className: 'lsync-pill' }, summaryText),
+          h(ConfirmButton, {
+            t,
+            label: t('resetAll'),
+            confirmLabel: t('confirmReset'),
+            className: 'lsync-btn subtle',
+            disabled: Boolean(busy),
+            onConfirm: resetAll,
+          }),
           hiddenPending > 0
             ? h(
                 'button',
@@ -1589,7 +1617,19 @@ window.__ModuleLoader__.load({
                         }`,
                       ),
                     ),
-                    h('span', { className: categoryClass(plugin.category) }, plugin.categoryLabel),
+                    h(
+                      'div',
+                      { className: 'lsync-row' },
+                      h('span', { className: categoryClass(plugin.category) }, plugin.categoryLabel),
+                      h(ConfirmButton, {
+                        t,
+                        label: t('reset'),
+                        confirmLabel: t('confirmReset'),
+                        className: 'lsync-btn subtle',
+                        disabled: Boolean(busy),
+                        onConfirm: () => resetPlugin(plugin),
+                      }),
+                    ),
                   ),
                   plugin.showPending
                     ? h(
@@ -1976,6 +2016,15 @@ window.__ModuleLoader__.load({
         return payload.result
       }
 
+      const resetPluginSync = async (body) => {
+        const payload = await request('/api/plugin/plugin-sync/reset', {
+          method: 'POST',
+          body: JSON.stringify(body ?? {}),
+        })
+        setStatus((current) => (current ? { ...current, pluginSync: payload.pluginSync } : current))
+        return payload.pluginSync
+      }
+
       const applyPluginPackage = async (body) => {
         const payload = await request('/api/plugin/plugin-sync/apply-package', {
           method: 'POST',
@@ -2032,6 +2081,7 @@ window.__ModuleLoader__.load({
             onUpdate: updatePluginSync,
             onApply: applyPluginSync,
             onApplyPackage: applyPluginPackage,
+            onReset: resetPluginSync,
           }),
           h(ConnectPanel, { t, status }),
           h(
