@@ -94,13 +94,11 @@ export function apply(ctx, config = {}) {
   const router = createApiRouter({ registry, memory, mountPath: MOUNT_PATH })
   router.startTicker()
 
-  const agent =
-    role === 'desktop'
-      ? createAgent({
-          stateDir: path.join(dataDir, 'agent'),
-          syncRoot,
-        })
-      : null
+  // 双向：任何实例都同时具备「核心」（生成链接/提供记忆接口）与「接入」（使用链接）能力。
+  const agent = createAgent({
+    stateDir: path.join(dataDir, 'agent'),
+    syncRoot,
+  })
 
   ctx.logger?.info?.(`[lingshu-sync] role=${role} data=${dataDir} memory=${memoryRoot}`)
 
@@ -122,16 +120,12 @@ export function apply(ctx, config = {}) {
             profiles: registry.getProfiles(),
             memoryRoot,
             syncRoot,
-            agent: agent ? agent.snapshot() : null,
+            agent: agent.snapshot(),
           })
           return
         }
 
         if (pathname === '/api/plugin/connect' && req.method === 'POST') {
-          if (!agent) {
-            sendJson(res, 400, { ok: false, error: '当前是 Web 端，不能执行桌面连接' })
-            return
-          }
           const body = await readJson(req)
           try {
             const snapshot = await agent.connect(body)
@@ -143,11 +137,18 @@ export function apply(ctx, config = {}) {
         }
 
         if (pathname === '/api/plugin/disconnect' && req.method === 'POST') {
-          if (!agent) {
-            sendJson(res, 400, { ok: false, error: '当前是 Web 端，没有桌面连接' })
-            return
+          const body = await readJson(req)
+          sendJson(res, 200, { ok: true, agent: await agent.disconnect(body.peerId) })
+          return
+        }
+
+        if (pathname === '/api/plugin/resume' && req.method === 'POST') {
+          const body = await readJson(req)
+          try {
+            sendJson(res, 200, { ok: true, agent: await agent.resume(body.peerId) })
+          } catch (error) {
+            sendJson(res, 400, { ok: false, error: error.message, agent: agent.snapshot() })
           }
-          sendJson(res, 200, { ok: true, agent: await agent.disconnect() })
           return
         }
 
@@ -159,7 +160,7 @@ export function apply(ctx, config = {}) {
     return () => {
       disposeRoute()
       router.close()
-      if (agent) void agent.disconnect()
+      void agent.disconnectAll()
     }
   }, 'lingshu-sync: routes')
 }

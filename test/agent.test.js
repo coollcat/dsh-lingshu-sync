@@ -153,3 +153,46 @@ test('通过一次性配对链接连接，且同一链接不能复用', async ()
     await t.close()
   }
 })
+
+test('去中心化：同一设备可同时接入两个核心，断开一个不影响另一个', async () => {
+  const a = await startTestServer()
+  const b = await startTestServer()
+  try {
+    for (const server of [a, b]) {
+      await jsonFetch(`${server.baseUrl}/api/profiles/lan`, {
+        method: 'PUT',
+        body: JSON.stringify({ baseUrl: server.baseUrl }),
+      })
+    }
+    const home = tmpHome()
+    const agent = createAgent({ home, lingshu: makeLingshu(home) })
+    const linkA = (await jsonFetch(`${a.baseUrl}/api/pairing`, {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'lan', profile: { baseUrl: a.baseUrl } }),
+    })).payload.pairing.link
+    const linkB = (await jsonFetch(`${b.baseUrl}/api/pairing`, {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'lan', profile: { baseUrl: b.baseUrl } }),
+    })).payload.pairing.link
+
+    await agent.connect({ deviceName: '网状节点', link: linkA })
+    const snap = await agent.connect({ deviceName: '网状节点', link: linkB })
+    assert.equal(snap.peers.length, 2)
+    assert.equal(snap.status, '已连接')
+
+    const devicesA = (await jsonFetch(`${a.baseUrl}/api/devices`)).payload.devices
+    const devicesB = (await jsonFetch(`${b.baseUrl}/api/devices`)).payload.devices
+    assert.equal(devicesA.length, 1)
+    assert.equal(devicesB.length, 1)
+    assert.equal(devicesA[0].name, '网状节点')
+
+    await agent.disconnect(snap.peers[0].id)
+    const after = agent.snapshot()
+    assert.equal(after.peers.length, 1)
+    assert.equal(after.status, '已连接')
+    await agent.disconnect()
+  } finally {
+    await a.close()
+    await b.close()
+  }
+})

@@ -18,10 +18,10 @@ window.__ModuleLoader__.load({
     const zh = {
       title: '灵枢同步',
       loading: '正在加载…',
-      webSide: 'Web 端',
-      desktopSide: '桌面端',
-      webLead: '生成一次性配对链接，等待桌面端接入。',
-      desktopLead: '粘贴 Web 端的配对链接，自动检测、安装并配置灵枢。',
+      webSide: '核心端',
+      desktopSide: '接入端',
+      webLead: '生成一次性配对链接，等待其他设备接入。',
+      desktopLead: '粘贴核心端生成的配对链接，自动检测、安装并配置灵枢。',
       mode: '连接模式',
       modeHint: '先选模式并填写参数，再生成一次性配对链接。',
       ssh: 'SSH',
@@ -42,7 +42,7 @@ window.__ModuleLoader__.load({
       saveParams: '仅保存参数',
       saved: '参数已保存',
       pairingTitle: '一次性配对链接',
-      pairingHint: '在桌面端插件中粘贴此链接；配对成功后立即失效。',
+      pairingHint: '在其他设备的「接入」页粘贴此链接；配对成功后立即失效。',
       copy: '复制',
       copied: '已复制',
       expires: '有效期至',
@@ -52,7 +52,7 @@ window.__ModuleLoader__.load({
       used: '配对链接已被使用，请重新生成',
       devices: '已连接设备',
       deviceCount: '{n} 台',
-      empty: '暂无设备，等待桌面端配对…',
+      empty: '暂无设备，等待其他设备接入…',
       colName: '设备名称',
       colType: '设备类型',
       colOnline: '上线时间',
@@ -82,15 +82,24 @@ window.__ModuleLoader__.load({
       nameRequired: '请先为设备设定名称',
       linkRequired: '请粘贴 Web 端生成的配对链接',
       memoryRoot: 'Web 端记忆目录',
+      tabCreate: '作为核心（生成链接）',
+      tabUse: '接入其他设备（使用链接）',
+      topologyHint: '中心化：一台核心生成链接，其余设备接入；去中心化：每台设备都生成并接入对方的链接，形成网状。',
+      peers: '已接入的对端',
+      peerCount: '{n} 个对端',
+      peerLabel: '对端',
+      reconnect: '重连',
+      noPeers: '尚未接入任何对端。',
+      rewriteWarning: '在本机接入会改写灵枢记忆根（写前自动备份）。',
     }
 
     const en = {
       title: 'Lingshu sync',
       loading: 'Loading…',
-      webSide: 'Web side',
-      desktopSide: 'Desktop side',
-      webLead: 'Create a one-time pairing link and wait for a desktop.',
-      desktopLead: 'Paste the pairing link from the Web side; Lingshu is detected, installed, and configured automatically.',
+      webSide: 'Core side',
+      desktopSide: 'Joining side',
+      webLead: 'Create a one-time pairing link and wait for other devices to join.',
+      desktopLead: 'Paste the pairing link from the core device; Lingshu is detected, installed, and configured automatically.',
       mode: 'Connection mode',
       modeHint: 'Pick a mode, fill its parameters, then create a one-time pairing link.',
       ssh: 'SSH',
@@ -111,7 +120,7 @@ window.__ModuleLoader__.load({
       saveParams: 'Save parameters only',
       saved: 'Parameters saved',
       pairingTitle: 'One-time pairing link',
-      pairingHint: 'Paste it in the desktop plugin; it becomes invalid after the first pairing.',
+      pairingHint: 'Paste it on another device’s Join tab; it becomes invalid after the first pairing.',
       copy: 'Copy',
       copied: 'Copied',
       expires: 'Expires',
@@ -121,7 +130,7 @@ window.__ModuleLoader__.load({
       used: 'This pairing link was already used; create a new one',
       devices: 'Connected devices',
       deviceCount: '{n}',
-      empty: 'No devices yet; waiting for a desktop to pair…',
+      empty: 'No devices yet; waiting for a device to join…',
       colName: 'Device name',
       colType: 'Type',
       colOnline: 'Online since',
@@ -151,6 +160,15 @@ window.__ModuleLoader__.load({
       nameRequired: 'Set a device name first',
       linkRequired: 'Paste the pairing link from the Web side',
       memoryRoot: 'Web memory directory',
+      tabCreate: 'As core (create link)',
+      tabUse: 'Join another device (use link)',
+      topologyHint: 'Centralized: one core creates links and the rest join. Decentralized: every device creates and joins the others’ links, forming a mesh.',
+      peers: 'Joined peers',
+      peerCount: '{n}',
+      peerLabel: 'Peer',
+      reconnect: 'Reconnect',
+      noPeers: 'No peers joined yet.',
+      rewriteWarning: 'Joining rewrites this machine’s Lingshu memory root (backed up first).',
     }
 
     const STYLES = `
@@ -197,6 +215,9 @@ window.__ModuleLoader__.load({
       .lsync-facts dt { color: var(--dsw-alias-label-secondary); font-size: 12px; }
       .lsync-facts dd { margin: 0; font-size: 13px; word-break: break-all; }
       .lsync-logs { margin: 0; padding: 10px 12px; background: var(--dsw-alias-bg-base); border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; max-height: 240px; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; white-space: pre-wrap; color: var(--dsw-alias-label-secondary); }
+      .lsync-tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+      .lsync-tab { font: inherit; font-size: 13.5px; padding: 8px 12px; border: none; border-bottom: 2px solid transparent; background: transparent; color: var(--dsw-alias-label-secondary); cursor: pointer; }
+      .lsync-tab.active { color: var(--dsw-alias-label-primary); border-bottom-color: var(--dsw-alias-brand-primary); font-weight: 600; }
       .lsync-pill { font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); }
       .lsync-pill.connected { color: var(--dsw-alias-state-success-primary); }
       .lsync-pill.configured { color: var(--dsw-alias-state-warn-primary); }
@@ -450,16 +471,15 @@ window.__ModuleLoader__.load({
 
     function DesktopPanel({ t, status }) {
       const agent = status.agent ?? {}
+      const peers = agent.peers ?? []
       const [name, setName] = useState(agent.deviceName ?? '')
       const [link, setLink] = useState('')
-      const [server, setServer] = useState(agent.serverUrl ?? '')
       const [busy, setBusy] = useState(false)
       const [hint, setHint] = useState('')
 
       useEffect(() => {
         if (!name && agent.deviceName) setName(agent.deviceName)
-        if (!server && agent.serverUrl) setServer(agent.serverUrl)
-      }, [agent.deviceName, agent.serverUrl])
+      }, [agent.deviceName])
 
       const connect = async () => {
         if (!name.trim()) {
@@ -475,11 +495,7 @@ window.__ModuleLoader__.load({
         try {
           await request('/api/plugin/connect', {
             method: 'POST',
-            body: JSON.stringify({
-              deviceName: name.trim(),
-              link: link.trim(),
-              serverUrl: server.trim() || undefined,
-            }),
+            body: JSON.stringify({ deviceName: name.trim(), link: link.trim() }),
           })
           setHint('')
           setLink('')
@@ -490,9 +506,9 @@ window.__ModuleLoader__.load({
         }
       }
 
-      const disconnect = async () => {
+      const act = async (route, peerId) => {
         try {
-          await request('/api/plugin/disconnect', { method: 'POST', body: '{}' })
+          await request(route, { method: 'POST', body: JSON.stringify({ peerId }) })
         } catch (error) {
           setHint(error.message)
         }
@@ -515,6 +531,7 @@ window.__ModuleLoader__.load({
           h('span', { className: pillClass }, agent.statusLabel || t('idle')),
         ),
         h('p', { className: 'lsync-sub' }, t('desktopLead')),
+        status.role === 'web' ? h('div', { className: 'lsync-warn' }, t('rewriteWarning')) : null,
         h(Card, null,
           h('div', { className: 'lsync-grid' },
             h(Field, {
@@ -530,29 +547,57 @@ window.__ModuleLoader__.load({
               placeholder: t('pairingLinkPlaceholder'),
               onChange: (event) => setLink(event.target.value),
             }),
-            h(Field, {
-              label: t('serverAddress'),
-              value: server,
-              placeholder: 'https://example.com',
-              onChange: (event) => setServer(event.target.value),
-            }),
           ),
           h('div', { className: 'lsync-row' },
             h('button', { className: 'lsync-btn primary', type: 'button', disabled: busy, onClick: connect }, busy ? t('connecting') : t('connect')),
-            h('button', { className: 'lsync-btn', type: 'button', onClick: disconnect }, t('disconnect')),
             hint ? h('span', { className: 'lsync-hint' }, hint) : null,
           ),
         ),
         h(Card, null,
-          h('h3', { className: 'lsync-card-title' }, t('statusTitle')),
+          h('div', { className: 'lsync-row' },
+            h('h3', { className: 'lsync-card-title' }, t('peers')),
+            h('span', { className: 'lsync-pill' }, t('peerCount').replace('{n}', String(peers.length))),
+          ),
+          peers.length
+            ? h('div', { className: 'lsync-table-wrap' },
+                h('table', { className: 'lsync-table' },
+                  h('thead', null, h('tr', null,
+                    h('th', null, t('peerLabel')),
+                    h('th', null, t('colMode')),
+                    h('th', null, t('colLatency')),
+                    h('th', null, t('colStatus')),
+                    h('th', null, ''),
+                  )),
+                  h('tbody', null, peers.map((peer) =>
+                    h('tr', { key: peer.id },
+                      h('td', { className: 'lsync-mono' }, peer.label || peer.baseUrl),
+                      h('td', null, peer.mode === 'ssh' ? t('modeSsh') : peer.mode === 'lan' ? t('modeLan') : t('modePublic')),
+                      h('td', { className: 'lsync-mono' }, peer.latencyMs == null ? '—' : `${peer.latencyMs} ms`),
+                      h('td', null,
+                        h('span', { className: `lsync-dot ${peer.status === 'connected' ? 'online' : ''}` }),
+                        h('span', { className: peer.status === 'connected' ? 'lsync-status-online' : 'lsync-status-offline' }, peer.statusLabel),
+                      ),
+                      h('td', null,
+                        h('div', { className: 'lsync-row' },
+                          peer.status !== 'connected'
+                            ? h('button', { className: 'lsync-btn', type: 'button', onClick: () => act('/api/plugin/resume', peer.id) }, t('reconnect'))
+                            : null,
+                          h('button', { className: 'lsync-btn', type: 'button', onClick: () => act('/api/plugin/disconnect', peer.id) }, t('disconnect')),
+                        ),
+                      ),
+                    ),
+                  )),
+                ),
+              )
+            : h('div', { className: 'lsync-hint' }, t('noPeers')),
+          agent.lastError ? h('div', { className: 'lsync-error' }, agent.lastError) : null,
+        ),
+        h(Card, null,
           h('dl', { className: 'lsync-facts' },
             h('div', null, h('dt', null, t('deviceName')), h('dd', null, agent.deviceName || '—')),
-            h('div', null, h('dt', null, t('colMode')), h('dd', null, agent.modeLabel || '—')),
-            h('div', null, h('dt', null, t('latency')), h('dd', null, agent.latencyMs == null ? '—' : `${agent.latencyMs} ms`)),
             h('div', null, h('dt', null, t('syncRoot')), h('dd', { className: 'lsync-mono' }, agent.syncRoot || '—')),
             h('div', null, h('dt', null, t('lingshuRoot')), h('dd', { className: 'lsync-mono' }, agent.lingshu?.configuredRoot || '（未配置）')),
           ),
-          agent.lastError ? h('div', { className: 'lsync-error' }, agent.lastError) : null,
         ),
         h(Card, null,
           h('h3', { className: 'lsync-card-title' }, t('logs')),
@@ -564,6 +609,7 @@ window.__ModuleLoader__.load({
     function Section({ t }) {
       const [status, setStatus] = useState(null)
       const [error, setError] = useState('')
+      const [tab, setTab] = useState(null)
 
       useEffect(() => {
         let alive = true
@@ -596,13 +642,27 @@ window.__ModuleLoader__.load({
       if (!status) {
         return h('div', { className: 'lsync-root' }, h('style', null, STYLES), h('div', { className: 'lsync-meta' }, t('loading')))
       }
+      const activeTab = tab ?? (status.role === 'desktop' ? 'use' : 'create')
       return h(
         'div',
         null,
         h('style', null, STYLES),
-        status.role === 'desktop'
-          ? h(DesktopPanel, { t, status })
-          : h(WebPanel, { t, status }),
+        h('div', { className: 'lsync-root' },
+          h('div', { className: 'lsync-tabs', role: 'tablist' },
+            h('button', {
+              type: 'button', role: 'tab', 'aria-selected': String(activeTab === 'create'),
+              className: `lsync-tab${activeTab === 'create' ? ' active' : ''}`,
+              onClick: () => setTab('create'),
+            }, t('tabCreate')),
+            h('button', {
+              type: 'button', role: 'tab', 'aria-selected': String(activeTab === 'use'),
+              className: `lsync-tab${activeTab === 'use' ? ' active' : ''}`,
+              onClick: () => setTab('use'),
+            }, t('tabUse')),
+          ),
+          h('p', { className: 'lsync-hint' }, t('topologyHint')),
+          activeTab === 'create' ? h(WebPanel, { t, status }) : h(DesktopPanel, { t, status }),
+        ),
       )
     }
 
