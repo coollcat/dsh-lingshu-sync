@@ -11,6 +11,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { createAgent } from './lib/agent.js'
 import { createMemoryService } from './lib/memory.js'
+import { createPluginSync } from './lib/plugin-sync.js'
 import { createRegistry } from './lib/registry.js'
 import { createApiRouter, readJson, sendJson } from './server/server.js'
 
@@ -38,7 +39,7 @@ function authPolicy(request) {
 
 export const inject = ['webServer']
 
-const CONFIG_KEYS = new Set(['role', 'dataDir', 'memoryRoot', 'syncRoot', 'serverUrl'])
+const CONFIG_KEYS = new Set(['role', 'dataDir', 'memoryRoot', 'syncRoot', 'serverUrl', 'profileDir'])
 
 /**
  * Cordis 用 Standard Schema 校验配置（`Config['~standard'].validate`）。
@@ -60,7 +61,7 @@ export const Config = {
       if (!['auto', 'web', 'desktop'].includes(role)) {
         return { issues: [{ message: 'role 必须是 auto、web 或 desktop' }] }
       }
-      for (const key of ['dataDir', 'memoryRoot', 'syncRoot', 'serverUrl']) {
+      for (const key of ['dataDir', 'memoryRoot', 'syncRoot', 'serverUrl', 'profileDir']) {
         if (input[key] !== undefined && typeof input[key] !== 'string') {
           return { issues: [{ message: `${key} 必须是字符串` }] }
         }
@@ -77,7 +78,7 @@ function resolveRole(configured) {
 
 /**
  * @param {import('@deepseek-ai/cordis').Context} ctx
- * @param {{role?:string,dataDir?:string,memoryRoot?:string,syncRoot?:string,serverUrl?:string}} config
+ * @param {{role?:string,dataDir?:string,memoryRoot?:string,syncRoot?:string,serverUrl?:string,profileDir?:string}} config
  */
 export function apply(ctx, config = {}) {
   const role = resolveRole(config.role)
@@ -99,6 +100,26 @@ export function apply(ctx, config = {}) {
     stateDir: path.join(dataDir, 'agent'),
     syncRoot,
   })
+  const pluginSync = createPluginSync({
+    stateDir: path.join(dataDir, 'agent'),
+    syncRoot,
+    memoryRoot,
+    profileDir:
+      config.profileDir ||
+      process.env.DSH_PROFILE_DIR ||
+      path.join(home, '.dsh', 'profiles', process.env.DSH_PROFILE || role),
+    getDeviceName: () => agent.getConfig()?.deviceName,
+    getSettings: () => ctx.get('settings'),
+  })
+  agent.log(
+    `插件已加载：role=${role}，profile=${config.profileDir || process.env.DSH_PROFILE_DIR || 'auto'}，state=${path.join(dataDir, 'agent')}，已保存对端 ${agent.snapshot().peerCount} 个`,
+  )
+  const pluginSyncState = pluginSync.snapshot()
+  agent.log(
+    `插件同步：settings=${pluginSyncState.settingsAvailable}，插件 ${pluginSyncState.summary.total}，需同步 ${pluginSyncState.summary.sync}，待确认 ${pluginSyncState.summary.pending}`,
+  )
+  // 插件重载/DSH 重启后自动恢复已保存的对端；失败只标记错误，不删除配置。
+  void agent.resumeAll()
 
   ctx.logger?.info?.(`[lingshu-sync] role=${role} data=${dataDir} memory=${memoryRoot}`)
 
@@ -121,7 +142,45 @@ export function apply(ctx, config = {}) {
             memoryRoot,
             syncRoot,
             agent: agent.snapshot(),
+            pluginSync: pluginSync.snapshot(),
           })
+          return
+        }
+
+        if (pathname === '/api/plugin/plugin-sync' && (req.method ?? 'GET') === 'GET') {
+          sendJson(res, 200, { ok: true, pluginSync: pluginSync.snapshot() })
+          return
+        }
+
+        if (pathname === '/api/plugin/plugin-sync' && req.method === 'PUT') {
+          const body = await readJson(req)
+          try {
+            sendJson(res, 200, { ok: true, pluginSync: pluginSync.update(body) })
+          } catch (error) {
+            sendJson(res, 400, { ok: false, error: error.message })
+          }
+          return
+        }
+
+        if (pathname === '/api/plugin/plugin-sync/apply' && req.method === 'POST') {
+          const body = await readJson(req)
+          try {
+            const result = await pluginSync.apply(body)
+            sendJson(res, 200, { ok: true, result, pluginSync: pluginSync.snapshot() })
+          } catch (error) {
+            sendJson(res, 400, { ok: false, error: error.message, pluginSync: pluginSync.snapshot() })
+          }
+          return
+        }
+
+        if (pathname === '/api/plugin/plugin-sync/apply-package' && req.method === 'POST') {
+          const body = await readJson(req)
+          try {
+            const result = await pluginSync.applyPackage(body)
+            sendJson(res, 200, { ok: true, result, pluginSync: pluginSync.snapshot() })
+          } catch (error) {
+            sendJson(res, 400, { ok: false, error: error.message, pluginSync: pluginSync.snapshot() })
+          }
           return
         }
 
@@ -172,7 +231,7 @@ export function apply(ctx, config = {}) {
     return () => {
       disposeRoute()
       router.close()
-      void agent.disconnectAll()
+      void agent.shutdown()
     }
   }, 'lingshu-sync: routes')
 }

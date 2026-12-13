@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "灵枢同步",
+    "title": "dsh同步",
     "description": "用一次性配对链接把两台设备连起来，并自动检测、安装、配置灵枢记忆。",
     "detail": "docs/DETAIL.md"
   }
