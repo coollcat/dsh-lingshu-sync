@@ -509,6 +509,8 @@ window.__ModuleLoader__.load({
       .lsync-choice strong { font-size: 13.5px; }
       .lsync-choice span { color: var(--dsw-alias-label-secondary); font-size: 12.5px; }
       .lsync-wizard-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .lsync-github { color: var(--dsw-alias-brand-primary); text-decoration: none; font-size: 12.5px; }
+      .lsync-github:hover { text-decoration: underline; }
       .lsync-ok { display: flex; align-items: center; gap: 8px; color: var(--dsw-alias-state-success-primary); font-size: 13px; flex-wrap: wrap; }
     `
 
@@ -1193,6 +1195,14 @@ window.__ModuleLoader__.load({
           h('div', null,
             h('h2', { className: 'lsync-title' }, t('onboardTitle')),
             h('p', { className: 'lsync-sub' }, t('onboardWelcome')),
+            h('p', { className: 'lsync-sub' },
+              h('a', {
+                className: 'lsync-github',
+                href: 'https://github.com/coollcat/dsh-lingshu-sync',
+                target: '_blank',
+                rel: 'noreferrer noopener',
+              }, 'GitHub · coollcat/dsh-lingshu-sync'),
+            ),
           ),
         ),
         h(WizardSteps, { t, step, syncLingshu }),
