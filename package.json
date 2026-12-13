@@ -1,0 +1,54 @@
+{
+  "name": "dsh-lingshu-sync",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "灵枢同步：Web 端与桌面端通过一次性配对链接连接，自动检测、安装并配置灵枢记忆",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/coollcat/dsh-lingshu-sync.git"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "lingshu",
+    "memory"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "lib",
+    "server",
+    "locale/*.json",
+    "docs",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings-general"
+      ]
+    }
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "desktop": "node desktop/index.js ui",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=18",
+    "dsh": "^0.3.0-rc.1"
+  }
+}

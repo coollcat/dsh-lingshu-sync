@@ -1,0 +1,165 @@
+/**
+ * 灵枢同步 · DSH 插件（Host 半）
+ *
+ * 同一份插件在 Web 端与桌面端复用，角色决定行为：
+ *   web     Web 端：配对码/设备注册、SSE、记忆目录同步接口
+ *   desktop 桌面端：配对、检测/安装/配置灵枢、心跳与同步
+ *
+ * 所有接口挂在 DSH Web 的前缀路由 /lingshu-sync/api 下，客户端同源调用。
+ */
+import os from 'node:os'
+import path from 'node:path'
+import { createAgent } from './lib/agent.js'
+import { createMemoryService } from './lib/memory.js'
+import { createRegistry } from './lib/registry.js'
+import { createApiRouter, readJson, sendJson } from './server/server.js'
+
+/** 前缀路由固定挂载点；配对链接里的 path 参数与它一致。 */
+const MOUNT_PATH = '/lingshu-sync'
+
+/**
+ * 路由鉴权：桌面端没有浏览器会话，只能凭配对码/设备 token 访问；
+ * 其余（Web 界面、插件状态）要求 DSH 所有者会话。
+ */
+function authPolicy(request) {
+  const pathname = request.url?.pathname ?? ''
+  const relative = pathname.startsWith(MOUNT_PATH) ? pathname.slice(MOUNT_PATH.length) : pathname
+  if (
+    relative === '/api/pair' ||
+    relative === '/api/ping' ||
+    relative === '/api/health' ||
+    relative.startsWith('/api/memory/') ||
+    /^\/api\/devices\/[^/]+(\/heartbeat)?$/.test(relative)
+  ) {
+    return 'anonymous'
+  }
+  return 'required'
+}
+
+export const inject = ['webServer']
+
+const CONFIG_KEYS = new Set(['role', 'dataDir', 'memoryRoot', 'syncRoot', 'serverUrl'])
+
+/**
+ * Cordis 用 Standard Schema 校验配置（`Config['~standard'].validate`）。
+ * 这里内联一个最小实现，避免为几个字段引入外部 schema 库。
+ */
+export const Config = {
+  '~standard': {
+    version: 1,
+    vendor: 'lingshu-sync',
+    validate(value) {
+      const input = value ?? {}
+      if (typeof input !== 'object' || Array.isArray(input)) {
+        return { issues: [{ message: 'config 必须是对象' }] }
+      }
+      for (const key of Object.keys(input)) {
+        if (!CONFIG_KEYS.has(key)) return { issues: [{ message: `未知配置项：${key}` }] }
+      }
+      const role = input.role ?? 'auto'
+      if (!['auto', 'web', 'desktop'].includes(role)) {
+        return { issues: [{ message: 'role 必须是 auto、web 或 desktop' }] }
+      }
+      for (const key of ['dataDir', 'memoryRoot', 'syncRoot', 'serverUrl']) {
+        if (input[key] !== undefined && typeof input[key] !== 'string') {
+          return { issues: [{ message: `${key} 必须是字符串` }] }
+        }
+      }
+      return { value: { ...input, role } }
+    },
+  },
+}
+
+function resolveRole(configured) {
+  if (configured === 'web' || configured === 'desktop') return configured
+  return process.env.DSH_PROFILE === 'desktop' ? 'desktop' : 'web'
+}
+
+/**
+ * @param {import('@deepseek-ai/cordis').Context} ctx
+ * @param {{role?:string,dataDir?:string,memoryRoot?:string,syncRoot?:string,serverUrl?:string}} config
+ */
+export function apply(ctx, config = {}) {
+  const role = resolveRole(config.role)
+  const home = os.homedir()
+  const dataDir = config.dataDir || path.join(home, '.lingshu-sync', role)
+  const memoryRoot =
+    config.memoryRoot ||
+    process.env.MDCG_ROOT ||
+    path.join(home, '.dsh', '.dsh-memory', 'data', 'mdcg')
+  const syncRoot = config.syncRoot || path.join(home, '.lingshu-sync', 'memory')
+
+  const registry = createRegistry({ file: path.join(dataDir, 'registry.json') })
+  const memory = createMemoryService({ root: memoryRoot })
+  const router = createApiRouter({ registry, memory, mountPath: MOUNT_PATH })
+  router.startTicker()
+
+  const agent =
+    role === 'desktop'
+      ? createAgent({
+          stateDir: path.join(dataDir, 'agent'),
+          syncRoot,
+        })
+      : null
+
+  ctx.logger?.info?.(`[lingshu-sync] role=${role} data=${dataDir} memory=${memoryRoot}`)
+
+  ctx.effect(() => {
+    const disposeRoute = ctx.webServer.register({
+      kind: 'prefix',
+      path: `${MOUNT_PATH}/api`,
+      auth: authPolicy,
+      handler: async (req, res) => {
+        const url = new URL(req.url, 'http://localhost')
+        const pathname = url.pathname.replace(new RegExp(`^${MOUNT_PATH}`), '') || '/'
+
+        if (pathname === '/api/plugin/status' && (req.method ?? 'GET') === 'GET') {
+          sendJson(res, 200, {
+            ok: true,
+            role,
+            mountPath: MOUNT_PATH,
+            devices: registry.listDevices(),
+            profiles: registry.getProfiles(),
+            memoryRoot,
+            syncRoot,
+            agent: agent ? agent.snapshot() : null,
+          })
+          return
+        }
+
+        if (pathname === '/api/plugin/connect' && req.method === 'POST') {
+          if (!agent) {
+            sendJson(res, 400, { ok: false, error: '当前是 Web 端，不能执行桌面连接' })
+            return
+          }
+          const body = await readJson(req)
+          try {
+            const snapshot = await agent.connect(body)
+            sendJson(res, 200, { ok: true, agent: snapshot })
+          } catch (error) {
+            sendJson(res, 400, { ok: false, error: error.message, agent: agent.snapshot() })
+          }
+          return
+        }
+
+        if (pathname === '/api/plugin/disconnect' && req.method === 'POST') {
+          if (!agent) {
+            sendJson(res, 400, { ok: false, error: '当前是 Web 端，没有桌面连接' })
+            return
+          }
+          sendJson(res, 200, { ok: true, agent: await agent.disconnect() })
+          return
+        }
+
+        url.pathname = pathname
+        const handled = await router.handle(req, res, url)
+        if (!handled) sendJson(res, 404, { ok: false, error: '接口不存在' })
+      },
+    })
+    return () => {
+      disposeRoute()
+      router.close()
+      if (agent) void agent.disconnect()
+    }
+  }, 'lingshu-sync: routes')
+}

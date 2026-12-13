@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Lingshu sync",
+    "description": "Pair this DSH with another device through a one-time link and detect, install, and configure Lingshu memory automatically.",
+    "detail": "docs/DETAIL.md"
+  }
+}
