@@ -33,7 +33,8 @@ test('检测：md_cg 从全局 npm 包目录导入（cwd）', () => {
   const home = tmpHome()
   const npmRoot = path.join(home, 'npm-root')
   const packageDir = path.join(npmRoot, '@furongjun1999', 'dsh-memory')
-  fs.mkdirSync(packageDir, { recursive: true })
+  fs.mkdirSync(path.join(packageDir, 'md_cg'), { recursive: true })
+  fs.writeFileSync(path.join(packageDir, 'md_cg', '__init__.py'), '')
   const run = (command, args, options) => {
     if (command === 'npm' && args[0] === 'root') return ok(npmRoot)
     if (command === 'python' && args[0] === '-c') {
@@ -131,4 +132,28 @@ test('配置记忆根：DSH_HOME 决定状态根', () => {
   const dshHome = path.join(home, 'dsh-home')
   const lingshu = createLingshu({ home, env: { DSH_HOME: dshHome }, run: () => fail() })
   assert.equal(lingshu.stateRoot(), path.join(dshHome, '.dsh-memory'))
+})
+
+test('检测：优先使用 DSH profile 里的灵枢安装', () => {
+  const home = tmpHome()
+  const profileDir = path.join(home, 'profiles', 'web')
+  const packageDir = path.join(profileDir, 'node_modules', '@furongjun1999', 'dsh-memory')
+  fs.mkdirSync(path.join(packageDir, 'md_cg'), { recursive: true })
+  fs.writeFileSync(path.join(packageDir, 'md_cg', '__init__.py'), '')
+  const calls = []
+  const run = (command, args, options) => {
+    calls.push({ command, args, cwd: options?.cwd })
+    if (command === 'python3' && args[0] === '-c') {
+      return ok(path.join(packageDir, 'md_cg', '__init__.py'))
+    }
+    return fail('not found')
+  }
+  const lingshu = createLingshu({
+    home,
+    env: { DSH_PROFILE: 'web', DSH_PROFILE_DIR: profileDir },
+    run,
+  })
+  const detected = lingshu.detect()
+  assert.equal(detected.installed, true)
+  assert.equal(calls[0].cwd, packageDir)
 })
