@@ -102,6 +102,35 @@ window.__ModuleLoader__.load({
       rewriteWarning: '在本机接入会改写灵枢记忆根（写前自动备份）。',
       statusLabel: '状态',
       notConfigured: '（未配置）',
+      onboardTitle: '欢迎使用灵枢同步',
+      onboardWelcome: '先完成引导，之后可随时在插件页调整。',
+      onboardStepSync: '同步',
+      onboardStepLingshu: '灵枢',
+      onboardStepConnect: '连接',
+      onboardSyncQuestion: '要同步灵枢记忆吗？',
+      onboardSyncYes: '同步灵枢记忆',
+      onboardSyncYesHint: '在这台设备与其他设备之间同步灵枢记忆；本机没有灵枢时会提示下载安装。',
+      onboardSyncNo: '暂不同步',
+      onboardSyncNoHint: '只使用插件同步功能，不接入灵枢记忆。',
+      onboardSkip: '跳过引导',
+      onboardBack: '上一步',
+      onboardNext: '下一步',
+      onboardFinish: '完成',
+      onboardLingshuTitle: '检查灵枢',
+      onboardChecking: '正在检查本机灵枢…',
+      onboardInstalled: '已检测到灵枢',
+      onboardNotInstalled: '本机未检测到灵枢。同步记忆需要先安装灵枢（dsh-memory）。',
+      onboardInstall: '下载并安装灵枢',
+      onboardInstalling: '正在安装…',
+      onboardInstallFailed: '安装失败，见下方日志',
+      onboardInstallLog: '安装日志',
+      onboardSkipInstall: '跳过安装，仅连接',
+      onboardConnectTitle: '建立连接',
+      onboardConnectHint: '选择这台设备作为核心，还是接入其他设备。',
+      onboardCreate: '作为核心',
+      onboardJoin: '接入设备',
+      onboardRestart: '重新引导',
+      onboardDone: '引导完成',
       sectionConnect: '连接与配对',
       createConnection: '创建连接',
       joinConnection: '输入连接',
@@ -250,6 +279,35 @@ window.__ModuleLoader__.load({
       rewriteWarning: 'Joining rewrites this machine’s Lingshu memory root (backed up first).',
       statusLabel: 'Status',
       notConfigured: 'Not configured',
+      onboardTitle: 'Welcome to Lingshu sync',
+      onboardWelcome: 'Finish the setup once; you can change everything later on this page.',
+      onboardStepSync: 'Sync',
+      onboardStepLingshu: 'Lingshu',
+      onboardStepConnect: 'Connect',
+      onboardSyncQuestion: 'Sync Lingshu memory?',
+      onboardSyncYes: 'Sync Lingshu memory',
+      onboardSyncYesHint: 'Keep Lingshu memory in sync between this device and others; install Lingshu here if it is missing.',
+      onboardSyncNo: 'Not now',
+      onboardSyncNoHint: 'Use plugin sync only, without Lingshu memory.',
+      onboardSkip: 'Skip setup',
+      onboardBack: 'Back',
+      onboardNext: 'Next',
+      onboardFinish: 'Finish',
+      onboardLingshuTitle: 'Check Lingshu',
+      onboardChecking: 'Checking Lingshu on this device…',
+      onboardInstalled: 'Lingshu detected',
+      onboardNotInstalled: 'Lingshu was not found. Syncing memory requires Lingshu (dsh-memory).',
+      onboardInstall: 'Download and install Lingshu',
+      onboardInstalling: 'Installing…',
+      onboardInstallFailed: 'Installation failed; see the log below',
+      onboardInstallLog: 'Installation log',
+      onboardSkipInstall: 'Skip installation, just connect',
+      onboardConnectTitle: 'Connect',
+      onboardConnectHint: 'Choose whether this device is the core or joins another device.',
+      onboardCreate: 'As core',
+      onboardJoin: 'Join device',
+      onboardRestart: 'Run setup again',
+      onboardDone: 'Setup complete',
       sectionConnect: 'Connection & pairing',
       createConnection: 'Create connection',
       joinConnection: 'Enter connection',
@@ -438,6 +496,20 @@ window.__ModuleLoader__.load({
         .lsync-header { flex-direction: column; }
         .lsync-peer { align-items: flex-start; }
       }
+
+      .lsync-onboarding { display: grid; gap: 16px; }
+      .lsync-wizard-steps { display: flex; gap: 8px; flex-wrap: wrap; }
+      .lsync-wizard-step { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--dsw-alias-label-secondary); padding: 5px 10px; border-radius: 999px; background: var(--dsw-alias-bg-layer-2); }
+      .lsync-wizard-step.active { color: var(--dsw-alias-label-primary); font-weight: 600; }
+      .lsync-wizard-step.done { color: var(--dsw-alias-state-success-primary); }
+      .lsync-wizard-index { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--dsw-alias-bg-base); font-size: 11px; }
+      .lsync-choices { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+      .lsync-choice { text-align: left; display: grid; gap: 4px; padding: 14px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 10px; background: transparent; cursor: pointer; color: inherit; font: inherit; }
+      .lsync-choice:hover { border-color: var(--dsw-alias-brand-primary); }
+      .lsync-choice strong { font-size: 13.5px; }
+      .lsync-choice span { color: var(--dsw-alias-label-secondary); font-size: 12.5px; }
+      .lsync-wizard-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .lsync-ok { display: flex; align-items: center; gap: 8px; color: var(--dsw-alias-state-success-primary); font-size: 13px; flex-wrap: wrap; }
     `
 
     const MODE_FIELDS = {
@@ -931,6 +1003,201 @@ window.__ModuleLoader__.load({
             onDisconnect: (peerId) => act('/api/plugin/disconnect', peerId),
           }),
         ),
+      )
+    }
+
+    function WizardSteps({ t, step, syncLingshu }) {
+      const steps = [
+        { id: 'sync', label: t('onboardStepSync') },
+        ...(syncLingshu ? [{ id: 'lingshu', label: t('onboardStepLingshu') }] : []),
+        { id: 'connect', label: t('onboardStepConnect') },
+      ]
+      const current = steps.findIndex((item) => item.id === step)
+      return h(
+        'div',
+        { className: 'lsync-wizard-steps' },
+        steps.map((item, index) =>
+          h(
+            'div',
+            {
+              key: item.id,
+              className: `lsync-wizard-step${index === current ? ' active' : ''}${index < current ? ' done' : ''}`,
+            },
+            h('span', { className: 'lsync-wizard-index' }, index < current ? '✓' : String(index + 1)),
+            item.label,
+          ),
+        ),
+      )
+    }
+
+    /** 首次打开的引导：是否同步灵枢 → 检查/安装 → 建立连接。 */
+    function OnboardingCard({ t, status, onFinish }) {
+      const [step, setStep] = useState('sync')
+      const [syncLingshu, setSyncLingshu] = useState(null)
+      const [lingshu, setLingshu] = useState(null)
+      const [checking, setChecking] = useState(false)
+      const [installing, setInstalling] = useState(false)
+      const [installResult, setInstallResult] = useState(null)
+      const [choice, setChoice] = useState(status.role === 'desktop' ? 'join' : 'create')
+      const [message, setMessage] = useState('')
+      const [saving, setSaving] = useState(false)
+
+      const loadLingshu = async () => {
+        setChecking(true)
+        try {
+          const payload = await request('/api/plugin/lingshu')
+          setLingshu(payload.lingshu)
+        } catch (error) {
+          setLingshu({ installed: false, error: error.message })
+        } finally {
+          setChecking(false)
+        }
+      }
+
+      const chooseSync = (value) => {
+        setSyncLingshu(value)
+        setInstallResult(null)
+        if (value) {
+          setStep('lingshu')
+          loadLingshu()
+        } else {
+          setStep('connect')
+        }
+      }
+
+      const install = async () => {
+        setInstalling(true)
+        setMessage('')
+        try {
+          const payload = await request('/api/plugin/lingshu', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'install' }),
+          })
+          setInstallResult(payload.result)
+          await loadLingshu()
+        } catch (error) {
+          setInstallResult({ ok: false, error: error.message, log: '' })
+        } finally {
+          setInstalling(false)
+        }
+      }
+
+      const finish = async (extra = {}) => {
+        setSaving(true)
+        setMessage('')
+        try {
+          const payload = await request('/api/plugin/onboarding', {
+            method: 'PUT',
+            body: JSON.stringify({
+              completed: true,
+              syncLingshu: Boolean(syncLingshu),
+              lingshuInstalled: Boolean(lingshu?.installed),
+              completedAt: Date.now(),
+              ...extra,
+            }),
+          })
+          onFinish(payload.onboarding)
+        } catch (error) {
+          setMessage(error.message)
+        } finally {
+          setSaving(false)
+        }
+      }
+
+      const back = () => {
+        if (step === 'connect') setStep(syncLingshu ? 'lingshu' : 'sync')
+        else if (step === 'lingshu') setStep('sync')
+      }
+
+      let body
+      if (step === 'sync') {
+        body = h(
+          'div',
+          { className: 'lsync-card' },
+          h('h3', { className: 'lsync-card-title' }, t('onboardSyncQuestion')),
+          h('div', { className: 'lsync-choices' },
+            h('button', { className: 'lsync-choice', type: 'button', onClick: () => chooseSync(true) },
+              h('strong', null, t('onboardSyncYes')), h('span', null, t('onboardSyncYesHint'))),
+            h('button', { className: 'lsync-choice', type: 'button', onClick: () => chooseSync(false) },
+              h('strong', null, t('onboardSyncNo')), h('span', null, t('onboardSyncNoHint'))),
+          ),
+          h('div', { className: 'lsync-wizard-actions' },
+            h('span', { className: 'lsync-hint' }, ''),
+            h('button', { className: 'lsync-btn', type: 'button', disabled: saving, onClick: () => finish({ skipped: true }) }, t('onboardSkip')),
+          ),
+        )
+      } else if (step === 'lingshu') {
+        body = h(
+          'div',
+          { className: 'lsync-card' },
+          h('h3', { className: 'lsync-card-title' }, t('onboardLingshuTitle')),
+          checking
+            ? h('p', { className: 'lsync-hint' }, t('onboardChecking'))
+            : lingshu?.installed
+              ? h('div', { className: 'lsync-ok' },
+                  h('span', null, `✓ ${t('onboardInstalled')}`),
+                  lingshu.detail ? h('span', { className: 'lsync-mono' }, lingshu.detail) : null)
+              : h('div', null,
+                  h('p', { className: 'lsync-hint' }, t('onboardNotInstalled')),
+                  h('button', { className: 'lsync-btn primary', type: 'button', disabled: installing, onClick: install },
+                    installing ? t('onboardInstalling') : t('onboardInstall')),
+                ),
+          installResult
+            ? h('div', null,
+                installResult.ok
+                  ? h('div', { className: 'lsync-ok' }, `✓ ${t('onboardInstalled')}`)
+                  : h('div', { className: 'lsync-error' }, `${t('onboardInstallFailed')}${installResult.error ? `：${installResult.error}` : ''}`),
+                h('details', { className: 'lsync-details' },
+                  h('summary', null, t('onboardInstallLog')),
+                  h('pre', { className: 'lsync-logs' }, installResult.log || t('noLogs')),
+                ),
+              )
+            : null,
+          h('div', { className: 'lsync-wizard-actions' },
+            h('button', { className: 'lsync-btn', type: 'button', onClick: back }, t('onboardBack')),
+            h('div', { className: 'lsync-row' },
+              h('button', { className: 'lsync-btn', type: 'button', onClick: () => setStep('connect') }, t('onboardSkipInstall')),
+              h('button', { className: 'lsync-btn primary', type: 'button', disabled: !lingshu?.installed, onClick: () => setStep('connect') }, t('onboardNext')),
+            ),
+          ),
+        )
+      } else {
+        body = h(
+          'div',
+          { className: 'lsync-card' },
+          h('h3', { className: 'lsync-card-title' }, t('onboardConnectTitle')),
+          h('p', { className: 'lsync-hint' }, t('onboardConnectHint')),
+          h('div', { className: 'lsync-connect-switch', role: 'group', 'aria-label': t('onboardConnectTitle') },
+            [{ id: 'create', label: t('onboardCreate') }, { id: 'join', label: t('onboardJoin') }].map((option) =>
+              h('button', {
+                key: option.id,
+                type: 'button',
+                'aria-pressed': String(choice === option.id),
+                className: `lsync-btn lsync-connect-choice${choice === option.id ? ' primary' : ''}`,
+                onClick: () => setChoice(option.id),
+              }, option.label),
+            ),
+          ),
+          h('div', null, choice === 'create' ? h(WebPanel, { t, status }) : h(DesktopPanel, { t, status })),
+          h('div', { className: 'lsync-wizard-actions' },
+            h('button', { className: 'lsync-btn', type: 'button', onClick: back }, t('onboardBack')),
+            h('button', { className: 'lsync-btn primary', type: 'button', disabled: saving, onClick: () => finish() }, t('onboardFinish')),
+          ),
+        )
+      }
+
+      return h(
+        'div',
+        { className: 'lsync-onboarding' },
+        h('div', { className: 'lsync-header' },
+          h('div', null,
+            h('h2', { className: 'lsync-title' }, t('onboardTitle')),
+            h('p', { className: 'lsync-sub' }, t('onboardWelcome')),
+          ),
+        ),
+        h(WizardSteps, { t, step, syncLingshu }),
+        message ? h('div', { className: 'lsync-error' }, message) : null,
+        body,
       )
     }
 
@@ -1716,6 +1983,32 @@ window.__ModuleLoader__.load({
       }
       const agent = status.agent ?? {}
       const devices = status.devices ?? []
+      const showOnboarding = status.onboarding?.completed !== true
+      const finishOnboarding = (next) =>
+        setStatus((current) => (current ? { ...current, onboarding: next } : current))
+      const restartOnboarding = async () => {
+        try {
+          const payload = await request('/api/plugin/onboarding', {
+            method: 'PUT',
+            body: JSON.stringify({ completed: false }),
+          })
+          finishOnboarding(payload.onboarding)
+        } catch (restartError) {
+          console.error(restartError)
+        }
+      }
+      if (showOnboarding) {
+        return h(
+          'div',
+          null,
+          h('style', null, STYLES),
+          h(
+            'div',
+            { className: 'lsync-root' },
+            h(OnboardingCard, { t, status, onFinish: finishOnboarding }),
+          ),
+        )
+      }
       return h(
         'div',
         null,
@@ -1741,6 +2034,7 @@ window.__ModuleLoader__.load({
               h('span', { className: statusPillClass(agent.status) }, `${t('statusLabel')}：${agent.statusLabel || t('idle')}`),
               h('span', { className: 'lsync-pill' }, t('deviceCount').replace('{n}', String(devices.length))),
               h('span', { className: 'lsync-pill' }, t('peerCount').replace('{n}', String(agent.peerCount ?? 0))),
+              h('button', { className: 'lsync-btn subtle', type: 'button', onClick: restartOnboarding }, t('onboardRestart')),
             ),
           ),
           h(StatusPanel, { t, status }),

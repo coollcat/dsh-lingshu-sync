@@ -118,3 +118,12 @@ test('所有者可移除设备（不需要设备 token）', () => {
   assert.equal(registry.listDevices().length, 0)
   assert.equal(registry.removeDevice(paired.device.id).ok, false)
 })
+
+test('设置持久化：onboarding 状态可读写', () => {
+  const { registry } = setup()
+  assert.deepEqual(registry.getSettings(), {})
+  const saved = registry.updateSettings({ onboarding: { completed: true, syncLingshu: true } })
+  assert.equal(saved.ok, true)
+  assert.equal(registry.getSettings().onboarding.completed, true)
+  assert.equal(registry.updateSettings(null).ok, false)
+})

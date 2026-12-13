@@ -143,7 +143,44 @@ export function apply(ctx, config = {}) {
             syncRoot,
             agent: agent.snapshot(),
             pluginSync: pluginSync.snapshot(),
+            onboarding: registry.getSettings().onboarding ?? null,
           })
+          return
+        }
+
+        if (pathname === '/api/plugin/onboarding' && (req.method ?? 'GET') === 'GET') {
+          sendJson(res, 200, { ok: true, onboarding: registry.getSettings().onboarding ?? null })
+          return
+        }
+
+        if (pathname === '/api/plugin/onboarding' && req.method === 'PUT') {
+          const body = await readJson(req)
+          const result = registry.updateSettings({ onboarding: body })
+          if (!result.ok) {
+            sendJson(res, 400, { ok: false, error: result.error })
+            return
+          }
+          sendJson(res, 200, { ok: true, onboarding: result.settings.onboarding ?? null })
+          return
+        }
+
+        if (pathname === '/api/plugin/lingshu' && (req.method ?? 'GET') === 'GET') {
+          sendJson(res, 200, { ok: true, lingshu: agent.detect() })
+          return
+        }
+
+        if (pathname === '/api/plugin/lingshu' && req.method === 'POST') {
+          const body = await readJson(req)
+          if (body.action !== 'install') {
+            sendJson(res, 400, { ok: false, error: '未知动作' })
+            return
+          }
+          try {
+            const result = await agent.installLingshu()
+            sendJson(res, result.ok ? 200 : 500, { ok: result.ok, result })
+          } catch (error) {
+            sendJson(res, 500, { ok: false, error: error.message })
+          }
           return
         }
 

@@ -196,3 +196,26 @@ test('去中心化：同一设备可同时接入两个核心，断开一个不�
     await b.close()
   }
 })
+
+test('引导安装灵枢：已安装时直接返回', async () => {
+  const home = tmpHome()
+  const agent = createAgent({ home, lingshu: makeLingshu(home, { installed: true }) })
+  const result = await agent.installLingshu()
+  assert.equal(result.ok, true)
+  assert.equal(result.already, true)
+})
+
+test('引导安装灵枢：失败返回完整日志', async () => {
+  const home = tmpHome()
+  const failing = createLingshu({
+    home,
+    env: {},
+    run: () => ({ status: 1, stdout: '', stderr: 'npm ERR! offline' }),
+  })
+  const agent = createAgent({ home, lingshu: failing })
+  const result = await agent.installLingshu()
+  assert.equal(result.ok, false)
+  assert.match(result.log, /npm install -g/)
+  assert.match(result.log, /npm ERR! offline/)
+  await agent.disconnectAll()
+})
