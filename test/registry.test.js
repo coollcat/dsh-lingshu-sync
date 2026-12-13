@@ -107,3 +107,14 @@ test('配对链接一次性：首次配对成功后失效，并带上参数快�
   assert.equal(second.error, '配对链接已被使用，请重新生成')
   assert.equal(registry.getCode(record.code).code.used, true)
 })
+
+test('所有者可移除设备（不需要设备 token）', () => {
+  const { registry } = setup()
+  const { record } = registry.createCode('lan')
+  const paired = registry.pair({ code: record.code, deviceName: '待删除设备', os: { platform: 'linux' } })
+  const removed = registry.removeDevice(paired.device.id)
+  assert.equal(removed.ok, true)
+  assert.equal(removed.name, '待删除设备')
+  assert.equal(registry.listDevices().length, 0)
+  assert.equal(registry.removeDevice(paired.device.id).ok, false)
+})

@@ -152,6 +152,18 @@ export function apply(ctx, config = {}) {
           return
         }
 
+        const ownerDeviceMatch = /^\/api\/plugin\/devices\/([^/]+)$/.exec(pathname)
+        if (ownerDeviceMatch && req.method === 'DELETE') {
+          const result = registry.removeDevice(decodeURIComponent(ownerDeviceMatch[1]))
+          if (!result.ok) {
+            sendJson(res, result.status ?? 404, { ok: false, error: result.error })
+            return
+          }
+          router.broadcastDevices()
+          sendJson(res, 200, { ok: true, removed: result.name })
+          return
+        }
+
         url.pathname = pathname
         const handled = await router.handle(req, res, url)
         if (!handled) sendJson(res, 404, { ok: false, error: '接口不存在' })
