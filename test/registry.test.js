@@ -31,7 +31,12 @@ test('配对码有效期 24 小时', () => {
 
 test('过期配对码不能配对', () => {
   const { registry, advance } = setup()
-  const { record } = registry.createCode('ssh')
+  const { record } = registry.createCode('ssh', {
+    host: 'example.com',
+    port: 22,
+    user: 'ubuntu',
+    remotePort: 3080,
+  })
   advance(CODE_TTL_MS + 1)
   const result = registry.pair({ code: record.code, deviceName: '旧设备', os: { platform: 'linux' } })
   assert.equal(result.ok, false)
@@ -90,9 +95,15 @@ test('连接模式参数校验', () => {
   const { registry } = setup()
   assert.equal(registry.setProfile('lan', { baseUrl: ' http://192.168.1.10:7787 ' }).ok, true)
   assert.equal(registry.getProfiles().lan.baseUrl, 'http://192.168.1.10:7787')
+  assert.equal(registry.setProfile('public', { baseUrl: 'ftp://bad.example' }).ok, false)
   assert.equal(registry.setProfile('ssh', { port: 0 }).ok, false)
   assert.equal(registry.setProfile('nope', {}).ok, false)
   assert.equal(registry.createCode('nope').ok, false)
+  assert.equal(registry.createCode('ssh').ok, false)
+  assert.equal(
+    registry.createCode('ssh', { host: 'example.com', user: 'ubuntu', remotePort: 3080 }).ok,
+    true,
+  )
 })
 
 test('配对链接一次性：首次配对成功后失效，并带上参数快照', () => {
@@ -126,4 +137,15 @@ test('设置持久化：onboarding 状态可读写', () => {
   assert.equal(saved.ok, true)
   assert.equal(registry.getSettings().onboarding.completed, true)
   assert.equal(registry.updateSettings(null).ok, false)
+})
+
+test('setProfile 校验 lan/public baseUrl，允许清空或合法 http(s) 地址', () => {
+  const { registry } = setup()
+  assert.equal(registry.setProfile('lan', { baseUrl: 'not-a-url' }).ok, false)
+  assert.equal(registry.setProfile('lan', { baseUrl: 'ftp://host' }).ok, false)
+  assert.equal(registry.setProfile('public', { baseUrl: 123 }).ok, false)
+  assert.equal(registry.setProfile('lan', { baseUrl: '' }).ok, true)
+  assert.equal(registry.getProfiles().lan.baseUrl, '')
+  assert.equal(registry.setProfile('public', { baseUrl: 'https://sync.example.com' }).ok, true)
+  assert.equal(registry.getProfiles().public.baseUrl, 'https://sync.example.com')
 })

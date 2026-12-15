@@ -14,7 +14,7 @@ import { createLingshu } from './lib/lingshu.js'
 import { createMemoryService } from './lib/memory.js'
 import { createPluginSync } from './lib/plugin-sync.js'
 import { createRegistry } from './lib/registry.js'
-import { createApiRouter, readJson, sendJson } from './server/server.js'
+import { HttpError, createApiRouter, readJson, sendJson } from './server/server.js'
 
 /** 前缀路由固定挂载点；配对链接里的 path 参数与它一致。 */
 const MOUNT_PATH = '/lingshu-sync'
@@ -144,6 +144,7 @@ export function apply(ctx, config = {}) {
       path: `${MOUNT_PATH}/api`,
       auth: authPolicy,
       handler: async (req, res) => {
+        try {
         const url = new URL(req.url, 'http://localhost')
         const pathname = url.pathname.replace(new RegExp(`^${MOUNT_PATH}`), '') || '/'
 
@@ -192,7 +193,11 @@ export function apply(ctx, config = {}) {
           }
           try {
             const result = await agent.installLingshu()
-            sendJson(res, result.ok ? 200 : 500, { ok: result.ok, result })
+            sendJson(res, result.ok ? 200 : 500, {
+              ok: result.ok,
+              ...(result.error ? { error: result.error } : {}),
+              result,
+            })
           } catch (error) {
             sendJson(res, 500, { ok: false, error: error.message })
           }
@@ -288,6 +293,28 @@ export function apply(ctx, config = {}) {
         url.pathname = pathname
         const handled = await router.handle(req, res, url)
         if (!handled) sendJson(res, 404, { ok: false, error: '接口不存在' })
+        } catch (error) {
+          const status =
+            error instanceof HttpError
+              ? error.status
+              : Number.isInteger(error?.status) && error.status >= 400 && error.status < 600
+                ? error.status
+                : 500
+          if (status >= 500) {
+            const message = `[lingshu-sync] 请求处理失败：${error?.stack ?? error?.message ?? error}`
+            if (typeof ctx.logger?.error === 'function') ctx.logger.error(message)
+            else if (typeof ctx.logger?.warn === 'function') ctx.logger.warn(message)
+            else console.error(message)
+          }
+          if (!res.headersSent) {
+            sendJson(res, status, {
+              ok: false,
+              error: error?.message || (status === 500 ? '服务内部错误' : '请求失败'),
+            })
+          } else if (!res.writableEnded) {
+            res.end()
+          }
+        }
       },
     })
     return () => {

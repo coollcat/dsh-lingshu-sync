@@ -274,8 +274,14 @@ test('应用对端配置：只允许非密钥字段，并带 revision', async ()
 
   await assert.rejects(
     sync.apply({ pluginId: 'dsh-lingshu-sync', fromDeviceId: 'ps_peer' }),
-    /找不到|不是「需同步」/,
+    /找不到|不是「需同步」|没有发布/,
   )
+
+  // 应用后本机也重新发布，其他设备能看到收敛后的值。
+  const doc = JSON.parse(
+    fs.readFileSync(path.join(syncRoot, '_plugin_sync', 'devices', 'ps_test.json'), 'utf8'),
+  )
+  assert.equal(doc.plugins['@furongjun1999/dsh-memory'].fields['memory.userMessage'], false)
 })
 
 test('多客户端：每个设备只写自己的发布文档', () => {
@@ -777,4 +783,365 @@ test('切换分类不丢失已保存的同步项', () => {
     fs.readFileSync(path.join(syncRoot, '_plugin_sync', 'devices', 'ps_test.json'), 'utf8'),
   )
   assert.equal(doc.plugins['dsh-fairy-skin'].fields.theme, 'light')
+})
+
+test('schemastery 信封 schema（真实 settings.describe 形状）能展开字段', () => {
+  const { dir: profile } = makeProfile()
+  const settings = makeSettings()
+  settings.describe = () => [
+    {
+      ns: 'include:fairy-skin',
+      revision: 7,
+      schema: {
+        uid: 21,
+        refs: {
+          2: { type: 'string', meta: { description: '主题', default: 'dark' } },
+          3: { type: 'union', meta: {}, list: [5, 7] },
+          5: { type: 'const', meta: { required: true }, value: 'light' },
+          7: { type: 'const', meta: { required: true }, value: 'dark' },
+          10: { type: 'number', meta: { min: 0, max: 1 } },
+          11: { type: 'string', meta: {} },
+          12: { type: 'array', meta: { default: [] }, inner: 11 },
+          13: { type: 'string', meta: {} },
+          14: { type: 'dict', meta: { default: {} }, inner: 13 },
+          15: { type: 'string', meta: { role: 'secret' } },
+          16: { type: 'boolean', meta: {} },
+          17: { type: 'object', meta: { default: {} }, dict: { enabled: 16 } },
+          18: { type: 'any', meta: {} },
+          30: { type: 'boolean', meta: {} },
+          31: { type: 'number', meta: {} },
+          32: { type: 'union', meta: { default: 10 }, list: [30, 31] },
+          21: {
+            type: 'object',
+            meta: { default: {} },
+            dict: {
+              theme: 2,
+              mode: 3,
+              count: 10,
+              list: 12,
+              map: 14,
+              apiToken: 15,
+              nested: 17,
+              any: 18,
+              turnReminder: 32,
+            },
+          },
+        },
+      },
+      value: {
+        theme: 'dark',
+        mode: 'light',
+        count: 0.5,
+        list: ['a'],
+        map: { k: 'v' },
+        nested: { enabled: true },
+        any: null,
+        turnReminder: 10,
+      },
+      secrets: [{ path: ['apiToken'], set: true }],
+    },
+  ]
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot: tmpDir('lingshu-sync-root-'),
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings,
+  })
+  sync.update({ pluginId: 'dsh-fairy-skin', category: 'sync', confirmed: true })
+  const fairy = sync.snapshot().plugins.find((plugin) => plugin.id === 'dsh-fairy-skin')
+  assert.equal(fairy.settingsAvailable, true)
+  const fields = new Map(fairy.fields.map((field) => [field.path.join('.'), field]))
+  assert.equal(fields.get('theme').type, 'string')
+  assert.equal(fields.get('theme').label, '主题')
+  assert.equal(fields.get('theme').value, 'dark')
+  assert.equal(fields.get('mode').type, 'select')
+  assert.deepEqual(fields.get('mode').options, ['light', 'dark'])
+  assert.equal(fields.get('count').type, 'number')
+  assert.equal(fields.get('count').min, 0)
+  assert.equal(fields.get('count').max, 1)
+  assert.equal(fields.get('list').type, 'array')
+  assert.deepEqual(fields.get('list').value, ['a'])
+  assert.equal(fields.get('map').type, 'object')
+  assert.equal(fields.get('nested.enabled').type, 'boolean')
+  assert.equal(fields.get('nested.enabled').value, true)
+  assert.equal(fields.get('apiToken').secret, true)
+  assert.equal(fields.get('apiToken').syncable, false)
+  assert.equal(fields.get('any').type, 'object')
+  // 布尔/数字混合 union 按 JSON 编辑，保存时由客户端还原类型。
+  assert.equal(fields.get('turnReminder').type, 'object')
+  assert.equal(fields.get('turnReminder').value, 10)
+})
+
+test('update 校验失败时不留下半更新状态', () => {
+  const { dir: profile } = makeProfile()
+  const stateDir = tmpDir('lingshu-state-')
+  const settings = makeSettings()
+  settings.describe = () => [
+    ...makeSettings().describe(),
+    {
+      ns: 'include:deepseek-ai-dsh-base',
+      revision: 2,
+      schema: {
+        type: 'object',
+        properties: {
+          search: {
+            type: 'object',
+            properties: { provider: { type: 'string', enum: ['bing', 'ddg'] } },
+          },
+        },
+      },
+      value: { search: { provider: 'bing' } },
+      secrets: [],
+    },
+  ]
+  const sync = createPluginSync({
+    stateDir,
+    syncRoot: tmpDir('lingshu-sync-root-'),
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings,
+  })
+  sync.update({ pluginId: '@deepseek-ai/dsh-base', category: 'sync', confirmed: true })
+  sync.update({
+    pluginId: '@deepseek-ai/dsh-base',
+    fields: { 'search.provider': { enabled: true, value: 'bing' } },
+  })
+  const stateFile = path.join(stateDir, 'plugin-sync.json')
+  const before = fs.readFileSync(stateFile, 'utf8')
+  assert.throws(
+    () =>
+      sync.update({
+        pluginId: '@deepseek-ai/dsh-base',
+        category: 'no-sync',
+        fields: { 'search.provider': { enabled: false, value: 'ddg' } },
+        packageSync: { code: true },
+      }),
+    /只能同步设置/,
+  )
+  const base = sync.snapshot().plugins.find((plugin) => plugin.id === '@deepseek-ai/dsh-base')
+  assert.equal(base.category, 'sync')
+  assert.equal(base.packageSync.code, false)
+  const provider = base.fields.find((field) => field.path.join('.') === 'search.provider')
+  assert.equal(provider.enabled, true)
+  assert.equal(provider.selected, 'bing')
+  assert.equal(fs.readFileSync(stateFile, 'utf8'), before)
+})
+
+test('schemastery schema：已知插件保留 KNOWN_PLUGINS 的 label/type/options', () => {
+  const { dir: profile } = makeProfile()
+  const settings = makeSettings()
+  settings.describe = () => [
+    {
+      ns: 'include:furongjun1999-dsh-memory',
+      revision: 3,
+      schema: {
+        uid: 'root',
+        refs: {
+          root: {
+            type: 'object',
+            dict: {
+              serverName: 's',
+              tools: 't',
+              memory: {
+                type: 'object',
+                dict: { userMessage: { type: 'boolean' } },
+              },
+            },
+          },
+          s: { type: 'string', meta: { description: 'schema 名称' } },
+          t: {
+            type: 'union',
+            list: [
+              { type: 'const', value: 'core' },
+              { type: 'const', value: 'brain' },
+            ],
+          },
+        },
+      },
+      value: { serverName: 'lingshu', tools: 'core', memory: { userMessage: true } },
+      secrets: [],
+    },
+  ]
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot: tmpDir('lingshu-sync-root-'),
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings,
+  })
+  const memory = sync.snapshot().plugins.find((plugin) => plugin.id === '@furongjun1999/dsh-memory')
+  assert.equal(memory.settingsAvailable, true)
+  const fields = new Map(memory.fields.map((field) => [field.path.join('.'), field]))
+  assert.equal(fields.get('serverName').label, '工具命名空间')
+  assert.equal(fields.get('serverName').type, 'string')
+  assert.equal(fields.get('serverName').value, 'lingshu')
+  assert.equal(fields.get('tools').label, '工具集合')
+  assert.equal(fields.get('tools').type, 'select')
+  assert.deepEqual(fields.get('tools').options, ['core', 'brain', 'all'])
+  assert.equal(fields.get('memory.userMessage').label, '自动记忆用户消息')
+  assert.equal(fields.get('memory.userMessage').type, 'boolean')
+  assert.equal(fields.get('memory.userMessage').value, true)
+})
+
+test('schemastery schema：transform/intersect、循环引用、const 与 meta.role=secret', () => {
+  const { dir: profile } = makeProfile()
+  const settings = {
+    describe: () => [
+      {
+        ns: 'include:fairy-skin',
+        revision: 8,
+        schema: {
+          uid: '1',
+          refs: {
+            1: {
+              type: 'object',
+              dict: {
+                wrapped: { type: 'transform', inner: '2' },
+                merged: { type: 'intersect', list: ['3', '4'] },
+                cyclic: '1',
+                signing: { type: 'string', meta: { role: 'secret', description: '签名材料' } },
+                fixed: { type: 'const', value: 42 },
+                flags: { type: 'array', inner: '2' },
+              },
+            },
+            2: { type: 'number', meta: { description: '数值', min: 1, max: 9 } },
+            3: { type: 'object', dict: { left: { type: 'boolean' } } },
+            4: { type: 'object', dict: { right: { type: 'string', meta: { description: '右项' } } } },
+          },
+        },
+        value: {},
+        secrets: [],
+      },
+    ],
+    mutate: async () => {},
+  }
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot: tmpDir('lingshu-sync-root-'),
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings,
+  })
+  sync.update({ pluginId: 'dsh-fairy-skin', category: 'sync', confirmed: true })
+  const fairy = sync.snapshot().plugins.find((plugin) => plugin.id === 'dsh-fairy-skin')
+  const fields = new Map(fairy.fields.map((field) => [field.path.join('.'), field]))
+  assert.equal(fields.get('wrapped').type, 'number')
+  assert.equal(fields.get('wrapped').label, '数值')
+  assert.equal(fields.get('wrapped').min, 1)
+  assert.equal(fields.get('wrapped').max, 9)
+  assert.equal(fields.get('merged.left').type, 'boolean')
+  assert.equal(fields.get('merged.right').label, '右项')
+  assert.equal(fields.get('cyclic').type, 'object')
+  assert.equal(fields.get('signing').secret, true)
+  assert.equal(fields.get('signing').syncable, false)
+  assert.equal(fields.get('fixed').type, 'select')
+  assert.deepEqual(fields.get('fixed').options, [42])
+  assert.equal(fields.get('flags').type, 'array')
+})
+
+test('应用对端配置：值中含密钥形状键时跳过该字段', async () => {
+  const { dir: profile } = makeProfile()
+  const syncRoot = tmpDir('lingshu-sync-root-')
+  const mutations = []
+  const settings = {
+    describe: () => [
+      {
+        ns: 'include:fairy-skin',
+        revision: 5,
+        schema: {
+          type: 'object',
+          properties: {
+            theme: { type: 'string', enum: ['light', 'dark'] },
+            extra: { type: 'object' },
+          },
+        },
+        value: { theme: 'dark', extra: { label: 'ok' } },
+        secrets: [],
+      },
+    ],
+    mutate: async (...args) => mutations.push(args),
+  }
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot,
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings,
+  })
+  writeJson(path.join(syncRoot, '_plugin_sync', 'devices', 'ps_peer.json'), {
+    version: 1,
+    device: { id: 'ps_peer', name: '对端机', platform: 'linux x64', updatedAt: 1 },
+    plugins: {
+      'dsh-fairy-skin': {
+        name: 'dsh-fairy-skin',
+        category: 'sync',
+        confirmed: true,
+        fields: { theme: 'light', extra: { apiToken: 'leaked' } },
+      },
+    },
+  })
+  sync.update({ pluginId: 'dsh-fairy-skin', category: 'sync', confirmed: true })
+  const result = await sync.apply({ pluginId: 'dsh-fairy-skin', fromDeviceId: 'ps_peer' })
+  assert.deepEqual(result.applied, ['theme'])
+  assert.equal(mutations.length, 1)
+  assert.deepEqual(mutations[0][1], [{ op: 'set', path: ['theme'], value: 'light' }])
+})
+
+test('应用配置：发布失败不掩盖已应用事实并返回 warning', async () => {
+  const { dir: profile } = makeProfile()
+  const blocker = path.join(tmpDir('lingshu-blocker-'), 'not-a-dir')
+  fs.writeFileSync(blocker, 'x')
+  const memoryRoot = tmpDir('lingshu-memory-root-')
+  const syncRoot = path.join(blocker, 'sync')
+  const settings = makeSettings()
+  writeJson(path.join(memoryRoot, '_plugin_sync', 'devices', 'ps_peer.json'), {
+    version: 1,
+    device: { id: 'ps_peer', name: '对端机', platform: 'linux x64', updatedAt: 1 },
+    plugins: {
+      '@furongjun1999/dsh-memory': {
+        name: '@furongjun1999/dsh-memory',
+        category: 'sync',
+        confirmed: true,
+        fields: { 'memory.userMessage': false },
+      },
+    },
+  })
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot,
+    memoryRoot,
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings,
+  })
+  sync.update({ pluginId: '@furongjun1999/dsh-memory', category: 'sync', confirmed: true })
+  const result = await sync.apply({
+    pluginId: '@furongjun1999/dsh-memory',
+    fromDeviceId: 'ps_peer',
+  })
+  assert.equal(result.ok, true)
+  assert.deepEqual(result.applied, ['memory.userMessage'])
+  assert.ok(result.warning)
+  assert.equal(settings.mutations.length, 1)
+})
+
+test('包估算只为本地或已开启代码同步的插件计算，保持 estimate 形状', () => {
+  const { dir: profile } = makeProfile()
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot: tmpDir('lingshu-sync-root-'),
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings: makeSettings(),
+  })
+  const snapshot = sync.snapshot()
+  const byId = Object.fromEntries(snapshot.plugins.map((plugin) => [plugin.id, plugin]))
+  for (const id of ['@deepseek-ai/dsh-base', 'dsh-lingshu-sync', '@furongjun1999/dsh-memory']) {
+    assert.deepEqual(byId[id].packageSync.estimate, { files: 0, bytes: 0, root: null })
+  }
+  const local = byId['dsh-fairy-skin']
+  assert.deepEqual(Object.keys(local.packageSync.estimate).sort(), ['bytes', 'files', 'root'])
+  assert.ok(local.packageSync.estimate.files > 0)
+  assert.ok(local.packageSync.estimate.bytes > 0)
 })

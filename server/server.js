@@ -36,28 +36,40 @@ export function readBody(req, limit) {
   return new Promise((resolve, reject) => {
     const chunks = []
     let size = 0
+    let tooLarge = false
     req.on('data', (chunk) => {
+      if (tooLarge) return
       size += chunk.length
       if (size > limit) {
+        tooLarge = true
+        chunks.length = 0
         reject(new HttpError(413, '请求体过大'))
-        req.destroy()
         return
       }
       chunks.push(chunk)
     })
-    req.on('end', () => resolve(Buffer.concat(chunks)))
-    req.on('error', reject)
+    req.on('end', () => {
+      if (!tooLarge) resolve(Buffer.concat(chunks))
+    })
+    req.on('error', (error) => {
+      if (!tooLarge) reject(error)
+    })
   })
 }
 
 export async function readJson(req) {
   const raw = await readBody(req, MAX_JSON_BODY)
   if (!raw.length) return {}
+  let value
   try {
-    return JSON.parse(raw.toString('utf8'))
+    value = JSON.parse(raw.toString('utf8'))
   } catch {
     throw new HttpError(400, '请求体不是合法 JSON')
   }
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    throw new HttpError(400, '请求体必须是 JSON 对象')
+  }
+  return value
 }
 
 export function sendJson(res, status, payload) {
@@ -136,7 +148,7 @@ export function pairingLink(record, origin, mountPath = '') {
  */
 export function createApiRouter({ registry, memory = null, mountPath = '' } = {}) {
   if (!registry) throw new Error('registry 必填')
-  const sseClients = new Set()
+  const sseClients = new Map()
   const pairLimiter = createRateLimiter({ max: 30 })
   const codeLimiter = createRateLimiter({ max: 120 })
   let lastFingerprint = ''
@@ -148,12 +160,26 @@ export function createApiRouter({ registry, memory = null, mountPath = '' } = {}
       serverTime: Date.now(),
       protocolVersion: PROTOCOL_VERSION,
     })
-    for (const res of sseClients) {
-      res.write(`event: devices\ndata: ${payload}\n\n`)
+    for (const [res, cleanup] of [...sseClients.entries()]) {
+      try {
+        res.write(`event: devices\ndata: ${payload}\n\n`)
+      } catch {
+        cleanup()
+        res.destroy?.()
+      }
     }
   }
 
   function handleSse(req, res) {
+    let closed = false
+    let keepAlive = null
+    const cleanup = () => {
+      if (closed) return
+      closed = true
+      if (keepAlive) clearInterval(keepAlive)
+      keepAlive = null
+      sseClients.delete(res)
+    }
     res.writeHead(200, {
       'content-type': 'text/event-stream; charset=utf-8',
       'cache-control': 'no-cache, no-transform',
@@ -164,13 +190,19 @@ export function createApiRouter({ registry, memory = null, mountPath = '' } = {}
     res.write(
       `event: devices\ndata: ${JSON.stringify({ devices: registry.listDevices(), serverTime: Date.now() })}\n\n`,
     )
-    sseClients.add(res)
-    const keepAlive = setInterval(() => res.write(': keep-alive\n\n'), 15_000)
+    sseClients.set(res, cleanup)
+    keepAlive = setInterval(() => {
+      if (closed) return
+      try {
+        res.write(': keep-alive\n\n')
+      } catch {
+        cleanup()
+      }
+    }, 15_000)
     keepAlive.unref?.()
-    req.on('close', () => {
-      clearInterval(keepAlive)
-      sseClients.delete(res)
-    })
+    req.on('close', cleanup)
+    res.on('close', cleanup)
+    res.on('error', cleanup)
   }
 
   function authDevice(req) {
@@ -394,6 +426,7 @@ export function createApiRouter({ registry, memory = null, mountPath = '' } = {}
   }
 
   function startTicker(intervalMs = 5000) {
+    if (ticker) clearInterval(ticker)
     ticker = setInterval(() => {
       const fingerprint = registry.statusFingerprint()
       if (fingerprint !== lastFingerprint) {
@@ -407,7 +440,14 @@ export function createApiRouter({ registry, memory = null, mountPath = '' } = {}
   function close() {
     if (ticker) clearInterval(ticker)
     ticker = null
-    for (const res of sseClients) res.end()
+    for (const [res, cleanup] of [...sseClients.entries()]) {
+      cleanup()
+      try {
+        res.end()
+      } catch {
+        /* 忽略已关闭连接 */
+      }
+    }
     sseClients.clear()
   }
 

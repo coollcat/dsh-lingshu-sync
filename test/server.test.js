@@ -184,3 +184,65 @@ test('记忆同步：租约、读写与路径越界防护', async () => {
     await t.close()
   }
 })
+
+test('非法 JSON 或非对象 JSON 请求体返回 400 JSON', async () => {
+  const t = await startTestServer()
+  try {
+    const malformed = await jsonFetch(`${t.baseUrl}/api/pair`, {
+      method: 'POST',
+      body: '{bad',
+    })
+    assert.equal(malformed.status, 400)
+    assert.equal(malformed.payload.ok, false)
+    assert.match(malformed.payload.error, /合法 JSON/)
+    const arrayBody = await jsonFetch(`${t.baseUrl}/api/pair`, {
+      method: 'POST',
+      body: '[]',
+    })
+    assert.equal(arrayBody.status, 400)
+    assert.equal(arrayBody.payload.ok, false)
+    assert.match(arrayBody.payload.error, /JSON 对象/)
+  } finally {
+    await t.close()
+  }
+})
+
+test('SSE 客户端断开后广播不影响其他连接', async () => {
+  const t = await startTestServer()
+  const first = new AbortController()
+  const second = new AbortController()
+  let timer = null
+  try {
+    const r1 = await fetch(`${t.baseUrl}/api/events`, { signal: first.signal })
+    const rd1 = r1.body.getReader()
+    await rd1.read()
+    first.abort()
+    await rd1.cancel().catch(() => {})
+
+    const r2 = await fetch(`${t.baseUrl}/api/events`, { signal: second.signal })
+    const rd2 = r2.body.getReader()
+    const initial = await rd2.read()
+    assert.match(new TextDecoder().decode(initial.value), /event: devices/)
+
+    const created = await jsonFetch(`${t.baseUrl}/api/pairing`, {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'lan' }),
+    })
+    assert.equal(created.status, 201)
+    const next = await Promise.race([
+      rd2.read(),
+      new Promise((resolve) => {
+        timer = setTimeout(() => resolve({ timeout: true }), 1500)
+        timer.unref?.()
+      }),
+    ])
+    assert.equal(next.timeout, undefined)
+    assert.match(new TextDecoder().decode(next.value), /event: devices/)
+    await rd2.cancel().catch(() => {})
+  } finally {
+    if (timer) clearTimeout(timer)
+    first.abort()
+    second.abort()
+    await t.close()
+  }
+})

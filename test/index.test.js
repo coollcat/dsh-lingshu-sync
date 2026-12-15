@@ -1,0 +1,191 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import http from 'node:http'
+import path from 'node:path'
+import { apply } from '../index.js'
+import { jsonFetch, startTestServer, tmpHome } from './helpers.js'
+
+function setupPlugin() {
+  const home = tmpHome('lingshu-index-home-')
+  const dataDir = path.join(home, 'data')
+  const syncRoot = path.join(home, 'sync')
+  const memoryRoot = path.join(home, 'memory')
+  const profileDir = path.join(home, 'profile')
+  fs.mkdirSync(memoryRoot, { recursive: true })
+  fs.mkdirSync(profileDir, { recursive: true })
+  const state = { registered: null, disposer: null, logged: [] }
+  const ctx = {
+    webServer: {
+      register(options) {
+        state.registered = options
+        return () => {
+          state.disposed = true
+        }
+      },
+    },
+    effect(fn) {
+      state.disposer = fn()
+      return state.disposer
+    },
+    get() {
+      return undefined
+    },
+    logger: {
+      info: (...args) => state.logged.push(args),
+      warn: (...args) => state.logged.push(args),
+      error: (...args) => state.logged.push(args),
+    },
+  }
+  apply(ctx, { dataDir, syncRoot, memoryRoot, profileDir, role: 'web' })
+  return { home, state, memoryRoot }
+}
+
+function listen(handler) {
+  const server = http.createServer((req, res) => {
+    Promise.resolve(handler(req, res)).catch((error) => {
+      if (!res.headersSent) {
+        res.writeHead(500, { 'content-type': 'application/json' })
+        res.end(JSON.stringify({ ok: false, error: error.message }))
+      } else {
+        res.end()
+      }
+    })
+  })
+  return new Promise((resolve, reject) => {
+    server.once('error', reject)
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address()
+      resolve({
+        baseUrl: `http://127.0.0.1:${port}`,
+        close: () => new Promise((done) => server.close(done)),
+      })
+    })
+  })
+}
+
+test('prefix 路由：非法 JSON 返回 400 JSON 并保持鉴权策略', async () => {
+  const { state } = setupPlugin()
+  const app = await listen(state.registered.handler)
+  try {
+    const auth = state.registered.auth
+    assert.equal(auth({ url: new URL('http://x/lingshu-sync/api/pair') }), 'anonymous')
+    assert.equal(auth({ url: new URL('http://x/lingshu-sync/api/health') }), 'anonymous')
+    assert.equal(auth({ url: new URL('http://x/lingshu-sync/api/plugin/status') }), 'required')
+    const response = await fetch(`${app.baseUrl}/lingshu-sync/api/plugin/onboarding`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: '{bad',
+    })
+    assert.equal(response.status, 400)
+    assert.match(response.headers.get('content-type'), /application\/json/)
+    const payload = await response.json()
+    assert.equal(payload.ok, false)
+    assert.match(payload.error, /合法 JSON/)
+  } finally {
+    await app.close()
+    await state.disposer?.()
+  }
+})
+
+test('prefix 路由：记忆路径越界返回 400 JSON', async () => {
+  const { state } = setupPlugin()
+  const app = await listen(state.registered.handler)
+  try {
+    const created = await jsonFetch(`${app.baseUrl}/lingshu-sync/api/pairing`, {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'lan' }),
+    })
+    assert.equal(created.status, 201)
+    const paired = await jsonFetch(`${app.baseUrl}/lingshu-sync/api/pair`, {
+      method: 'POST',
+      body: JSON.stringify({
+        code: created.payload.pairing.code,
+        deviceName: '路由设备',
+        os: { platform: 'linux' },
+      }),
+    })
+    assert.equal(paired.status, 200)
+    const traversal = await fetch(
+      `${app.baseUrl}/lingshu-sync/api/memory/file?path=${encodeURIComponent('../escape.txt')}`,
+      {
+        headers: {
+          authorization: `Bearer ${paired.payload.token}`,
+          'x-device-id': paired.payload.device.id,
+        },
+      },
+    )
+    assert.equal(traversal.status, 400)
+    const payload = await traversal.json()
+    assert.equal(payload.ok, false)
+    assert.match(payload.error, /越界/)
+  } finally {
+    await app.close()
+    await state.disposer?.()
+  }
+})
+
+test('prefix 路由：未知异常返回 500 JSON 并记录日志', async () => {
+  const { state } = setupPlugin()
+  try {
+    const res = {
+      headersSent: false,
+      writableEnded: false,
+      statusCode: 0,
+      headers: null,
+      body: '',
+      writeHead(status, headers) {
+        this.statusCode = status
+        this.headers = headers
+        this.headersSent = true
+      },
+      end(chunk) {
+        if (chunk) this.body += chunk
+        this.writableEnded = true
+      },
+    }
+    await state.registered.handler({ url: 'http://[::1', method: 'GET', headers: {} }, res)
+    assert.equal(res.statusCode, 500)
+    const payload = JSON.parse(res.body)
+    assert.equal(payload.ok, false)
+    assert.ok(state.logged.some((args) => String(args[0]).includes('请求处理失败')))
+  } finally {
+    await state.disposer?.()
+  }
+})
+
+test('prefix 路由：connect 透传 skipLingshu 与 serverUrl', async () => {
+  const { home, state } = setupPlugin()
+  const app = await listen(state.registered.handler)
+  const t = await startTestServer()
+  try {
+    const created = await jsonFetch(`${t.baseUrl}/api/pairing`, {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'lan' }),
+    })
+    const response = await jsonFetch(`${app.baseUrl}/lingshu-sync/api/plugin/connect`, {
+      method: 'POST',
+      body: JSON.stringify({
+        deviceName: '路由跳过机',
+        code: created.payload.pairing.code,
+        serverUrl: t.baseUrl,
+        skipLingshu: true,
+      }),
+    })
+    assert.equal(response.status, 200)
+    assert.equal(response.payload.ok, true)
+    assert.equal(response.payload.agent.status, '已连接')
+    assert.equal(fs.existsSync(path.join(home, 'sync')), true)
+    assert.equal(fs.existsSync(path.join(home, '.dsh', '.dsh-memory', 'paths.json')), false)
+    const peerId = response.payload.agent.peers[0].id
+    const disconnected = await jsonFetch(`${app.baseUrl}/lingshu-sync/api/plugin/disconnect`, {
+      method: 'POST',
+      body: JSON.stringify({ peerId }),
+    })
+    assert.equal(disconnected.status, 200)
+  } finally {
+    await t.close()
+    await app.close()
+    await state.disposer?.()
+  }
+})

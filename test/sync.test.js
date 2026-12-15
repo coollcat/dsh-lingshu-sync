@@ -317,6 +317,36 @@ test('首次同步不删除更早的冲突副本', async () => {
   }
 })
 
+test('首次同步本地较新也不覆盖远端，本地版本保留为冲突副本', async () => {
+  const t = await startTestServer()
+  try {
+    const auth = await pairDevice(t, '客户端A')
+    const localRoot = tmpRoot()
+    const base = Date.now() - 60_000
+    writeFile(path.join(localRoot, 'contextual', 'shared.md'), 'local-newer', base + 10_000)
+    writeFile(path.join(t.memoryRoot, 'contextual', 'shared.md'), 'remote-older', base)
+
+    const sync = makeSync(t, localRoot, auth)
+    await sync.pull()
+    assert.equal(fs.readFileSync(path.join(localRoot, 'contextual', 'shared.md'), 'utf8'), 'remote-older')
+    const conflicts = conflictFiles(localRoot)
+    assert.equal(conflicts.length, 1)
+    assert.equal(fs.readFileSync(path.join(localRoot, conflicts[0].path), 'utf8'), 'local-newer')
+
+    // 推送阶段不会把本地版本盖回远端。
+    await sync.push()
+    const manifest = await jsonFetch(`${t.baseUrl}/api/memory/manifest`, {
+      headers: authHeaders(auth),
+    })
+    assert.equal(
+      manifest.payload.files.find((entry) => entry.path === 'contextual/shared.md').size,
+      Buffer.byteLength('remote-older'),
+    )
+  } finally {
+    await t.close()
+  }
+})
+
 test('长推送会续租，避免首次全量同步中途过期', async () => {
   const localRoot = tmpRoot()
   for (const name of ['a', 'b', 'c']) writeFile(path.join(localRoot, `${name}.md`), name)

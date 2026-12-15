@@ -24,3 +24,17 @@ test('memory root 支持函数：每次请求重新解析', () => {
   assert.equal(memory.manifest().root, second)
   assert.deepEqual(memory.manifest().files.map((entry) => entry.path), ['b.md'])
 })
+
+test('memory removeFile 拒绝删除根目录与目录，文件删除仍可用', () => {
+  const root = tmpRoot()
+  fs.mkdirSync(path.join(root, 'dir'))
+  fs.writeFileSync(path.join(root, 'dir', 'a.md'), 'a')
+  const memory = createMemoryService({ root })
+  assert.equal(memory.acquireLease('dev').ok, true)
+  assert.equal(memory.removeFile('.', { deviceId: 'dev' }).ok, false)
+  assert.equal(memory.removeFile('', { deviceId: 'dev' }).ok, false)
+  assert.equal(memory.removeFile('dir', { deviceId: 'dev' }).ok, false)
+  assert.equal(fs.existsSync(path.join(root, 'dir', 'a.md')), true)
+  assert.equal(memory.removeFile('dir/a.md', { deviceId: 'dev' }).ok, true)
+  assert.equal(fs.existsSync(path.join(root, 'dir', 'a.md')), false)
+})

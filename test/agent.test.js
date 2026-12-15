@@ -302,3 +302,361 @@ test('引导安装灵枢：失败返回完整日志', async () => {
   assert.match(result.log, /npm ERR! offline/)
   await agent.disconnectAll()
 })
+
+test('仅配对码且没有核心地址时明确拒绝，不默认连接 localhost', async () => {
+  const home = tmpHome()
+  const agent = createAgent({ home, lingshu: makeLingshu(home) })
+  await assert.rejects(
+    () => agent.connect({ deviceName: '仅配对码', code: 'LS-ABCD-2345' }),
+    /核心地址|完整配对链接/,
+  )
+  assert.equal(agent.snapshot().peerCount, 0)
+})
+
+test('skipLingshu：连接不安装、不配置灵枢，仍建立通道并同步', async () => {
+  const t = await startTestServer()
+  try {
+    const home = tmpHome()
+    const neverRun = createLingshu({
+      home,
+      env: {},
+      run: () => ({ status: 1, stdout: '', stderr: '不应调用外部命令' }),
+    })
+    const agent = createAgent({ home, lingshu: neverRun })
+    const snapshot = await agent.connect({
+      deviceName: '仅插件同步',
+      code: await newCode(t),
+      serverUrl: t.baseUrl,
+      skipLingshu: true,
+    })
+    assert.equal(snapshot.status, '已连接')
+    assert.equal(snapshot.lingshu.installed, false)
+    assert.equal(snapshot.lingshu.configuredRoot, null)
+    assert.equal(fs.existsSync(path.join(home, '.dsh', '.dsh-memory', 'paths.json')), false)
+    assert.equal(fs.existsSync(path.join(home, '.lingshu-sync', 'memory')), true)
+    await agent.disconnect()
+  } finally {
+    await t.close()
+  }
+})
+
+test('重启后自动重连使用连接时保存的最终地址（profile.baseUrl 原本为空）', async () => {
+  const t = await startTestServer()
+  try {
+    const created = await jsonFetch(`${t.baseUrl}/api/pairing`, {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'lan' }),
+    })
+    const link = created.payload.pairing.link
+    const seenProfiles = []
+    const transportFactory = async ({ profile }) => {
+      seenProfiles.push({ ...profile })
+      return {
+        baseUrl: t.baseUrl,
+        describe: () => 'fake',
+        async start() {},
+        async stop() {},
+      }
+    }
+    const home = tmpHome()
+    const first = createAgent({
+      home,
+      lingshu: makeLingshu(home, { installed: true }),
+      transportFactory,
+    })
+    const snapshot = await first.connect({ deviceName: '重启机', link })
+    assert.equal(snapshot.status, '已连接')
+    assert.equal(snapshot.peers[0].baseUrl, t.baseUrl)
+    assert.equal(seenProfiles[0].baseUrl, t.baseUrl)
+    await first.shutdown()
+
+    const second = createAgent({
+      home,
+      lingshu: makeLingshu(home, { installed: true }),
+      transportFactory,
+    })
+    await second.resumeAll()
+    assert.equal(second.snapshot().peers[0].status, 'connected')
+    assert.equal(seenProfiles[seenProfiles.length - 1].baseUrl, t.baseUrl)
+    await second.disconnect()
+  } finally {
+    await t.close()
+  }
+})
+
+test('心跳连续失败标记错误，恢复后回到已连接', async () => {
+  const t = await startTestServer()
+  let agent = null
+  try {
+    const home = tmpHome()
+    let heartbeatsFail = false
+    const realFetch = globalThis.fetch
+    const fetchImpl = (url, init) => {
+      if (heartbeatsFail && String(url).includes('/heartbeat')) {
+        return Promise.reject(new Error('network down'))
+      }
+      return realFetch(url, init)
+    }
+    agent = createAgent({
+      home,
+      lingshu: makeLingshu(home, { installed: true }),
+      fetch: fetchImpl,
+      heartbeatIntervalMs: 20,
+      syncIntervalMs: 60_000,
+      initialSyncDelayMs: 60_000,
+      syncFactory: () => ({ syncOnce: async () => ({ pulled: 0, pushed: 0 }) }),
+    })
+    const created = await jsonFetch(`${t.baseUrl}/api/pairing`, {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'lan', profile: { baseUrl: t.baseUrl } }),
+    })
+    const connected = await agent.connect({
+      deviceName: '心跳机',
+      link: created.payload.pairing.link,
+    })
+    assert.equal(connected.peers[0].status, 'connected')
+
+    heartbeatsFail = true
+    await new Promise((resolve) => setTimeout(resolve, 130))
+    let snapshot = agent.snapshot()
+    assert.equal(snapshot.peers[0].status, 'error')
+    assert.match(snapshot.peers[0].lastError, /network down/)
+    assert.equal(snapshot.status, '错误')
+    const persisted = JSON.parse(
+      fs.readFileSync(path.join(home, '.lingshu-sync', 'config.json'), 'utf8'),
+    )
+    assert.equal(Object.values(persisted.peers)[0].status, 'error')
+
+    heartbeatsFail = false
+    await new Promise((resolve) => setTimeout(resolve, 120))
+    snapshot = agent.snapshot()
+    assert.equal(snapshot.peers[0].status, 'connected')
+    assert.equal(snapshot.peers[0].lastError, null)
+  } finally {
+    if (agent) await agent.disconnect().catch(() => {})
+    await t.close()
+  }
+})
+
+test('只给核心地址时自动识别 DSH 挂载前缀 /lingshu-sync', async () => {
+  const t = await startTestServer()
+  let agent = null
+  try {
+    const created = await jsonFetch(`${t.baseUrl}/api/pairing`, {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'lan' }),
+    })
+    const code = created.payload.pairing.code
+    const realFetch = globalThis.fetch
+    const mounted = (value) => String(value).replace('/lingshu-sync/api/', '/api/')
+    const fetchImpl = (url, init) => {
+      const text = String(url)
+      if (text.includes('/api/health') && !text.includes('/lingshu-sync/api/health')) {
+        return Promise.resolve(new Response('not found', { status: 404 }))
+      }
+      return realFetch(mounted(text), init)
+    }
+    const home = tmpHome()
+    agent = createAgent({
+      home,
+      lingshu: makeLingshu(home, { installed: true }),
+      fetch: fetchImpl,
+      syncFactory: () => ({ syncOnce: async () => ({ pulled: 0, pushed: 0 }) }),
+    })
+    const snapshot = await agent.connect({
+      deviceName: '挂载前缀机',
+      code,
+      serverUrl: t.baseUrl,
+    })
+    assert.equal(snapshot.status, '已连接')
+    assert.equal(snapshot.peers[0].baseUrl, `${t.baseUrl}/lingshu-sync`)
+    assert.equal(
+      agent.getConfig().peers[snapshot.peers[0].id].profile.baseUrl,
+      `${t.baseUrl}/lingshu-sync`,
+    )
+  } finally {
+    if (agent) await agent.disconnect().catch(() => {})
+    await t.close()
+  }
+})
+
+test('resume 失败标记 error 并持久化，成功恢复清理错误状态', async () => {
+  const t = await startTestServer()
+  let first = null
+  let second = null
+  let third = null
+  try {
+    const home = tmpHome()
+    const fakeTransport = async ({ profile }) => ({
+      baseUrl: profile.baseUrl || t.baseUrl,
+      describe: () => 'fake',
+      async start() {},
+      async stop() {},
+    })
+    first = createAgent({
+      home,
+      lingshu: makeLingshu(home, { installed: true }),
+      transportFactory: fakeTransport,
+    })
+    const connected = await first.connect({
+      deviceName: '恢复测试机',
+      code: await newCode(t),
+      serverUrl: t.baseUrl,
+    })
+    const peerId = connected.peers[0].id
+    await first.shutdown()
+    first = null
+
+    second = createAgent({
+      home,
+      lingshu: makeLingshu(home, { installed: true }),
+      transportFactory: async () => {
+        throw new Error('通道已关闭')
+      },
+    })
+    await assert.rejects(() => second.resume(peerId), /通道已关闭/)
+    const failed = second.snapshot().peers[0]
+    assert.equal(failed.status, 'error')
+    assert.match(failed.lastError, /通道已关闭/)
+    const configFile = path.join(home, '.lingshu-sync', 'config.json')
+    const persisted = JSON.parse(fs.readFileSync(configFile, 'utf8'))
+    assert.equal(persisted.peers[peerId].status, 'error')
+    assert.match(persisted.peers[peerId].lastError, /通道已关闭/)
+
+    persisted.peers[peerId].authError = '旧凭证错误'
+    fs.writeFileSync(configFile, JSON.stringify(persisted, null, 2))
+    third = createAgent({
+      home,
+      lingshu: makeLingshu(home, { installed: true }),
+      transportFactory: fakeTransport,
+    })
+    await third.resume(peerId)
+    const restored = third.snapshot().peers[0]
+    assert.equal(restored.status, 'connected')
+    assert.equal(restored.lastError, null)
+    assert.equal(restored.authError, null)
+    await third.disconnect()
+    third = null
+  } finally {
+    if (first) await first.shutdown().catch(() => {})
+    if (second) await second.shutdown().catch(() => {})
+    if (third) await third.disconnect().catch(() => {})
+    await t.close()
+  }
+})
+
+test('SSH 配对保存完整 host/user/port 与远端端口，重启后可恢复', async () => {
+  const t = await startTestServer()
+  let first = null
+  let second = null
+  try {
+    const created = await jsonFetch(`${t.baseUrl}/api/pairing`, {
+      method: 'POST',
+      body: JSON.stringify({
+        mode: 'ssh',
+        profile: { host: 'example.com', port: 2222, user: 'ubuntu', remotePort: 3080 },
+      }),
+    })
+    assert.equal(created.status, 201)
+    const link = created.payload.pairing.link
+    const seen = []
+    const transportFactory = async (options) => {
+      seen.push({ mode: options.mode, profile: { ...options.profile }, remotePort: options.remotePort })
+      return {
+        baseUrl: t.baseUrl,
+        describe: () => 'fake-ssh',
+        async start() {},
+        async stop() {},
+      }
+    }
+    const home = tmpHome()
+    first = createAgent({
+      home,
+      lingshu: makeLingshu(home, { installed: true }),
+      transportFactory,
+    })
+    const snapshot = await first.connect({ deviceName: 'SSH 测试机', link })
+    assert.equal(snapshot.peers[0].mode, 'ssh')
+    const peerId = snapshot.peers[0].id
+    const saved = first.getConfig().peers[peerId]
+    assert.equal(saved.serverPort, 3080)
+    assert.equal(saved.profile.host, 'example.com')
+    assert.equal(saved.profile.user, 'ubuntu')
+    assert.equal(saved.profile.port, 2222)
+    assert.equal(saved.profile.remotePort, 3080)
+    await first.shutdown()
+    first = null
+
+    second = createAgent({
+      home,
+      lingshu: makeLingshu(home, { installed: true }),
+      transportFactory,
+    })
+    await second.resumeAll()
+    const resumed = seen.at(-1)
+    assert.equal(resumed.mode, 'ssh')
+    assert.equal(resumed.profile.host, 'example.com')
+    assert.equal(resumed.profile.user, 'ubuntu')
+    assert.equal(resumed.profile.port, 2222)
+    assert.equal(resumed.remotePort, 3080)
+    assert.equal(second.snapshot().peers[0].status, 'connected')
+    await second.disconnect()
+    second = null
+  } finally {
+    if (first) await first.shutdown().catch(() => {})
+    if (second) await second.disconnect().catch(() => {})
+    await t.close()
+  }
+})
+
+test('引导安装灵枢：透传 application/needsRestart/restartReason', async () => {
+  const home = tmpHome()
+  const lingshu = createLingshu({
+    home,
+    env: { DSH_PROFILE_DIR: path.join(home, 'profiles', 'desktop') },
+    run: () => ({ status: 1, stdout: '', stderr: 'not installed' }),
+    getPluginManager: () => ({
+      installBundle: async () => ({
+        changed: true,
+        application: 'restart-required',
+        restartReason: 'no-hmr',
+      }),
+    }),
+  })
+  const agent = createAgent({ home, lingshu })
+  const result = await agent.installLingshu()
+  assert.equal(result.ok, true)
+  assert.equal(result.application, 'restart-required')
+  assert.equal(result.needsRestart, true)
+  assert.equal(result.restartReason, 'no-hmr')
+  assert.match(result.log, /需要重启 DSH/)
+})
+
+test('ensureLingshu：插件管理器要求重启但检测仍不可用时拒绝连接且不改写记忆根', async () => {
+  const home = tmpHome()
+  const lingshu = createLingshu({
+    home,
+    env: { DSH_PROFILE_DIR: path.join(home, 'profiles', 'desktop') },
+    run: () => ({ status: 1, stdout: '', stderr: 'not installed' }),
+    getPluginManager: () => ({
+      installBundle: async () => ({
+        changed: true,
+        application: 'restart-required',
+        restartReason: 'no-hmr',
+      }),
+    }),
+  })
+  const agent = createAgent({ home, lingshu })
+  await assert.rejects(
+    () =>
+      agent.connect({
+        deviceName: '待重启机',
+        code: 'LS-ABCD-2345',
+        serverUrl: 'http://127.0.0.1:1',
+      }),
+    /重启 DSH/,
+  )
+  assert.equal(agent.snapshot().peerCount, 0)
+  assert.match(agent.snapshot().lastError, /重启 DSH/)
+  assert.equal(fs.existsSync(path.join(home, '.dsh', '.dsh-memory', 'paths.json')), false)
+})

@@ -92,7 +92,8 @@ async function connect(event) {
         serverUrl: $('server-url').value.trim() || undefined,
       }),
     })
-    render(payload.status)
+    if (payload.status) render(payload.status)
+    if (payload.ok === false) throw new Error(payload.error || '连接失败')
     hint.textContent = ''
   } catch (error) {
     hint.textContent = error.message

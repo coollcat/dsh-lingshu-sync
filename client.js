@@ -99,7 +99,25 @@ window.__ModuleLoader__.load({
       errorStatus: '错误',
       nameRequired: '请先为设备设定名称',
       linkRequired: '请粘贴核心端生成的配对链接',
-      rewriteWarning: '在本机接入会改写灵枢记忆根（写前自动备份）。',
+      rewriteWarning: '接入时会检测/安装灵枢，并可能改写本机灵枢记忆根（写前自动备份并合并旧记忆）。',
+      connectLingshu: '连接时检测并配置灵枢',
+      connectLingshuHint: '关闭后仅建立通道并同步文件与插件，不安装灵枢、不改写记忆根。',
+      coreAddress: '核心地址',
+      coreAddressHint: '仅粘贴配对码时必填（如 http://192.168.1.10:3080）；粘贴完整配对链接可留空。',
+      coreAddressRequired: '只粘贴配对码时，请填写核心地址；或粘贴完整配对链接。',
+      linkInvalid: '配对链接格式不正确，应以 lingshu-sync:// 开头。',
+      connectedWithoutLingshu: '已连接；本次未检测/配置灵枢，可稍后重新连接并启用。',
+      reconnected: '已重新连接',
+      disconnected: '已断开',
+      restartNeeded: '需要重启 DSH 才能加载灵枢；重启后再回来完成连接。',
+      onboardInstalledRestart: '灵枢已安装，需要重启 DSH 后加载',
+      authExpired: '设备凭证已失效，请删除后重新配对',
+      statusRefreshFailed: '状态刷新失败：{error}',
+      retry: '重试',
+      sshHostRequired: '请填写 SSH 主机',
+      sshUserRequired: '请填写 SSH 用户',
+      sshRemotePortRequired: '请填写同步服务端口',
+      portInvalid: '端口必须是 1–65535 的整数',
       statusLabel: '状态',
       notConfigured: '（未配置）',
       reset: '重置',
@@ -122,6 +140,7 @@ window.__ModuleLoader__.load({
       onboardFinish: '完成',
       onboardLingshuTitle: '检查灵枢',
       onboardChecking: '正在检查本机灵枢…',
+      detectFailed: '检测灵枢失败：{error}',
       onboardInstalled: '已检测到灵枢',
       onboardNotInstalled: '本机未检测到灵枢。同步记忆需要先安装灵枢（dsh-memory）。',
       onboardInstall: '下载并安装灵枢',
@@ -319,7 +338,29 @@ window.__ModuleLoader__.load({
       errorStatus: 'Error',
       nameRequired: 'Set a device name first',
       linkRequired: 'Paste the pairing link from the core device',
-      rewriteWarning: 'Joining rewrites this machine’s Lingshu memory root (backed up first).',
+      rewriteWarning:
+        'Joining detects/installs Lingshu and may rewrite this machine’s Lingshu memory root (backed up first, old memory merged).',
+      connectLingshu: 'Detect and configure Lingshu when joining',
+      connectLingshuHint:
+        'When off, only the channel is established and files/plugins are synced; Lingshu is not installed and the memory root is not rewritten.',
+      coreAddress: 'Core address',
+      coreAddressHint:
+        'Required only for a bare pairing code (e.g. http://192.168.1.10:3080); leave empty with a full pairing link.',
+      coreAddressRequired: 'A bare pairing code needs the core address too; or paste the full pairing link.',
+      linkInvalid: 'Invalid pairing link; it must start with lingshu-sync://.',
+      connectedWithoutLingshu:
+        'Connected without configuring Lingshu; reconnect later to enable it.',
+      reconnected: 'Reconnected',
+      disconnected: 'Disconnected',
+      restartNeeded: 'Restart DSH to load Lingshu, then come back to finish connecting.',
+      onboardInstalledRestart: 'Lingshu installed; restart DSH to load it',
+      authExpired: 'This device’s credentials are no longer valid; remove it and pair again.',
+      statusRefreshFailed: 'Status refresh failed: {error}',
+      retry: 'Retry',
+      sshHostRequired: 'Enter the SSH host',
+      sshUserRequired: 'Enter the SSH user',
+      sshRemotePortRequired: 'Enter the sync service port',
+      portInvalid: 'Ports must be integers from 1 to 65535',
       statusLabel: 'Status',
       notConfigured: 'Not configured',
       reset: 'Reset',
@@ -342,6 +383,7 @@ window.__ModuleLoader__.load({
       onboardFinish: 'Finish',
       onboardLingshuTitle: 'Check Lingshu',
       onboardChecking: 'Checking Lingshu on this device…',
+      detectFailed: 'Lingshu detection failed: {error}',
       onboardInstalled: 'Lingshu detected',
       onboardNotInstalled: 'Lingshu was not found. Syncing memory requires Lingshu (dsh-memory).',
       onboardInstall: 'Download and install Lingshu',
@@ -497,7 +539,8 @@ window.__ModuleLoader__.load({
       .lsync-field { display: grid; gap: 4px; font-size: 12.5px; color: var(--dsw-alias-label-secondary); }
       .lsync-field input, .lsync-field select { font: inherit; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base); border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; padding: 8px 10px; outline: none; }
       .lsync-field input:focus, .lsync-field select:focus { border-color: var(--dsw-alias-brand-primary); }
-      .lsync-field input:focus-visible, .lsync-field select:focus-visible, .lsync-btn:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
+      .lsync-field input:focus-visible, .lsync-field select:focus-visible, .lsync-btn:focus-visible,
+      .lsync-category:focus-visible, .lsync-mode input:focus-visible, .lsync-choice:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
       .lsync-field input[type="checkbox"], .lsync-row input[type="checkbox"] { width: auto; accent-color: var(--dsw-alias-brand-primary); }
 
       .lsync-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -511,6 +554,7 @@ window.__ModuleLoader__.load({
       .lsync-btn.danger-text { color: var(--dsw-alias-state-error-primary); }
       .lsync-connect-switch { display: flex; gap: 8px; flex-wrap: wrap; }
       .lsync-connect-choice { min-width: 132px; }
+      .lsync-connect-options { display: grid; gap: 6px; }
 
       .lsync-link { display: flex; gap: 8px; align-items: center; }
       .lsync-link input { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base); border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; padding: 8px 10px; }
@@ -648,7 +692,12 @@ window.__ModuleLoader__.load({
         ...options,
       })
       const payload = await response.json().catch(() => ({}))
-      if (!response.ok) throw new Error(payload.error || `请求失败（${response.status}）`)
+      if (!response.ok) {
+        const error = new Error(payload.error || payload.result?.error || `请求失败（${response.status}）`)
+        error.status = response.status
+        error.payload = payload
+        throw error
+      }
       return payload
     }
 
@@ -666,8 +715,14 @@ window.__ModuleLoader__.load({
       return 'lsync-pill'
     }
 
-    function Field({ label, ...props }) {
-      return h('label', { className: 'lsync-field' }, h('span', null, label), h('input', props))
+    function Field({ label, hint, ...props }) {
+      return h(
+        'label',
+        { className: 'lsync-field' },
+        h('span', null, label),
+        h('input', props),
+        hint ? h('span', { className: 'lsync-hint' }, hint) : null,
+      )
     }
 
     function ModePicker({ t, mode, onSelect }) {
@@ -702,8 +757,13 @@ window.__ModuleLoader__.load({
     /** 两段式危险操作：先点一次进入确认，4 秒后自动取消。 */
     function ConfirmButton({ t, label, confirmLabel, className = 'lsync-btn', onConfirm, disabled }) {
       const [confirming, setConfirming] = useState(false)
+      const confirmRef = useRef(null)
       useEffect(() => {
-        if (!confirming) return undefined
+        if (!confirming) {
+          if (confirmRef.current) confirmRef.current = null
+          return undefined
+        }
+        confirmRef.current?.focus()
         const timer = setTimeout(() => setConfirming(false), 4000)
         return () => clearTimeout(timer)
       }, [confirming])
@@ -720,8 +780,10 @@ window.__ModuleLoader__.load({
         h(
           'button',
           {
+            ref: confirmRef,
             type: 'button',
             className: 'lsync-btn danger',
+            disabled,
             onClick: async () => {
               setConfirming(false)
               await onConfirm()
@@ -729,13 +791,13 @@ window.__ModuleLoader__.load({
           },
           confirmLabel,
         ),
-        h('button', { type: 'button', className: 'lsync-btn', onClick: () => setConfirming(false) }, t('cancel')),
+        h('button', { type: 'button', className: 'lsync-btn', disabled, onClick: () => setConfirming(false) }, t('cancel')),
       )
     }
 
     function LogsDetails({ t, logs }) {
       const text = (logs ?? [])
-        .map((entry) => `[${new Date(entry.at).toLocaleTimeString('zh-CN', { hour12: false })}] ${entry.text}`)
+        .map((entry) => `[${new Date(entry.at).toLocaleTimeString(undefined, { hour12: false })}] ${entry.text}`)
         .join('\n')
       return h(
         'details',
@@ -810,7 +872,7 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function PeerList({ t, peers, onResume, onDisconnect }) {
+    function PeerList({ t, peers, onResume, onDisconnect, busyPeer = '' }) {
       if (!peers.length) {
         return h(EmptyState, { title: t('noPeers'), hint: t('noPeersHint') })
       }
@@ -831,27 +893,41 @@ window.__ModuleLoader__.load({
                 { className: 'lsync-peer-meta' },
                 `${modeLabel(t, peer.mode)} · ${peer.latencyMs == null ? '—' : `${peer.latencyMs} ms`} · ${peer.statusLabel}`,
               ),
-              peer.lastSync
-                ? h(
-                    'div',
-                    { className: peer.lastSync.ok ? 'lsync-peer-meta' : 'lsync-error' },
-                    peer.lastSync.ok
-                      ? `${t('lastSync')} ${formatMinute(peer.lastSync.at)} · ${t('syncPulled')} ${peer.lastSync.pulled} · ${t('syncPushed')} ${peer.lastSync.pushed}`
-                      : `${t('lastSync')} ${t('syncFailed')}：${peer.lastSync.error}`,
-                  )
-                : null,
+              peer.authError
+                ? h('div', { className: 'lsync-error' }, t('authExpired'))
+                : peer.lastError
+                  ? h('div', { className: 'lsync-error' }, peer.lastError)
+                  : peer.lastSync
+                    ? h(
+                        'div',
+                        { className: peer.lastSync.ok ? 'lsync-peer-meta' : 'lsync-error' },
+                        peer.lastSync.ok
+                          ? `${t('lastSync')} ${formatMinute(peer.lastSync.at)} · ${t('syncPulled')} ${peer.lastSync.pulled} · ${t('syncPushed')} ${peer.lastSync.pushed}`
+                          : `${t('lastSync')} ${t('syncFailed')}：${peer.lastSync.error}`,
+                      )
+                    : null,
             ),
             h(
               'div',
               { className: 'lsync-actions' },
               peer.status !== 'connected'
-                ? h('button', { type: 'button', className: 'lsync-btn subtle', onClick: () => onResume(peer.id) }, t('reconnect'))
+                ? h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'lsync-btn subtle',
+                      disabled: Boolean(busyPeer),
+                      onClick: () => onResume(peer.id),
+                    },
+                    t('reconnect'),
+                  )
                 : null,
               h(ConfirmButton, {
                 t,
                 label: t('disconnect'),
                 confirmLabel: t('confirmDisconnect'),
                 className: 'lsync-btn subtle danger-text',
+                disabled: Boolean(busyPeer),
                 onConfirm: () => onDisconnect(peer.id),
               }),
             ),
@@ -865,11 +941,17 @@ window.__ModuleLoader__.load({
       const [draft, setDraft] = useState({})
       const [pairing, setPairing] = useState(null)
       const [message, setMessage] = useState('')
+      const [messageIsError, setMessageIsError] = useState(false)
       const [busy, setBusy] = useState(false)
       const [copied, setCopied] = useState(false)
       const [tick, setTick] = useState(0)
       const profiles = status.profiles ?? {}
       const devices = status.devices ?? []
+
+      const show = (text, isError = false) => {
+        setMessage(text)
+        setMessageIsError(isError)
+      }
 
       useEffect(() => {
         const timer = setInterval(() => setTick((value) => value + 1), 1000)
@@ -893,11 +975,28 @@ window.__ModuleLoader__.load({
         setMode(next)
         setDraft({ ...(profiles[next] ?? {}) })
         setPairing(null)
-        setMessage('')
+        show('')
+      }
+
+      const validateDraft = () => {
+        if (mode !== 'ssh') return null
+        if (!String(draft.host ?? '').trim()) return t('sshHostRequired')
+        if (!String(draft.user ?? '').trim()) return t('sshUserRequired')
+        if (draft.remotePort === '' || draft.remotePort == null) return t('sshRemotePortRequired')
+        const port = draft.port === '' || draft.port == null ? 22 : Number(draft.port)
+        if (!Number.isInteger(port) || port < 1 || port > 65535) return t('portInvalid')
+        const remotePort = Number(draft.remotePort)
+        if (!Number.isInteger(remotePort) || remotePort < 1 || remotePort > 65535) return t('portInvalid')
+        return null
       }
 
       const generate = async () => {
         if (!mode) return
+        const invalid = validateDraft()
+        if (invalid) {
+          show(invalid, true)
+          return
+        }
         setBusy(true)
         try {
           const payload = await request('/api/pairing', {
@@ -905,9 +1004,9 @@ window.__ModuleLoader__.load({
             body: JSON.stringify({ mode, profile: draft }),
           })
           setPairing(payload.pairing)
-          setMessage('')
+          show('')
         } catch (error) {
-          setMessage(error.message)
+          show(error.message, true)
         } finally {
           setBusy(false)
         }
@@ -915,11 +1014,19 @@ window.__ModuleLoader__.load({
 
       const saveParams = async () => {
         if (!mode) return
+        const invalid = validateDraft()
+        if (invalid) {
+          show(invalid, true)
+          return
+        }
+        setBusy(true)
         try {
           await request(`/api/profiles/${mode}`, { method: 'PUT', body: JSON.stringify(draft) })
-          setMessage(t('saved'))
+          show(t('saved'))
         } catch (error) {
-          setMessage(error.message)
+          show(error.message, true)
+        } finally {
+          setBusy(false)
         }
       }
 
@@ -937,9 +1044,9 @@ window.__ModuleLoader__.load({
       const removeDevice = async (deviceId) => {
         try {
           await request(`/api/plugin/devices/${encodeURIComponent(deviceId)}`, { method: 'DELETE' })
-          setMessage(t('removed'))
+          show(t('removed'))
         } catch (error) {
-          setMessage(error.message)
+          show(error.message, true)
         }
       }
 
@@ -975,8 +1082,10 @@ window.__ModuleLoader__.load({
             : null,
           h('div', { className: 'lsync-row' },
             h('button', { className: 'lsync-btn primary', type: 'button', onClick: generate, disabled: !mode || busy }, busy ? t('loading') : t('generate')),
-            h('button', { className: 'lsync-btn', type: 'button', onClick: saveParams, disabled: !mode }, t('saveParams')),
-            message ? h('span', { className: 'lsync-hint' }, message) : null,
+            h('button', { className: 'lsync-btn', type: 'button', onClick: saveParams, disabled: !mode || busy }, t('saveParams')),
+            message
+              ? h('span', { className: messageIsError ? 'lsync-error' : 'lsync-hint', role: messageIsError ? 'alert' : 'status' }, message)
+              : null,
           ),
         ),
         pairing
@@ -990,7 +1099,7 @@ window.__ModuleLoader__.load({
               h('div', { className: 'lsync-link' },
                 h('input', { id: 'lsync-pair-link', readOnly: true, value: pairing.link ?? '' }),
                 h('button', { className: 'lsync-btn', type: 'button', onClick: copy }, copied ? t('copied') : t('copy')),
-                h('button', { className: 'lsync-btn subtle', type: 'button', onClick: generate }, t('regenerate')),
+                h('button', { className: 'lsync-btn subtle', type: 'button', disabled: busy, onClick: generate }, t('regenerate')),
               ),
               expired
                 ? h('div', { className: 'lsync-error' }, t('expired'))
@@ -1014,12 +1123,15 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function DesktopPanel({ t, status }) {
+    function DesktopPanel({ t, status, defaultSkipLingshu = false }) {
       const agent = status.agent ?? {}
       const peers = agent.peers ?? []
       const [name, setName] = useState(agent.deviceName ?? '')
       const [link, setLink] = useState('')
+      const [serverUrl, setServerUrl] = useState('')
+      const [skipLingshu, setSkipLingshu] = useState(Boolean(defaultSkipLingshu))
       const [busy, setBusy] = useState(false)
+      const [busyPeer, setBusyPeer] = useState('')
       const [message, setMessage] = useState('')
       const [messageIsError, setMessageIsError] = useState(false)
 
@@ -1033,23 +1145,41 @@ window.__ModuleLoader__.load({
       }
 
       const connect = async () => {
-        if (!name.trim()) {
+        const trimmedName = name.trim()
+        const trimmedLink = link.trim()
+        const trimmedServer = serverUrl.trim()
+        if (!trimmedName) {
           show(t('nameRequired'), true)
           return
         }
-        if (!link.trim()) {
+        if (!trimmedLink) {
           show(t('linkRequired'), true)
           return
+        }
+        if (!/^lingshu-sync:\/\//i.test(trimmedLink)) {
+          if (trimmedLink.includes('://')) {
+            show(t('linkInvalid'), true)
+            return
+          }
+          if (!trimmedServer) {
+            show(t('coreAddressRequired'), true)
+            return
+          }
         }
         setBusy(true)
         show(t('connecting'))
         try {
           await request('/api/plugin/connect', {
             method: 'POST',
-            body: JSON.stringify({ deviceName: name.trim(), link: link.trim() }),
+            body: JSON.stringify({
+              deviceName: trimmedName,
+              link: trimmedLink,
+              ...(trimmedServer ? { serverUrl: trimmedServer } : {}),
+              ...(skipLingshu ? { skipLingshu: true } : {}),
+            }),
           })
           setLink('')
-          show('')
+          show(skipLingshu ? t('connectedWithoutLingshu') : '')
         } catch (error) {
           show(error.message, true)
         } finally {
@@ -1058,11 +1188,14 @@ window.__ModuleLoader__.load({
       }
 
       const act = async (route, peerId) => {
+        setBusyPeer(peerId)
         try {
           await request(route, { method: 'POST', body: JSON.stringify({ peerId }) })
-          show('')
+          show(route.endsWith('/resume') ? t('reconnected') : t('disconnected'))
         } catch (error) {
           show(error.message, true)
+        } finally {
+          setBusyPeer('')
         }
       }
 
@@ -1070,7 +1203,6 @@ window.__ModuleLoader__.load({
         'div',
         { className: 'lsync-panel' },
         h('p', { className: 'lsync-hint' }, t('joinLead')),
-        status.role === 'web' ? h('div', { className: 'lsync-warn' }, t('rewriteWarning')) : null,
         h(
           'div',
           { className: 'lsync-card' },
@@ -1091,10 +1223,36 @@ window.__ModuleLoader__.load({
               placeholder: t('pairingLinkPlaceholder'),
               onChange: (event) => setLink(event.target.value),
             }),
+            h(Field, {
+              label: t('coreAddress'),
+              hint: t('coreAddressHint'),
+              value: serverUrl,
+              placeholder: 'http://192.168.1.10:3080',
+              onChange: (event) => setServerUrl(event.target.value),
+            }),
+          ),
+          h(
+            'div',
+            { className: 'lsync-connect-options' },
+            h(
+              'label',
+              { className: 'lsync-row lsync-sync-enable' },
+              h('input', {
+                type: 'checkbox',
+                checked: !skipLingshu,
+                disabled: busy,
+                onChange: (event) => setSkipLingshu(!event.target.checked),
+              }),
+              h('span', null, t('connectLingshu')),
+            ),
+            h('div', { className: 'lsync-hint' }, t('connectLingshuHint')),
+            skipLingshu ? null : h('div', { className: 'lsync-warn' }, t('rewriteWarning')),
           ),
           h('div', { className: 'lsync-row' },
             h('button', { className: 'lsync-btn primary', type: 'button', disabled: busy, onClick: connect }, busy ? t('connecting') : t('connect')),
-            message ? h('span', { className: messageIsError ? 'lsync-error' : 'lsync-hint' }, message) : null,
+            message
+              ? h('span', { className: messageIsError ? 'lsync-error' : 'lsync-hint', role: messageIsError ? 'alert' : 'status' }, message)
+              : null,
           ),
         ),
         h(
@@ -1107,6 +1265,7 @@ window.__ModuleLoader__.load({
           h(PeerList, {
             t,
             peers,
+            busyPeer,
             onResume: (peerId) => act('/api/plugin/resume', peerId),
             onDisconnect: (peerId) => act('/api/plugin/disconnect', peerId),
           }),
@@ -1147,6 +1306,7 @@ window.__ModuleLoader__.load({
       const [installing, setInstalling] = useState(false)
       const [installResult, setInstallResult] = useState(null)
       const [choice, setChoice] = useState(status.role === 'desktop' ? 'join' : 'create')
+      const [skipInstall, setSkipInstall] = useState(false)
       const [message, setMessage] = useState('')
       const [saving, setSaving] = useState(false)
 
@@ -1165,6 +1325,7 @@ window.__ModuleLoader__.load({
       const chooseSync = (value) => {
         setSyncLingshu(value)
         setInstallResult(null)
+        setSkipInstall(false)
         if (value) {
           setStep('lingshu')
           loadLingshu()
@@ -1181,10 +1342,30 @@ window.__ModuleLoader__.load({
             method: 'POST',
             body: JSON.stringify({ action: 'install' }),
           })
-          setInstallResult(payload.result)
+          setInstallResult(
+            payload.result
+              ? {
+                  ...payload.result,
+                  needsRestart: Boolean(
+                    payload.result.needsRestart || payload.result.application === 'restart-required',
+                  ),
+                }
+              : payload.result,
+          )
           await loadLingshu()
         } catch (error) {
-          setInstallResult({ ok: false, error: error.message, log: '' })
+          const result = error.payload?.result
+          setInstallResult(
+            result && typeof result === 'object'
+              ? {
+                  ...result,
+                  ok: false,
+                  needsRestart: Boolean(result.needsRestart || result.application === 'restart-required'),
+                  error: result.error || error.message,
+                  log: result.log || '',
+                }
+              : { ok: false, error: error.message, log: '' },
+          )
         } finally {
           setInstalling(false)
         }
@@ -1213,6 +1394,7 @@ window.__ModuleLoader__.load({
       }
 
       const back = () => {
+        setSkipInstall(false)
         if (step === 'connect') setStep(syncLingshu ? 'lingshu' : 'sync')
         else if (step === 'lingshu') setStep('sync')
       }
@@ -1246,14 +1428,29 @@ window.__ModuleLoader__.load({
                   h('span', null, `✓ ${t('onboardInstalled')}`),
                   lingshu.detail ? h('span', { className: 'lsync-mono' }, lingshu.detail) : null)
               : h('div', null,
-                  h('p', { className: 'lsync-hint' }, t('onboardNotInstalled')),
-                  h('button', { className: 'lsync-btn primary', type: 'button', disabled: installing, onClick: install },
-                    installing ? t('onboardInstalling') : t('onboardInstall')),
+                  h(
+                    'p',
+                    { className: lingshu?.error ? 'lsync-error' : 'lsync-hint', role: lingshu?.error ? 'alert' : undefined },
+                    lingshu?.error
+                      ? t('detectFailed').replace('{error}', lingshu.error)
+                      : t('onboardNotInstalled'),
+                  ),
+                  h(
+                    'div',
+                    { className: 'lsync-row' },
+                    lingshu?.error
+                      ? h('button', { className: 'lsync-btn', type: 'button', disabled: checking, onClick: loadLingshu }, t('retry'))
+                      : null,
+                    h('button', { className: 'lsync-btn primary', type: 'button', disabled: installing, onClick: install },
+                      installing ? t('onboardInstalling') : t('onboardInstall')),
+                  ),
                 ),
           installResult
             ? h('div', null,
                 installResult.ok
-                  ? h('div', { className: 'lsync-ok' }, `✓ ${t('onboardInstalled')}`)
+                  ? installResult.needsRestart
+                    ? h('div', { className: 'lsync-warn', role: 'status' }, `! ${t('onboardInstalledRestart')}`)
+                    : h('div', { className: 'lsync-ok' }, `✓ ${t('onboardInstalled')}`)
                   : h('div', { className: 'lsync-error' }, `${t('onboardInstallFailed')}${installResult.error ? `：${installResult.error}` : ''}`),
                 h('details', { className: 'lsync-details' },
                   h('summary', null, t('onboardInstallLog')),
@@ -1264,8 +1461,8 @@ window.__ModuleLoader__.load({
           h('div', { className: 'lsync-wizard-actions' },
             h('button', { className: 'lsync-btn', type: 'button', onClick: back }, t('onboardBack')),
             h('div', { className: 'lsync-row' },
-              h('button', { className: 'lsync-btn', type: 'button', onClick: () => setStep('connect') }, t('onboardSkipInstall')),
-              h('button', { className: 'lsync-btn primary', type: 'button', disabled: !lingshu?.installed, onClick: () => setStep('connect') }, t('onboardNext')),
+              h('button', { className: 'lsync-btn', type: 'button', onClick: () => { setSkipInstall(true); setStep('connect') } }, t('onboardSkipInstall')),
+              h('button', { className: 'lsync-btn primary', type: 'button', disabled: !lingshu?.installed, onClick: () => { setSkipInstall(false); setStep('connect') } }, t('onboardNext')),
             ),
           ),
         )
@@ -1291,7 +1488,13 @@ window.__ModuleLoader__.load({
               }, option.label),
             ),
           ),
-          h('div', null, choice === 'create' ? h(WebPanel, { t, status }) : h(DesktopPanel, { t, status })),
+          h(
+            'div',
+            null,
+            choice === 'create'
+              ? h(WebPanel, { t, status })
+              : h(DesktopPanel, { t, status, defaultSkipLingshu: syncLingshu === false || skipInstall }),
+          ),
           h('div', { className: 'lsync-wizard-actions' },
             h('button', { className: 'lsync-btn', type: 'button', onClick: back }, t('onboardBack')),
             h('button', { className: 'lsync-btn primary', type: 'button', disabled: saving, onClick: () => finish() }, t('onboardFinish')),
@@ -1317,7 +1520,7 @@ window.__ModuleLoader__.load({
           ),
         ),
         h(WizardSteps, { t, step, syncLingshu }),
-        message ? h('div', { className: 'lsync-error' }, message) : null,
+        message ? h('div', { className: 'lsync-error', role: 'alert' }, message) : null,
         body,
       )
     }
@@ -1359,7 +1562,11 @@ window.__ModuleLoader__.load({
           ),
         ),
         h('div', { hidden: choice !== 'create' }, h(WebPanel, { t, status })),
-        h('div', { hidden: choice !== 'join' }, h(DesktopPanel, { t, status })),
+        h('div', { hidden: choice !== 'join' }, h(DesktopPanel, {
+          t,
+          status,
+          defaultSkipLingshu: status.onboarding?.syncLingshu === false,
+        })),
       )
     }
 
@@ -1399,6 +1606,7 @@ window.__ModuleLoader__.load({
               {
                 value: value === true ? 'true' : 'false',
                 disabled,
+                'aria-label': field.label,
                 onChange: (event) => onChange(event.target.value === 'true'),
               },
               h('option', { value: 'true' }, t('valueOn')),
@@ -1432,6 +1640,7 @@ window.__ModuleLoader__.load({
             {
               value: String(currentIndex),
               disabled,
+              'aria-label': field.label,
               onChange: (event) => onChange(options[Number(event.target.value)]),
             },
             currentIndex < 0 ? h('option', { value: '-1' }, String(value ?? '')) : null,
@@ -1452,6 +1661,7 @@ window.__ModuleLoader__.load({
             max: field.max,
             value: value ?? '',
             disabled,
+            'aria-label': field.label,
             onChange: (event) => onChange(event.target.value === '' ? null : Number(event.target.value)),
           }),
         )
@@ -1469,6 +1679,7 @@ window.__ModuleLoader__.load({
         h('input', {
           value: text,
           disabled,
+          'aria-label': field.label,
           placeholder:
             field.type === 'array' || field.type === 'object' ? 'JSON' : tPlaceholder(field),
           onChange: (event) => onChange(event.target.value),
@@ -1644,10 +1855,13 @@ window.__ModuleLoader__.load({
 
       const setAllNoSync = () =>
         run('bulk:no-sync', async () => {
+          let warning = null
           for (const plugin of pendingPlugins) {
-            await onUpdate({ pluginId: plugin.id, category: 'no-sync', confirmed: true })
+            const next = await onUpdate({ pluginId: plugin.id, category: 'no-sync', confirmed: true })
+            warning = warning ?? next?.warning ?? null
           }
-          show(t('syncSaved'))
+          if (warning) show(warning, true)
+          else show(t('syncSaved'))
         })
 
       const toggle = (pluginId) =>
@@ -1667,6 +1881,7 @@ window.__ModuleLoader__.load({
             ['sync', 'categorySync'],
             ['pending', 'categoryPending'],
             ['no-sync', 'categoryNoSync'],
+            ...(plugin.builtin ? [['builtin', 'categoryBuiltin']] : []),
           ].map(([id, label]) => h('option', { key: id, value: id }, t(label))),
         )
 
@@ -1692,7 +1907,7 @@ window.__ModuleLoader__.load({
 
       const savePackage = (plugin) =>
         run(`package:${plugin.id}`, async () => {
-          await onUpdate({
+          const next = await onUpdate({
             pluginId: plugin.id,
             packageSync: {
               code: Boolean(packageValue(plugin, 'code')),
@@ -1701,7 +1916,8 @@ window.__ModuleLoader__.load({
             },
           })
           setPackageDraft((current) => ({ ...current, [plugin.id]: {} }))
-          show(t('syncSaved'))
+          if (next?.warning) show(next.warning, true)
+          else show(t('syncSaved'))
         })
 
       const installPackage = (pluginId, deviceId) =>
@@ -1824,6 +2040,7 @@ window.__ModuleLoader__.load({
           pluginHead(
             plugin,
             [
+              categorySelect(plugin),
               h(
                 'button',
                 { key: 'edit', type: 'button', className: 'lsync-btn', disabled: Boolean(busy), onClick: () => toggle(plugin.id) },
@@ -2072,7 +2289,12 @@ window.__ModuleLoader__.load({
         ),
         h('p', { className: 'lsync-hint' }, t('pluginSyncHint')),
         sync.settingsAvailable ? null : h('div', { className: 'lsync-warn' }, t('pluginSyncNoService')),
-        message ? h('div', { className: messageIsError ? 'lsync-error' : 'lsync-hint' }, message) : null,
+        message
+          ? h('div', {
+              className: messageIsError ? 'lsync-error' : 'lsync-hint',
+              role: messageIsError ? 'alert' : 'status',
+            }, message)
+          : null,
         hiddenPending > 0
           ? h(
               'div',
@@ -2228,6 +2450,23 @@ window.__ModuleLoader__.load({
                     if (event.key === 'Escape') {
                       event.stopPropagation()
                       dismissAll()
+                      return
+                    }
+                    if (event.key !== 'Tab') return
+                    const focusable = [
+                      ...(dialogRef.current?.querySelectorAll(
+                        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+                      ) ?? []),
+                    ].filter((node) => node !== dialogRef.current)
+                    if (!focusable.length) return
+                    const first = focusable[0]
+                    const last = focusable[focusable.length - 1]
+                    if (event.shiftKey && (document.activeElement === first || document.activeElement === dialogRef.current)) {
+                      event.preventDefault()
+                      last.focus()
+                    } else if (!event.shiftKey && document.activeElement === last) {
+                      event.preventDefault()
+                      first.focus()
                     }
                   },
                 },
@@ -2335,14 +2574,19 @@ window.__ModuleLoader__.load({
     function Section({ t }) {
       const [status, setStatus] = useState(null)
       const [error, setError] = useState('')
+      const [actionError, setActionError] = useState('')
+      const [refreshTick, setRefreshTick] = useState(0)
+      const pollSeq = useRef(0)
+      const localRev = useRef(0)
 
       useEffect(() => {
         let alive = true
         const load = async () => {
+          const seq = ++pollSeq.current
+          const revAtStart = localRev.current
           try {
-            const response = await fetch(`${MOUNT}/api/plugin/status`)
-            const payload = await response.json()
-            if (!alive) return
+            const payload = await request('/api/plugin/status')
+            if (!alive || seq !== pollSeq.current || revAtStart !== localRev.current) return
             if (payload.ok) {
               setStatus(payload)
               setError('')
@@ -2350,18 +2594,26 @@ window.__ModuleLoader__.load({
               setError(payload.error || '加载失败')
             }
           } catch (loadError) {
-            if (alive) setError(loadError.message)
+            if (alive && seq === pollSeq.current && revAtStart === localRev.current) {
+              setError(loadError.message)
+            }
           }
         }
         load()
         const timer = setInterval(load, 2000)
         return () => {
           alive = false
+          pollSeq.current += 1
           clearInterval(timer)
         }
-      }, [])
+      }, [refreshTick])
+
+      const beginLocalChange = () => {
+        localRev.current += 1
+      }
 
       const updatePluginSync = async (body) => {
+        beginLocalChange()
         const payload = await request('/api/plugin/plugin-sync', {
           method: 'PUT',
           body: JSON.stringify(body),
@@ -2371,6 +2623,7 @@ window.__ModuleLoader__.load({
       }
 
       const applyPluginSync = async (body) => {
+        beginLocalChange()
         const payload = await request('/api/plugin/plugin-sync/apply', {
           method: 'POST',
           body: JSON.stringify(body),
@@ -2380,6 +2633,7 @@ window.__ModuleLoader__.load({
       }
 
       const resetPluginSync = async (body) => {
+        beginLocalChange()
         const payload = await request('/api/plugin/plugin-sync/reset', {
           method: 'POST',
           body: JSON.stringify(body ?? {}),
@@ -2389,6 +2643,7 @@ window.__ModuleLoader__.load({
       }
 
       const applyPluginPackage = async (body) => {
+        beginLocalChange()
         const payload = await request('/api/plugin/plugin-sync/apply-package', {
           method: 'POST',
           body: JSON.stringify(body),
@@ -2397,26 +2652,61 @@ window.__ModuleLoader__.load({
         return payload.result
       }
 
-      if (error) {
-        return h('div', { className: 'lsync-root' }, h('style', null, STYLES), h('div', { className: 'lsync-error' }, error))
+      const retryRefresh = () => {
+        setError('')
+        setRefreshTick((value) => value + 1)
       }
+      const refreshError = error
+        ? h(
+            'div',
+            { className: 'lsync-banner', role: 'alert' },
+            h('span', { className: 'lsync-error' }, t('statusRefreshFailed').replace('{error}', error)),
+            h('button', { type: 'button', className: 'lsync-btn subtle', onClick: retryRefresh }, t('retry')),
+          )
+        : null
+      const actionBanner = actionError
+        ? h(
+            'div',
+            { className: 'lsync-banner', role: 'alert' },
+            h('span', { className: 'lsync-error' }, actionError),
+            h(
+              'button',
+              { type: 'button', className: 'lsync-btn subtle', onClick: () => setActionError('') },
+              t('close'),
+            ),
+          )
+        : null
       if (!status) {
-        return h('div', { className: 'lsync-root' }, h('style', null, STYLES), h('div', { className: 'lsync-meta' }, t('loading')))
+        return h(
+          'div',
+          null,
+          h('style', null, STYLES),
+          h(
+            'div',
+            { className: 'lsync-root' },
+            actionBanner,
+            refreshError ?? h('div', { className: 'lsync-meta' }, t('loading')),
+          ),
+        )
       }
       const agent = status.agent ?? {}
       const devices = status.devices ?? []
       const showOnboarding = status.onboarding?.completed !== true
-      const finishOnboarding = (next) =>
+      const finishOnboarding = (next) => {
+        beginLocalChange()
         setStatus((current) => (current ? { ...current, onboarding: next } : current))
+      }
       const restartOnboarding = async () => {
+        beginLocalChange()
         try {
           const payload = await request('/api/plugin/onboarding', {
             method: 'PUT',
-            body: JSON.stringify({ completed: false }),
+            body: JSON.stringify({ ...(status.onboarding ?? {}), completed: false }),
           })
+          setActionError('')
           finishOnboarding(payload.onboarding)
         } catch (restartError) {
-          console.error(restartError)
+          setActionError(restartError.message)
         }
       }
       if (showOnboarding) {
@@ -2427,6 +2717,8 @@ window.__ModuleLoader__.load({
           h(
             'div',
             { className: 'lsync-root' },
+            actionBanner,
+            refreshError,
             h(OnboardingCard, { t, status, onFinish: finishOnboarding }),
           ),
         )
@@ -2438,6 +2730,8 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { className: 'lsync-root' },
+          actionBanner,
+          refreshError,
           h(PluginSyncPanel, {
             t,
             sync: status.pluginSync,

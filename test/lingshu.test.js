@@ -219,3 +219,87 @@ test('安装：插件管理器失败时返回完整错误日志', async () => {
   assert.match(result.log, /pluginManager\.installBundle/)
   assert.match(result.log, /network unreachable/)
 })
+
+test('安装：插件管理器返回 application=failed 时判定失败并保留诊断', async () => {
+  const home = tmpHome()
+  const lingshu = createLingshu({
+    home,
+    env: { DSH_PROFILE_DIR: path.join(home, 'profiles', 'desktop') },
+    run: () => fail('unexpected'),
+    platform: 'linux',
+    getPluginManager: () => ({
+      installBundle: async () => ({
+        changed: false,
+        application: 'failed',
+        error: { code: 'incompatible-version', diagnostic: 'needs a newer DSH' },
+        packageResult: { output: 'ERR_PNPM_NO_MATCHING_VERSION' },
+      }),
+    }),
+  })
+  const result = await lingshu.install({})
+  assert.equal(result.ok, false)
+  assert.equal(result.error, '灵枢安装失败')
+  assert.equal(result.application, 'failed')
+  assert.match(result.log, /incompatible-version/)
+  assert.match(result.log, /needs a newer DSH/)
+  assert.match(result.log, /ERR_PNPM_NO_MATCHING_VERSION/)
+})
+
+test('安装：插件管理器返回 restart-required 时成功但标记需要重启', async () => {
+  const home = tmpHome()
+  const lingshu = createLingshu({
+    home,
+    env: { DSH_PROFILE_DIR: path.join(home, 'profiles', 'desktop') },
+    run: () => fail('unexpected'),
+    platform: 'linux',
+    getPluginManager: () => ({
+      installBundle: async () => ({
+        changed: true,
+        application: 'restart-required',
+        restartReason: 'no-hmr',
+      }),
+    }),
+  })
+  const result = await lingshu.install({})
+  assert.equal(result.ok, true)
+  assert.equal(result.application, 'restart-required')
+  assert.equal(result.needsRestart, true)
+  assert.equal(result.restartReason, 'no-hmr')
+  assert.match(result.log, /需要重启 DSH/)
+})
+
+test('安装：插件管理器返回 cancelled 时判定失败并保留日志', async () => {
+  const home = tmpHome()
+  const lingshu = createLingshu({
+    home,
+    env: { DSH_PROFILE_DIR: path.join(home, 'profiles', 'desktop') },
+    run: () => fail('unexpected'),
+    platform: 'linux',
+    getPluginManager: () => ({
+      installBundle: async () => ({ changed: false, application: 'cancelled' }),
+    }),
+  })
+  const result = await lingshu.install({})
+  assert.equal(result.ok, false)
+  assert.equal(result.application, 'cancelled')
+  assert.match(result.error, /取消/)
+  assert.match(result.log, /application=cancelled/)
+})
+
+test('安装：插件管理器返回 overridden 视为成功', async () => {
+  const home = tmpHome()
+  const lingshu = createLingshu({
+    home,
+    env: { DSH_PROFILE_DIR: path.join(home, 'profiles', 'desktop') },
+    run: () => fail('unexpected'),
+    platform: 'linux',
+    getPluginManager: () => ({
+      installBundle: async () => ({ changed: true, application: 'overridden' }),
+    }),
+  })
+  const result = await lingshu.install({})
+  assert.equal(result.ok, true)
+  assert.equal(result.application, 'overridden')
+  assert.equal(result.needsRestart, false)
+  assert.match(result.log, /application=overridden/)
+})
