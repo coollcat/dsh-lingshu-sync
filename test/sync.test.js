@@ -3,7 +3,13 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { isConflictCopyPath, isSyncableMemoryPath, walkMemoryFiles } from '../lib/memory-files.js'
+import {
+  isConflictCopyPath,
+  isInternalMemoryPath,
+  isSyncableMemoryPath,
+  mergeMemoryRoot,
+  walkMemoryFiles,
+} from '../lib/memory-files.js'
 import { createMemorySync } from '../lib/sync.js'
 import { jsonFetch, startTestServer } from './helpers.js'
 
@@ -250,4 +256,101 @@ test('冲突副本：相同内容复用，单路径最多保留 3 份', async ()
   } finally {
     await t.close()
   }
+})
+
+test('内部状态不参与同步，_plugin_sync 保留', () => {
+  assert.equal(isInternalMemoryPath('_index.json'), true)
+  assert.equal(isInternalMemoryPath('_hot/segment-1.json'), true)
+  assert.equal(isInternalMemoryPath('_node_locks/x'), true)
+  assert.equal(isInternalMemoryPath('_plugin_sync/devices/ps_a.json'), false)
+  assert.equal(isInternalMemoryPath('knowledge/mem_1.md'), false)
+
+  const root = tmpRoot()
+  writeFile(path.join(root, '_index.json'), '{}')
+  writeFile(path.join(root, '_hot', 'segment-1.json'), '{}')
+  writeFile(path.join(root, '_plugin_sync', 'devices', 'ps_a.json'), '{}')
+  writeFile(path.join(root, 'knowledge', 'mem_1.md'), 'm')
+  assert.deepEqual(
+    walkMemoryFiles(root).map((entry) => entry.path),
+    ['_plugin_sync/devices/ps_a.json', 'knowledge/mem_1.md'],
+  )
+})
+
+test('记忆根迁移：只补缺失文件，跳过内部状态与已存在文件', () => {
+  const from = tmpRoot('lingshu-old-root-')
+  const to = tmpRoot('lingshu-new-root-')
+  writeFile(path.join(from, 'knowledge', 'a.md'), 'a')
+  writeFile(path.join(from, 'knowledge', 'b.md'), 'old-b')
+  writeFile(path.join(from, '_index.json'), '{}')
+  writeFile(path.join(from, 'x.lock'), '')
+  writeFile(path.join(to, 'knowledge', 'b.md'), 'new-b')
+
+  const result = mergeMemoryRoot(from, to)
+  assert.equal(result.copied, 1)
+  assert.equal(result.skipped, 1)
+  assert.equal(fs.readFileSync(path.join(to, 'knowledge', 'a.md'), 'utf8'), 'a')
+  assert.equal(fs.readFileSync(path.join(to, 'knowledge', 'b.md'), 'utf8'), 'new-b')
+  assert.equal(fs.existsSync(path.join(to, '_index.json')), false)
+  assert.equal(fs.existsSync(path.join(to, 'x.lock')), false)
+})
+
+test('首次同步不删除更早的冲突副本', async () => {
+  const t = await startTestServer()
+  try {
+    const auth = await pairDevice(t, '客户端A')
+    const localRoot = tmpRoot()
+    const base = Date.now() - 60_000
+    for (let i = 0; i < 3; i += 1) {
+      writeFile(path.join(localRoot, 'contextual', `shared.md.conflict-old-${i}`), `old-${i}`, base)
+    }
+    writeFile(path.join(localRoot, 'contextual', 'shared.md'), 'local', base + 1000)
+    writeFile(path.join(t.memoryRoot, 'contextual', 'shared.md'), 'remote', base + 5000)
+
+    const sync = makeSync(t, localRoot, auth)
+    await sync.pull()
+
+    // 没有基线时不剪枝：3 份旧副本 + 本次保留的本地版本。
+    assert.equal(conflictFiles(localRoot).length, 4)
+    assert.equal(fs.readFileSync(path.join(localRoot, 'contextual', 'shared.md'), 'utf8'), 'remote')
+  } finally {
+    await t.close()
+  }
+})
+
+test('长推送会续租，避免首次全量同步中途过期', async () => {
+  const localRoot = tmpRoot()
+  for (const name of ['a', 'b', 'c']) writeFile(path.join(localRoot, `${name}.md`), name)
+  let clock = 1_000_000
+  const renews = []
+  const json = (body) =>
+    new Response(JSON.stringify(body), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    })
+  const fetchImpl = async (url, init = {}) => {
+    const target = new URL(url)
+    if (target.pathname === '/api/memory/lease') {
+      const body = JSON.parse(init.body ?? '{}')
+      if (body.action === 'renew') renews.push(clock)
+      return json({ ok: true, lease: { owner: 'dev', active: true } })
+    }
+    if (target.pathname === '/api/memory/manifest') return json({ ok: true, files: [] })
+    if (target.pathname === '/api/memory/file' && init.method === 'PUT') {
+      const file = target.searchParams.get('path')
+      clock += 31_000
+      return json({ ok: true, entry: { path: file, size: 1, mtimeMs: clock } })
+    }
+    throw new Error(`unexpected ${init.method ?? 'GET'} ${target.pathname}`)
+  }
+  const sync = createMemorySync({
+    baseUrl: 'http://fake',
+    deviceId: 'dev',
+    token: 'token',
+    localRoot,
+    fetch: fetchImpl,
+    now: () => clock,
+  })
+  const pushed = await sync.push()
+  assert.equal(pushed, 3)
+  assert.ok(renews.length >= 1, '超过 30 秒后应续租')
 })

@@ -131,6 +131,8 @@ window.__ModuleLoader__.load({
       onboardSkipInstall: '跳过安装，仅连接',
       onboardConnectTitle: '建立连接',
       onboardConnectHint: '选择这台设备作为核心，还是接入其他设备。',
+      onboardConnectedHint: '已连接设备，首次记忆同步会在后台开始。',
+      onboardNotConnectedHint: '还没有连接设备：可以先创建配对链接，稍后在其他设备上接入。',
       onboardCreate: '作为核心',
       onboardJoin: '接入设备',
       onboardRestart: '重置引导',
@@ -139,7 +141,29 @@ window.__ModuleLoader__.load({
       createConnection: '创建连接',
       joinConnection: '输入连接',
       sectionPlugins: '插件同步',
+      fieldsCount: '{n} 个同步项',
+      packageEnabled: '代码包',
+      show: '显示',
+      hide: '收起',
+      edit: '编辑',
+      collapse: '收起',
+      restore: '恢复',
+      markAllNoSync: '全部设为不同步',
+      confirmMarkAllNoSync: '确认全部不同步',
+      pendingUpdatesBanner: '收到 {n} 项来自其他设备的更新',
+      viewUpdates: '查看',
+      nonePending: '没有待确认的插件。',
+      noneSync: '还没有插件需要同步。',
+      ignoredHint: '这些插件不参与同步。',
+      peersReadOnly: '只读展示其他设备已发布的内容；应用请在上方更新提示里确认。',
       sectionStatus: '运行状态',
+      sectionSync: '同步',
+      syncing: '同步中…',
+      syncIdle: '空闲',
+      lastSync: '上次同步',
+      syncPulled: '拉取',
+      syncPushed: '推送',
+      syncFailed: '失败',
       pluginSyncHint:
         '逐个确认插件是否参与同步；待确认的插件不会自行猜测。需同步的插件可以配置同步项，密钥类配置永不同步。',
       pluginSyncSummary: '共 {total} 个 · 需同步 {sync} · 不同步 {noSync} · 待确认 {pending}',
@@ -160,6 +184,21 @@ window.__ModuleLoader__.load({
       markNoSync: '设为不同步',
       saveSyncSettings: '保存同步设置',
       syncSaved: '同步设置已保存',
+      syncField: '同步',
+      selectAllFields: '全选',
+      clearAllFields: '全不选',
+      useCurrentValue: '用当前值',
+      clearSaved: '清除保存值',
+      savedValue: '已保存',
+      valueOn: '开启',
+      valueOff: '关闭',
+      fieldsSelected: '{n}/{total} 项已选',
+      builtinGroup: 'DSH 自带插件（仅同步设置）',
+      builtinGroupHint:
+        '自带插件的代码不会同步；勾选后只把设置项同步到其他设备。默认不同步。',
+      syncSettingsOnly: '同步设置',
+      experimentalTag: '实验性',
+      experimentalHint: '实验性插件默认不同步，也不进入插件选择列表。',
       secretNotSynced: '密钥类配置不同步',
       noSyncFields: '该插件没有可同步的配置项。',
       otherDevices: '其他设备',
@@ -312,6 +351,8 @@ window.__ModuleLoader__.load({
       onboardSkipInstall: 'Skip installation, just connect',
       onboardConnectTitle: 'Connect',
       onboardConnectHint: 'Choose whether this device is the core or joins another device.',
+      onboardConnectedHint: 'Device connected; the first memory sync starts in the background.',
+      onboardNotConnectedHint: 'No device connected yet — you can create a pairing link and join from another device later.',
       onboardCreate: 'As core',
       onboardJoin: 'Join device',
       onboardRestart: 'Reset setup',
@@ -320,7 +361,29 @@ window.__ModuleLoader__.load({
       createConnection: 'Create connection',
       joinConnection: 'Enter connection',
       sectionPlugins: 'Plugin sync',
+      fieldsCount: '{n} field(s)',
+      packageEnabled: 'Code package',
+      show: 'Show',
+      hide: 'Hide',
+      edit: 'Edit',
+      collapse: 'Collapse',
+      restore: 'Restore',
+      markAllNoSync: 'Mark all as no-sync',
+      confirmMarkAllNoSync: 'Confirm all no-sync',
+      pendingUpdatesBanner: '{n} update(s) from other devices',
+      viewUpdates: 'View',
+      nonePending: 'No plugins awaiting confirmation.',
+      noneSync: 'No plugins marked for sync yet.',
+      ignoredHint: 'These plugins do not sync.',
+      peersReadOnly: 'Read-only view of what other devices published; apply updates from the prompt above.',
       sectionStatus: 'Runtime status',
+      sectionSync: 'Sync',
+      syncing: 'Syncing…',
+      syncIdle: 'Idle',
+      lastSync: 'Last sync',
+      syncPulled: 'pulled',
+      syncPushed: 'pushed',
+      syncFailed: 'failed',
       pluginSyncHint:
         'Confirm each plugin one by one. Unconfirmed plugins stay pending and are never guessed. Syncable plugins expose their settings; secrets are never synced.',
       pluginSyncSummary: '{total} plugins · {sync} sync · {noSync} no-sync · {pending} pending',
@@ -342,6 +405,21 @@ window.__ModuleLoader__.load({
       markNoSync: 'Mark as no-sync',
       saveSyncSettings: 'Save sync settings',
       syncSaved: 'Sync settings saved',
+      syncField: 'Sync',
+      selectAllFields: 'Select all',
+      clearAllFields: 'Clear all',
+      useCurrentValue: 'Use current',
+      clearSaved: 'Clear saved',
+      savedValue: 'Saved',
+      valueOn: 'On',
+      valueOff: 'Off',
+      fieldsSelected: '{n}/{total} selected',
+      builtinGroup: 'DSH built-in plugins (settings only)',
+      builtinGroupHint:
+        'Built-in plugin code is never synced; ticking one syncs only its settings. Off by default.',
+      syncSettingsOnly: 'Sync settings',
+      experimentalTag: 'Experimental',
+      experimentalHint: 'Experimental plugins are not synced and never enter the plugin picker.',
       secretNotSynced: 'Secret values are not synced',
       noSyncFields: 'This plugin has no syncable settings.',
       otherDevices: 'Other devices',
@@ -471,6 +549,11 @@ window.__ModuleLoader__.load({
       .lsync-plugin-name { font-size: 13px; font-weight: 600; word-break: break-all; }
       .lsync-plugin-meta { color: var(--dsw-alias-label-secondary); font-size: 11.5px; margin-top: 2px; }
       .lsync-plugin-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+      .lsync-sync-item { display: grid; gap: 6px; padding: 8px 10px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 10px; background: var(--dsw-alias-bg-base); }
+      .lsync-sync-enable { font-size: 12.5px; color: var(--dsw-alias-label-primary); cursor: pointer; }
+      .lsync-sync-value { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+      .lsync-sync-value .lsync-field { flex: 1; min-width: 140px; }
+      .lsync-category { font: inherit; font-size: 12px; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base); border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; padding: 5px 8px; }
       .lsync-plugin-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
       .lsync-secret { color: var(--dsw-alias-label-secondary); font-size: 11.5px; }
       .lsync-pending { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; color: var(--dsw-alias-state-warn-primary); font-size: 12.5px; }
@@ -499,6 +582,12 @@ window.__ModuleLoader__.load({
       .lsync-details { border-top: 1px solid var(--dsw-alias-border-l1); padding-top: 10px; }
       .lsync-details summary { cursor: pointer; color: var(--dsw-alias-label-secondary); font-size: 12.5px; }
       .lsync-logs { margin: 10px 0 0; padding: 10px 12px; background: var(--dsw-alias-bg-base); border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; max-height: 220px; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; white-space: pre-wrap; color: var(--dsw-alias-label-secondary); }
+
+      .lsync-group { display: grid; gap: 8px; }
+      .lsync-group-title { font-size: 13px; font-weight: 650; margin: 0; display: flex; align-items: center; gap: 8px; }
+      .lsync-plugin.compact { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; }
+      .lsync-plugin-body { display: grid; gap: 10px; }
+      .lsync-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border: 1px solid var(--dsw-alias-border-l1); border-radius: 10px; padding: 9px 12px; background: var(--dsw-alias-bg-layer-1); font-size: 12.5px; }
 
       @media (max-width: 640px) {
         .lsync-header { flex-direction: column; }
@@ -742,6 +831,15 @@ window.__ModuleLoader__.load({
                 { className: 'lsync-peer-meta' },
                 `${modeLabel(t, peer.mode)} · ${peer.latencyMs == null ? '—' : `${peer.latencyMs} ms`} · ${peer.statusLabel}`,
               ),
+              peer.lastSync
+                ? h(
+                    'div',
+                    { className: peer.lastSync.ok ? 'lsync-peer-meta' : 'lsync-error' },
+                    peer.lastSync.ok
+                      ? `${t('lastSync')} ${formatMinute(peer.lastSync.at)} · ${t('syncPulled')} ${peer.lastSync.pulled} · ${t('syncPushed')} ${peer.lastSync.pushed}`
+                      : `${t('lastSync')} ${t('syncFailed')}：${peer.lastSync.error}`,
+                  )
+                : null,
             ),
             h(
               'div',
@@ -1177,6 +1275,11 @@ window.__ModuleLoader__.load({
           { className: 'lsync-card' },
           h('h3', { className: 'lsync-card-title' }, t('onboardConnectTitle')),
           h('p', { className: 'lsync-hint' }, t('onboardConnectHint')),
+          h(
+            'p',
+            { className: status.agent?.peerCount ? 'lsync-ok' : 'lsync-hint' },
+            status.agent?.peerCount ? t('onboardConnectedHint') : t('onboardNotConnectedHint'),
+          ),
           h('div', { className: 'lsync-connect-switch', role: 'group', 'aria-label': t('onboardConnectTitle') },
             [{ id: 'create', label: t('onboardCreate') }, { id: 'join', label: t('onboardJoin') }].map((option) =>
               h('button', {
@@ -1285,8 +1388,24 @@ window.__ModuleLoader__.load({
       return JSON.parse(text)
     }
 
-    function FieldInput({ field, value, onChange, disabled }) {
+    function FieldInput({ t, field, value, onChange, disabled, hideLabel = false }) {
       if (field.type === 'boolean') {
+        if (hideLabel) {
+          return h(
+            'label',
+            { className: 'lsync-field' },
+            h(
+              'select',
+              {
+                value: value === true ? 'true' : 'false',
+                disabled,
+                onChange: (event) => onChange(event.target.value === 'true'),
+              },
+              h('option', { value: 'true' }, t('valueOn')),
+              h('option', { value: 'false' }, t('valueOff')),
+            ),
+          )
+        }
         return h(
           'label',
           { className: 'lsync-row' },
@@ -1300,19 +1419,24 @@ window.__ModuleLoader__.load({
         )
       }
       if (field.type === 'select') {
+        const options = field.options ?? []
+        const currentIndex = options.findIndex(
+          (option) => JSON.stringify(option) === JSON.stringify(value),
+        )
         return h(
           'label',
           { className: 'lsync-field' },
-          h('span', null, field.label),
+          hideLabel ? null : h('span', null, field.label),
           h(
             'select',
             {
-              value: value ?? '',
+              value: String(currentIndex),
               disabled,
-              onChange: (event) => onChange(event.target.value),
+              onChange: (event) => onChange(options[Number(event.target.value)]),
             },
-            (field.options ?? []).map((option) =>
-              h('option', { key: String(option), value: String(option) }, String(option)),
+            currentIndex < 0 ? h('option', { value: '-1' }, String(value ?? '')) : null,
+            options.map((option, index) =>
+              h('option', { key: String(index), value: String(index) }, String(option)),
             ),
           ),
         )
@@ -1321,7 +1445,7 @@ window.__ModuleLoader__.load({
         return h(
           'label',
           { className: 'lsync-field' },
-          h('span', null, field.label),
+          hideLabel ? null : h('span', null, field.label),
           h('input', {
             type: 'number',
             min: field.min,
@@ -1341,7 +1465,7 @@ window.__ModuleLoader__.load({
       return h(
         'label',
         { className: 'lsync-field' },
-        h('span', null, field.label),
+        hideLabel ? null : h('span', null, field.label),
         h('input', {
           value: text,
           disabled,
@@ -1372,6 +1496,8 @@ window.__ModuleLoader__.load({
       const [message, setMessage] = useState('')
       const [messageIsError, setMessageIsError] = useState(false)
       const [dismissed, setDismissed] = useState({})
+      const [expanded, setExpanded] = useState({})
+      const [showIgnored, setShowIgnored] = useState(false)
       const dialogRef = useRef(null)
       // 对端推送来、尚未确认的更新；用户在本次页面里点了「稍后」就不再重复弹窗。
       const pendingItems = (sync?.pending ?? []).filter(
@@ -1395,31 +1521,68 @@ window.__ModuleLoader__.load({
         )
       }
 
-      // DSH 自带插件不参与同步，也不在列表中显示；只列第三方插件。
-      const plugins = (sync.plugins ?? []).filter((plugin) => !plugin.builtin)
+      // DSH 自带插件默认不参与同步；实验性插件固定不同步，也不进入选择列表。
+      const allPlugins = sync.plugins ?? []
+      const visiblePlugins = allPlugins.filter(
+        (plugin) => !plugin.builtin || plugin.category !== 'builtin',
+      )
       const peers = sync.peers ?? []
+      const pendingPlugins = visiblePlugins.filter((plugin) => plugin.category === 'pending')
+      const syncPlugins = visiblePlugins.filter((plugin) => plugin.category === 'sync')
+      const ignoredPlugins = visiblePlugins.filter((plugin) => plugin.category === 'no-sync')
+      // 自带插件默认不可见；有可同步设置时提供一个折叠入口，只能同步设置。
+      const builtinPlugins = allPlugins.filter(
+        (plugin) =>
+          plugin.builtin &&
+          plugin.category === 'builtin' &&
+          plugin.settingsAvailable &&
+          (plugin.fields ?? []).some((field) => field.editable !== false && !field.secret),
+      )
       const summary = {
-        total: plugins.length,
-        sync: plugins.filter((plugin) => plugin.category === 'sync').length,
-        noSync: plugins.filter((plugin) => plugin.category === 'no-sync').length,
-        pending: plugins.filter((plugin) => plugin.category === 'pending').length,
+        total: visiblePlugins.length,
+        sync: syncPlugins.length,
+        noSync: ignoredPlugins.length,
+        pending: pendingPlugins.length,
       }
       const show = (text, isError = false) => {
         setMessage(text)
         setMessageIsError(isError)
       }
 
-      const setValue = (pluginId, key, value) =>
+      const setDraftField = (pluginId, key, patch) =>
         setDraft((current) => ({
           ...current,
-          [pluginId]: { ...(current[pluginId] ?? {}), [key]: value },
+          [pluginId]: {
+            ...(current[pluginId] ?? {}),
+            [key]: { ...(current[pluginId]?.[key] ?? {}), ...patch },
+          },
         }))
+
+      const setValue = (pluginId, key, value) => setDraftField(pluginId, key, { value })
+      const setEnabled = (pluginId, key, enabled) => setDraftField(pluginId, key, { enabled })
+
+      const enabledOf = (plugin, field) => {
+        const key = field.path.join('.')
+        const local = draft[plugin.id]?.[key]?.enabled
+        return local === undefined ? Boolean(field.enabled) : local
+      }
 
       const valueOf = (plugin, field) => {
         const key = field.path.join('.')
-        const local = draft[plugin.id]?.[key]
+        const local = draft[plugin.id]?.[key]?.value
         return local === undefined ? field.selected : local
       }
+
+      const setAllFields = (plugin, enabled) =>
+        setDraft((current) => {
+          const next = { ...(current[plugin.id] ?? {}) }
+          for (const field of plugin.fields ?? []) {
+            if (field.secret || !field.syncable || field.editable === false) continue
+            const key = field.path.join('.')
+            next[key] = { ...(next[key] ?? {}), enabled }
+          }
+          return { ...current, [plugin.id]: next }
+        })
 
       const run = async (key, action) => {
         setBusy(key)
@@ -1435,40 +1598,77 @@ window.__ModuleLoader__.load({
 
       const setCategory = (plugin, category) =>
         run(`category:${plugin.id}`, async () => {
-          await onUpdate({ pluginId: plugin.id, category, confirmed: true })
+          const next = await onUpdate({ pluginId: plugin.id, category, confirmed: true })
+          if (next?.warning) show(next.warning, true)
         })
 
       const save = (plugin) =>
         run(`save:${plugin.id}`, async () => {
-          const values = {}
+          const fields = {}
           for (const field of plugin.fields ?? []) {
-            if (field.secret || !field.syncable) continue
+            if (field.secret || !field.syncable || field.editable === false) continue
+            const key = field.path.join('.')
+            if (draft[plugin.id]?.[key]?.clear) {
+              fields[key] = { clear: true }
+              continue
+            }
+            const enabled = enabledOf(plugin, field)
+            // 没保存过又没勾选的字段不落状态，避免每次保存堆一堆空条目。
+            if (!enabled && !field.saved) continue
             const value = valueOf(plugin, field)
-            if (value === undefined || value === null) continue
-            values[field.path.join('.')] = normalizeFieldValue(field, value)
+            const entry = { enabled }
+            if (enabled && value !== undefined && value !== null) {
+              entry.value = normalizeFieldValue(field, value)
+            }
+            fields[key] = entry
           }
-          await onUpdate({ pluginId: plugin.id, values })
+          const next = await onUpdate({ pluginId: plugin.id, fields })
           setDraft((current) => ({ ...current, [plugin.id]: {} }))
-          show(t('syncSaved'))
+          if (next?.warning) show(next.warning, true)
+          else show(t('syncSaved'))
         })
 
       const resetPlugin = (plugin) =>
         run(`reset:${plugin.id}`, async () => {
-          await onReset({ pluginId: plugin.id })
-          show(t('resetDone'))
+          const next = await onReset({ pluginId: plugin.id })
+          if (next?.warning) show(next.warning, true)
+          else show(t('resetDone'))
         })
 
       const resetAll = () =>
         run('reset-all', async () => {
-          await onReset({})
-          show(t('resetDone'))
+          const next = await onReset({})
+          if (next?.warning) show(next.warning, true)
+          else show(t('resetDone'))
         })
 
-      const applyPeer = (pluginId, deviceId) =>
-        run(`apply:${pluginId}:${deviceId}`, async () => {
-          const result = await onApply({ pluginId, fromDeviceId: deviceId })
-          show(t('applyDone').replace('{fields}', (result?.applied ?? []).join('、') || '0'))
+      const setAllNoSync = () =>
+        run('bulk:no-sync', async () => {
+          for (const plugin of pendingPlugins) {
+            await onUpdate({ pluginId: plugin.id, category: 'no-sync', confirmed: true })
+          }
+          show(t('syncSaved'))
         })
+
+      const toggle = (pluginId) =>
+        setExpanded((current) => ({ ...current, [pluginId]: !current[pluginId] }))
+
+      const categorySelect = (plugin) =>
+        h(
+          'select',
+          {
+            key: 'category',
+            className: 'lsync-category',
+            value: plugin.category,
+            disabled: Boolean(busy),
+            onChange: (event) => setCategory(plugin, event.target.value),
+          },
+          [
+            ['sync', 'categorySync'],
+            ['pending', 'categoryPending'],
+            ['no-sync', 'categoryNoSync'],
+          ].map(([id, label]) => h('option', { key: id, value: id }, t(label))),
+        )
 
       const splitList = (text) =>
         String(text ?? '')
@@ -1508,6 +1708,12 @@ window.__ModuleLoader__.load({
         run(`install:${pluginId}:${deviceId}`, async () => {
           const result = await onApplyPackage({ pluginId, fromDeviceId: deviceId })
           show(t('installDone').replace('{files}', String(result?.files ?? 0)))
+        })
+
+      const applyPeer = (pluginId, deviceId) =>
+        run(`apply:${pluginId}:${deviceId}`, async () => {
+          const result = await onApply({ pluginId, fromDeviceId: deviceId })
+          show(t('applyDone').replace('{fields}', (result?.applied ?? []).join('、') || '0'))
         })
 
       const applyAll = () =>
@@ -1554,168 +1760,199 @@ window.__ModuleLoader__.load({
         })
 
       const summaryText = t('pluginSyncSummary')
-        .replace('{total}', String(summary.total ?? plugins.length))
+        .replace('{total}', String(summary.total ?? visiblePlugins.length))
         .replace('{sync}', String(summary.sync ?? 0))
         .replace('{noSync}', String(summary.noSync ?? 0))
         .replace('{pending}', String(summary.pending ?? 0))
       const hiddenPending = (sync.pending ?? []).length - pendingItems.length
 
-      return h(
-        'div',
-        { className: 'lsync-section' },
+      const pluginMeta = (plugin) => `v${plugin.version || '—'} · ${sourceLabel(t, plugin.source)}`
+
+      const pluginHead = (plugin, actions, meta) =>
         h(
           'div',
-          { className: 'lsync-section-head' },
-          h('h3', { className: 'lsync-section-title' }, t('sectionPlugins')),
-          h('span', { className: 'lsync-pill' }, summaryText),
-          h(ConfirmButton, {
-            t,
-            label: t('resetAll'),
-            confirmLabel: t('confirmReset'),
-            className: 'lsync-btn subtle',
-            disabled: Boolean(busy),
-            onConfirm: resetAll,
-          }),
-          hiddenPending > 0
-            ? h(
+          { className: 'lsync-plugin-head' },
+          h(
+            'div',
+            null,
+            h('div', { className: 'lsync-plugin-name' }, plugin.name),
+            h('div', { className: 'lsync-plugin-meta' }, meta),
+          ),
+          h('div', { className: 'lsync-plugin-actions' }, actions),
+        )
+
+      const renderPending = (plugin) => {
+        const editable = (plugin.fields ?? []).filter(
+          (field) => field.editable !== false && !field.secret,
+        )
+        return h(
+          'div',
+          { className: 'lsync-plugin', key: plugin.id },
+          pluginHead(
+            plugin,
+            [
+              categorySelect(plugin),
+              h(
                 'button',
-                { type: 'button', className: 'lsync-btn subtle', onClick: () => setDismissed({}) },
-                t('pendingAgain').replace('{n}', String(hiddenPending)),
-              )
-            : null,
-        ),
-        h('p', { className: 'lsync-hint' }, t('pluginSyncHint')),
-        sync.settingsAvailable ? null : h('div', { className: 'lsync-warn' }, t('pluginSyncNoService')),
-        message ? h('div', { className: messageIsError ? 'lsync-error' : 'lsync-hint' }, message) : null,
-        plugins.length === 0
-          ? h(EmptyState, {
-              title: (sync.plugins ?? []).length ? t('pluginSyncEmptyThirdParty') : t('pluginSyncEmpty'),
-            })
-          : h(
-              'div',
-              { className: 'lsync-plugin-list' },
-              plugins.map((plugin) =>
+                { key: 'sync', type: 'button', className: 'lsync-btn primary', disabled: Boolean(busy), onClick: () => setCategory(plugin, 'sync') },
+                t('markSync'),
+              ),
+              h(
+                'button',
+                { key: 'no', type: 'button', className: 'lsync-btn', disabled: Boolean(busy), onClick: () => setCategory(plugin, 'no-sync') },
+                t('markNoSync'),
+              ),
+            ],
+            pluginMeta(plugin),
+          ),
+          h('div', { className: 'lsync-hint' }, plugin.reason || t('pendingHint')),
+          editable.length
+            ? h('div', { className: 'lsync-hint' }, t('fieldsCount').replace('{n}', String(editable.length)))
+            : h('div', { className: 'lsync-hint' }, t('pluginSettingsUnavailable')),
+        )
+      }
+
+      const renderSync = (plugin) => {
+        const open = Boolean(expanded[plugin.id])
+        const fields = (plugin.fields ?? []).filter((field) => !field.secret)
+        const editable = fields.filter((field) => field.editable !== false)
+        const enabledCount = editable.filter((field) => enabledOf(plugin, field)).length
+        const secretCount = (plugin.fields ?? []).length - fields.length
+        return h(
+          'div',
+          { className: 'lsync-plugin', key: plugin.id },
+          pluginHead(
+            plugin,
+            [
+              h(
+                'button',
+                { key: 'edit', type: 'button', className: 'lsync-btn', disabled: Boolean(busy), onClick: () => toggle(plugin.id) },
+                open ? t('collapse') : t('edit'),
+              ),
+              h(ConfirmButton, {
+                key: 'reset',
+                t,
+                label: t('reset'),
+                confirmLabel: t('confirmReset'),
+                className: 'lsync-btn subtle',
+                disabled: Boolean(busy),
+                onConfirm: () => resetPlugin(plugin),
+              }),
+            ],
+            [
+              pluginMeta(plugin),
+              t('fieldsSelected')
+                .replace('{n}', String(enabledCount))
+                .replace('{total}', String(editable.length)),
+              plugin.packageSync?.code ? t('packageEnabled') : null,
+            ]
+              .filter(Boolean)
+              .join(' · '),
+          ),
+          open
+            ? h(
+                'div',
+                { className: 'lsync-plugin-body' },
+                plugin.settingsAvailable
+                  ? h(
+                      'div',
+                      { className: 'lsync-plugin-fields' },
+                      editable.length
+                        ? editable.map((field) => {
+                            const key = field.path.join('.')
+                            const enabled = enabledOf(plugin, field)
+                            const current = valueOf(plugin, field)
+                            const canUseCurrent =
+                              field.saved &&
+                              field.value !== null &&
+                              JSON.stringify(field.value) !== JSON.stringify(current)
+                            return h(
+                              'div',
+                              { className: 'lsync-sync-item', key },
+                              h(
+                                'label',
+                                { className: 'lsync-row lsync-sync-enable' },
+                                h('input', {
+                                  type: 'checkbox',
+                                  checked: enabled,
+                                  disabled: Boolean(busy),
+                                  onChange: (event) => setEnabled(plugin.id, key, event.target.checked),
+                                }),
+                                h('span', null, field.label),
+                                field.saved
+                                  ? h('span', { className: 'lsync-plugin-meta' }, t('savedValue'))
+                                  : null,
+                              ),
+                              h(
+                                'div',
+                                { className: 'lsync-sync-value' },
+                                h(FieldInput, {
+                                  t,
+                                  field,
+                                  value: current,
+                                  disabled: !enabled || Boolean(busy),
+                                  hideLabel: true,
+                                  onChange: (value) => setValue(plugin.id, key, value),
+                                }),
+                                canUseCurrent
+                                  ? h(
+                                      'button',
+                                      {
+                                        type: 'button',
+                                        className: 'lsync-btn subtle',
+                                        disabled: Boolean(busy) || !enabled,
+                                        onClick: () => setValue(plugin.id, key, field.value),
+                                      },
+                                      t('useCurrentValue'),
+                                    )
+                                  : null,
+                                field.saved
+                                  ? h(
+                                      'button',
+                                      {
+                                        type: 'button',
+                                        className: 'lsync-btn subtle',
+                                        disabled: Boolean(busy),
+                                        onClick: () =>
+                                          setDraftField(plugin.id, key, { enabled: false, clear: true }),
+                                      },
+                                      t('clearSaved'),
+                                    )
+                                  : null,
+                              ),
+                            )
+                          })
+                        : h('div', { className: 'lsync-hint' }, t('noSyncFields')),
+                    )
+                  : h('div', { className: 'lsync-warn' }, t('pluginSettingsUnavailable')),
+                secretCount
+                  ? h('div', { className: 'lsync-secret' }, `${secretCount} · ${t('secretNotSynced')}`)
+                  : null,
                 h(
                   'div',
-                  { className: 'lsync-plugin', key: plugin.id },
+                  { className: 'lsync-plugin-actions' },
                   h(
-                    'div',
-                    { className: 'lsync-plugin-head' },
-                    h(
-                      'div',
-                      null,
-                      h('div', { className: 'lsync-plugin-name' }, plugin.name),
-                      h(
-                        'div',
-                        { className: 'lsync-plugin-meta' },
-                        `v${plugin.version || '—'} · ${sourceLabel(t, plugin.source)} · ${plugin.categoryLabel} · ${
-                          plugin.categorySource === 'manual'
-                            ? t('categorySourceManual')
-                            : plugin.categorySource === 'pending'
-                              ? t('categorySourcePending')
-                              : t('categorySourceDefault')
-                        }`,
-                      ),
-                    ),
-                    h(
-                      'div',
-                      { className: 'lsync-row' },
-                      h('span', { className: categoryClass(plugin.category) }, plugin.categoryLabel),
-                      h(ConfirmButton, {
-                        t,
-                        label: t('reset'),
-                        confirmLabel: t('confirmReset'),
-                        className: 'lsync-btn subtle',
-                        disabled: Boolean(busy),
-                        onConfirm: () => resetPlugin(plugin),
-                      }),
-                    ),
+                    'button',
+                    { type: 'button', className: 'lsync-btn', disabled: Boolean(busy) || !editable.length, onClick: () => setAllFields(plugin, true) },
+                    t('selectAllFields'),
                   ),
-                  plugin.showPending
-                    ? h(
-                        'div',
-                        { className: 'lsync-pending' },
-                        h(
-                          'span',
-                          null,
-                          t('pendingReason').replace('{reason}', plugin.reason || t('pendingHint')),
-                        ),
-                        h(
-                          'div',
-                          { className: 'lsync-plugin-actions' },
-                          h(
-                            'button',
-                            {
-                              type: 'button',
-                              className: 'lsync-btn',
-                              disabled: Boolean(busy),
-                              onClick: () => setCategory(plugin, 'sync'),
-                            },
-                            t('markSync'),
-                          ),
-                          h(
-                            'button',
-                            {
-                              type: 'button',
-                              className: 'lsync-btn subtle',
-                              disabled: Boolean(busy),
-                              onClick: () => setCategory(plugin, 'no-sync'),
-                            },
-                            t('markNoSync'),
-                          ),
-                        ),
-                      )
-                    : null,
-                  plugin.showPending && (plugin.fields ?? []).length
-                    ? h(
-                        'div',
-                        { className: 'lsync-hint' },
-                        `${t('pluginFields')}：${(plugin.fields ?? []).map((field) => field.path.join('.')).join('、')}`,
-                      )
-                    : null,
-                  plugin.showSettings && !plugin.settingsAvailable
-                    ? h('div', { className: 'lsync-warn' }, t('pluginSettingsUnavailable'))
-                    : null,
-                  plugin.showSettings
-                    ? h(
-                        'div',
-                        { className: 'lsync-plugin-fields' },
-                        (plugin.fields ?? []).map((field) =>
-                          field.secret
-                            ? h(
-                                'div',
-                                { className: 'lsync-field', key: field.path.join('.') },
-                                h('span', null, field.label),
-                                h('span', { className: 'lsync-secret' }, t('secretNotSynced')),
-                              )
-                            : h(FieldInput, {
-                                key: field.path.join('.'),
-                                field,
-                                value: valueOf(plugin, field),
-                                disabled: Boolean(busy) || !plugin.settingsAvailable,
-                                onChange: (value) => setValue(plugin.id, field.path.join('.'), value),
-                              }),
-                        ),
-                      )
-                    : null,
-                  plugin.showSettings
-                    ? h(
-                        'div',
-                        { className: 'lsync-plugin-actions' },
-                        h(
-                          'button',
-                          {
-                            type: 'button',
-                            className: 'lsync-btn primary',
-                            disabled: Boolean(busy) || !plugin.settingsAvailable,
-                            onClick: () => save(plugin),
-                          },
-                          t('saveSyncSettings'),
-                        ),
-                      )
-                    : null,
-                  plugin.category === 'sync' && plugin.source?.kind === 'local'
-                    ? h(
+                  h(
+                    'button',
+                    { type: 'button', className: 'lsync-btn', disabled: Boolean(busy) || !editable.length, onClick: () => setAllFields(plugin, false) },
+                    t('clearAllFields'),
+                  ),
+                  h(
+                    'button',
+                    { type: 'button', className: 'lsync-btn primary', disabled: Boolean(busy) || !editable.length, onClick: () => save(plugin) },
+                    t('saveSyncSettings'),
+                  ),
+                ),
+                plugin.source?.kind === 'local'
+                  ? h(
+                      'details',
+                      { className: 'lsync-details' },
+                      h('summary', null, t('codeSync')),
+                      h(
                         'div',
                         { className: 'lsync-plugin-fields' },
                         h(
@@ -1754,20 +1991,176 @@ window.__ModuleLoader__.load({
                           { className: 'lsync-plugin-actions' },
                           h(
                             'button',
-                            {
-                              type: 'button',
-                              className: 'lsync-btn',
-                              disabled: Boolean(busy),
-                              onClick: () => savePackage(plugin),
-                            },
+                            { type: 'button', className: 'lsync-btn', disabled: Boolean(busy), onClick: () => savePackage(plugin) },
                             t('savePackageSettings'),
                           ),
                         ),
-                      )
-                    : null,
+                      ),
+                    )
+                  : null,
+              )
+            : null,
+        )
+      }
+
+      const renderIgnored = (plugin) =>
+        h(
+          'div',
+          { className: 'lsync-plugin compact', key: plugin.id },
+          h(
+            'div',
+            null,
+            h(
+              'div',
+              { className: 'lsync-plugin-name' },
+              plugin.name,
+              plugin.experimental
+                ? h('span', { className: 'lsync-pill' }, t('experimentalTag'))
+                : null,
+            ),
+            h('div', { className: 'lsync-plugin-meta' }, pluginMeta(plugin)),
+            plugin.experimental
+              ? h('div', { className: 'lsync-hint' }, t('experimentalHint'))
+              : null,
+          ),
+          plugin.locked
+            ? null
+            : h(
+                'div',
+                { className: 'lsync-plugin-actions' },
+                categorySelect(plugin),
+                h(ConfirmButton, {
+                  t,
+                  label: t('restore'),
+                  confirmLabel: t('confirmReset'),
+                  className: 'lsync-btn subtle',
+                  disabled: Boolean(busy),
+                  onConfirm: () => resetPlugin(plugin),
+                }),
+              ),
+        )
+
+      const group = (title, count, children, extra) =>
+        h(
+          'div',
+          { className: 'lsync-group' },
+          h(
+            'div',
+            { className: 'lsync-section-head' },
+            h('h4', { className: 'lsync-group-title' }, title, h('span', { className: 'lsync-pill' }, String(count))),
+            extra ?? null,
+          ),
+          children,
+        )
+
+      return h(
+        'div',
+        { className: 'lsync-section' },
+        h(
+          'div',
+          { className: 'lsync-section-head' },
+          h('h3', { className: 'lsync-section-title' }, t('sectionPlugins')),
+          h('span', { className: 'lsync-pill' }, summaryText),
+          h(ConfirmButton, {
+            t,
+            label: t('resetAll'),
+            confirmLabel: t('confirmReset'),
+            className: 'lsync-btn subtle',
+            disabled: Boolean(busy),
+            onConfirm: resetAll,
+          }),
+        ),
+        h('p', { className: 'lsync-hint' }, t('pluginSyncHint')),
+        sync.settingsAvailable ? null : h('div', { className: 'lsync-warn' }, t('pluginSyncNoService')),
+        message ? h('div', { className: messageIsError ? 'lsync-error' : 'lsync-hint' }, message) : null,
+        hiddenPending > 0
+          ? h(
+              'div',
+              { className: 'lsync-banner' },
+              h('span', null, t('pendingUpdatesBanner').replace('{n}', String(hiddenPending))),
+              h(
+                'button',
+                { type: 'button', className: 'lsync-btn subtle', onClick: () => setDismissed({}) },
+                t('viewUpdates'),
+              ),
+            )
+          : null,
+        group(
+          t('categoryPending'),
+          pendingPlugins.length,
+          pendingPlugins.length
+            ? [
+                ...pendingPlugins.map(renderPending),
+                pendingPlugins.length > 1
+                  ? h(
+                      'div',
+                      { className: 'lsync-plugin-actions', key: 'bulk' },
+                      h(ConfirmButton, {
+                        t,
+                        label: t('markAllNoSync'),
+                        confirmLabel: t('confirmMarkAllNoSync'),
+                        className: 'lsync-btn subtle',
+                        disabled: Boolean(busy),
+                        onConfirm: setAllNoSync,
+                      }),
+                    )
+                  : null,
+              ]
+            : [h('div', { className: 'lsync-hint', key: 'empty' }, t('nonePending'))],
+        ),
+        group(
+          t('categorySync'),
+          syncPlugins.length,
+          syncPlugins.length
+            ? syncPlugins.map(renderSync)
+            : [h('div', { className: 'lsync-hint' }, t('noneSync'))],
+        ),
+        group(
+          t('categoryNoSync'),
+          ignoredPlugins.length,
+          showIgnored
+            ? ignoredPlugins.map(renderIgnored)
+            : [h('div', { className: 'lsync-hint' }, t('ignoredHint'))],
+          h(
+            'button',
+            { type: 'button', className: 'lsync-btn subtle', onClick: () => setShowIgnored((value) => !value) },
+            showIgnored ? t('hide') : t('show'),
+          ),
+        ),
+        builtinPlugins.length
+          ? h(
+              'details',
+              { className: 'lsync-details' },
+              h('summary', null, `${t('builtinGroup')}（${builtinPlugins.length}）`),
+              h('div', { className: 'lsync-hint' }, t('builtinGroupHint')),
+              builtinPlugins.map((plugin) =>
+                h(
+                  'div',
+                  { className: 'lsync-plugin compact', key: plugin.id },
+                  h(
+                    'div',
+                    null,
+                    h('div', { className: 'lsync-plugin-name' }, plugin.name),
+                    h('div', { className: 'lsync-plugin-meta' }, pluginMeta(plugin)),
+                  ),
+                  h(
+                    'div',
+                    { className: 'lsync-plugin-actions' },
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'lsync-btn subtle',
+                        disabled: Boolean(busy),
+                        onClick: () => setCategory(plugin, 'sync'),
+                      },
+                      t('syncSettingsOnly'),
+                    ),
+                  ),
                 ),
               ),
-            ),
+            )
+          : null,
         h(
           'details',
           { className: 'lsync-details' },
@@ -1777,6 +2170,7 @@ window.__ModuleLoader__.load({
             : h(
                 'div',
                 { className: 'lsync-panel' },
+                h('div', { className: 'lsync-hint' }, t('peersReadOnly')),
                 peers.map((peer) =>
                   h(
                     'div',
@@ -1800,33 +2194,11 @@ window.__ModuleLoader__.load({
                           h(
                             'span',
                             null,
-                            `${pluginId} · ${Object.keys(published.fields ?? {}).length} ${t('pluginFields')}` +
+                            `${pluginId} · ${t('fieldsCount').replace('{n}', String(Object.keys(published.fields ?? {}).length))}` +
                               (published.package?.manifest?.length
                                 ? ` · ${t('packagePublished')} ${published.package.files} · ${formatBytes(published.package.bytes)}`
                                 : ''),
                           ),
-                          h(
-                            'button',
-                            {
-                              type: 'button',
-                              className: 'lsync-btn subtle',
-                              disabled: Boolean(busy),
-                              onClick: () => applyPeer(pluginId, peer.device.id),
-                            },
-                            t('applyFromPeer'),
-                          ),
-                          published.package?.manifest?.length
-                            ? h(
-                                'button',
-                                {
-                                  type: 'button',
-                                  className: 'lsync-btn',
-                                  disabled: Boolean(busy),
-                                  onClick: () => installPackage(pluginId, peer.device.id),
-                                },
-                                t('installPackage'),
-                              )
-                            : null,
                         ),
                       ),
                   ),
@@ -1900,24 +2272,14 @@ window.__ModuleLoader__.load({
                         item.fieldsPending
                           ? h(
                               'button',
-                              {
-                                type: 'button',
-                                className: 'lsync-btn primary',
-                                disabled: Boolean(busy),
-                                onClick: () => applyPeer(item.pluginId, item.deviceId),
-                              },
+                              { type: 'button', className: 'lsync-btn primary', disabled: Boolean(busy), onClick: () => applyPeer(item.pluginId, item.deviceId) },
                               t('applyFromPeer'),
                             )
                           : null,
                         item.packagePending
                           ? h(
                               'button',
-                              {
-                                type: 'button',
-                                className: 'lsync-btn',
-                                disabled: Boolean(busy),
-                                onClick: () => installPackage(item.pluginId, item.deviceId),
-                              },
+                              { type: 'button', className: 'lsync-btn', disabled: Boolean(busy), onClick: () => installPackage(item.pluginId, item.deviceId) },
                               t('installPackage'),
                             )
                           : null,
@@ -1955,6 +2317,7 @@ window.__ModuleLoader__.load({
             { className: 'lsync-facts' },
             h('div', null, h('dt', null, t('deviceName')), h('dd', null, agent.deviceName || '—')),
             h('div', null, h('dt', null, t('latency')), h('dd', null, agent.latencyMs == null ? '—' : `${agent.latencyMs} ms`)),
+            h('div', null, h('dt', null, t('sectionSync')), h('dd', null, agent.syncing ? t('syncing') : t('syncIdle'))),
             h('div', null, h('dt', null, t('syncRoot')), h('dd', { className: 'lsync-mono' }, agent.syncRoot || '—')),
             h(
               'div',

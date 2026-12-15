@@ -165,16 +165,20 @@ test('插件分类：自带/不同步/需同步/待确认，且不猜测', () =>
   assert.equal(byId['dsh-fairy-skin'].showSettings, false)
 
   const memory = byId['@furongjun1999/dsh-memory']
-  assert.equal(memory.category, 'sync')
-  assert.equal(memory.showSettings, true)
+  // 已知插件只给说明与建议，不再替用户确认；未确认前是待确认。
+  assert.equal(memory.category, 'pending')
+  assert.equal(memory.confirmed, false)
+  assert.equal(memory.showSettings, false)
+  assert.equal(memory.showPending, true)
   assert.equal(memory.entryId, 'include:furongjun1999-dsh-memory')
   assert.equal(memory.revision, 3)
   assert.equal(memory.fields.find((field) => field.path.join('.') === 'memory.userMessage').value, true)
+  assert.equal(memory.fields.find((field) => field.path.join('.') === 'memory.userMessage').enabled, false)
   const token = memory.fields.find((field) => field.path.join('.') === 'env.MDCG_TOKEN')
   assert.equal(token.secret, true)
   assert.equal(token.syncable, false)
 
-  assert.deepEqual(snapshot.summary, { total: 4, builtin: 1, noSync: 1, sync: 1, pending: 1 })
+  assert.deepEqual(snapshot.summary, { total: 4, builtin: 1, noSync: 1, sync: 0, pending: 2 })
 })
 
 test('确认分类后发布到记忆根；其他设备文档可读', () => {
@@ -255,6 +259,7 @@ test('应用对端配置：只允许非密钥字段，并带 revision', async ()
     },
   })
 
+  sync.update({ pluginId: '@furongjun1999/dsh-memory', category: 'sync', confirmed: true })
   const result = await sync.apply({
     pluginId: '@furongjun1999/dsh-memory',
     fromDeviceId: 'ps_peer',
@@ -315,6 +320,7 @@ test('对端推送的更新需用户确认：pending 提示，应用后消失', 
     },
   })
 
+  sync.update({ pluginId: '@furongjun1999/dsh-memory', category: 'sync', confirmed: true })
   const pending = sync.snapshot().pending
   assert.equal(pending.length, 1)
   assert.equal(pending[0].pluginId, '@furongjun1999/dsh-memory')
@@ -459,4 +465,316 @@ test('重置：清除分类/已选/已见记录，回到待确认', () => {
   sync.update({ pluginId: '@furongjun1999/dsh-memory', category: 'no-sync', confirmed: true })
   sync.reset()
   assert.ok(sync.snapshot().plugins.every((plugin) => plugin.categorySource !== 'manual'))
+})
+
+test('发布同时写入 syncRoot 与 memoryRoot，读端合并两个根', () => {
+  const { dir: profile } = makeProfile()
+  const syncRoot = tmpDir('lingshu-sync-root-')
+  const memoryRoot = tmpDir('lingshu-memory-root-')
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot,
+    memoryRoot,
+    profileDir: profile,
+    deviceName: '测试机',
+    deviceId: 'ps_test',
+    settings: makeSettings(),
+    now: () => 9000,
+  })
+  sync.update({
+    pluginId: 'dsh-fairy-skin',
+    category: 'sync',
+    confirmed: true,
+    packageSync: { code: true },
+  })
+  for (const root of [syncRoot, memoryRoot]) {
+    const doc = JSON.parse(
+      fs.readFileSync(path.join(root, '_plugin_sync', 'devices', 'ps_test.json'), 'utf8'),
+    )
+    assert.equal(doc.device.id, 'ps_test')
+    assert.ok(
+      fs.existsSync(
+        path.join(root, '_plugin_sync', 'packages', 'ps_test', 'dsh-fairy-skin', 'package.json'),
+      ),
+    )
+  }
+  assert.deepEqual(sync.snapshot().publishPaths.sort(), [
+    path.join(memoryRoot, '_plugin_sync', 'devices', 'ps_test.json'),
+    path.join(syncRoot, '_plugin_sync', 'devices', 'ps_test.json'),
+  ].sort())
+
+  // 对端文档只在 memoryRoot（核心端记忆根）也能读到。
+  writeJson(path.join(memoryRoot, '_plugin_sync', 'devices', 'ps_peer.json'), {
+    version: 1,
+    device: { id: 'ps_peer', name: '对端机', platform: 'windows x64', updatedAt: 1 },
+    plugins: {},
+  })
+  assert.equal(sync.snapshot().peers[0].device.id, 'ps_peer')
+})
+
+test('syncRoot 与 memoryRoot 相同时不重复写入', () => {
+  const { dir: profile } = makeProfile()
+  const root = tmpDir('lingshu-same-root-')
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot: root,
+    memoryRoot: root,
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings: makeSettings(),
+  })
+  sync.publish()
+  assert.deepEqual(sync.snapshot().publishPaths, [
+    path.join(root, '_plugin_sync', 'devices', 'ps_test.json'),
+  ])
+})
+
+test('v1 已保存值迁移为「已启用」，未勾选的新字段不发布', () => {
+  const { dir: profile } = makeProfile()
+  const syncRoot = tmpDir('lingshu-sync-root-')
+  const stateDir = tmpDir('lingshu-state-')
+  writeJson(path.join(stateDir, 'plugin-sync.json'), {
+    version: 1,
+    selected: { 'dsh-fairy-skin': { theme: 'light' } },
+  })
+  const sync = createPluginSync({
+    stateDir,
+    syncRoot,
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings: makeSettings(),
+    now: () => 10_000,
+  })
+  sync.update({ pluginId: 'dsh-fairy-skin', category: 'sync', confirmed: true })
+  const fairy = sync.snapshot().plugins.find((plugin) => plugin.id === 'dsh-fairy-skin')
+  const theme = fairy.fields.find((field) => field.path.join('.') === 'theme')
+  assert.equal(theme.enabled, true)
+  assert.equal(theme.saved, true)
+  assert.equal(theme.selected, 'light')
+  let doc = JSON.parse(fs.readFileSync(path.join(syncRoot, '_plugin_sync', 'devices', 'ps_test.json'), 'utf8'))
+  assert.equal(doc.plugins['dsh-fairy-skin'].fields.theme, 'light')
+
+  sync.update({ pluginId: 'dsh-fairy-skin', fields: { theme: { enabled: false } } })
+  doc = JSON.parse(fs.readFileSync(path.join(syncRoot, '_plugin_sync', 'devices', 'ps_test.json'), 'utf8'))
+  assert.equal(doc.plugins['dsh-fairy-skin'].fields.theme, undefined)
+})
+
+test('实验性插件固定不同步、不进入选择列表且不可修改', () => {
+  const { dir: profile } = makeProfile()
+  const pkgFile = path.join(profile, 'package.json')
+  const pkg = JSON.parse(fs.readFileSync(pkgFile, 'utf8'))
+  pkg.dependencies['@scope/dsh-experimental-tool'] = '1.0.0'
+  pkg.dsh.profile.bundles.push('@scope/dsh-experimental-tool')
+  writeJson(pkgFile, pkg)
+  writeJson(path.join(profile, 'node_modules', '@scope', 'dsh-experimental-tool', 'package.json'), {
+    version: '1.0.0',
+  })
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot: tmpDir('lingshu-sync-root-'),
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings: makeSettings(),
+  })
+  const plugin = sync.snapshot().plugins.find((item) => item.id === '@scope/dsh-experimental-tool')
+  assert.equal(plugin.experimental, true)
+  assert.equal(plugin.category, 'no-sync')
+  assert.equal(plugin.locked, true)
+  assert.throws(
+    () => sync.update({ pluginId: '@scope/dsh-experimental-tool', category: 'sync' }),
+    /实验性插件/,
+  )
+})
+
+test('DSH 自带插件可只同步设置，但不能同步代码', () => {
+  const { dir: profile } = makeProfile()
+  const syncRoot = tmpDir('lingshu-sync-root-')
+  const settings = makeSettings()
+  settings.describe = () => [
+    ...makeSettings().describe(),
+    {
+      ns: 'include:deepseek-ai-dsh-base',
+      revision: 2,
+      schema: {
+        type: 'object',
+        properties: {
+          search: {
+            type: 'object',
+            properties: { provider: { type: 'string', enum: ['bing', 'ddg'] } },
+          },
+        },
+      },
+      value: { search: { provider: 'bing' } },
+      secrets: [],
+    },
+  ]
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot,
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings,
+    now: () => 11_000,
+  })
+  const base = sync.snapshot().plugins.find((plugin) => plugin.id === '@deepseek-ai/dsh-base')
+  assert.equal(base.category, 'builtin')
+  assert.equal(base.settingsAvailable, true)
+
+  sync.update({ pluginId: '@deepseek-ai/dsh-base', category: 'sync', confirmed: true })
+  sync.update({
+    pluginId: '@deepseek-ai/dsh-base',
+    fields: { 'search.provider': { enabled: true, value: 'ddg' } },
+  })
+  const updated = sync.snapshot().plugins.find((plugin) => plugin.id === '@deepseek-ai/dsh-base')
+  assert.equal(updated.category, 'sync')
+  const doc = JSON.parse(fs.readFileSync(path.join(syncRoot, '_plugin_sync', 'devices', 'ps_test.json'), 'utf8'))
+  assert.equal(doc.plugins['@deepseek-ai/dsh-base'].fields['search.provider'], 'ddg')
+  assert.throws(
+    () => sync.update({ pluginId: '@deepseek-ai/dsh-base', packageSync: { code: true } }),
+    /只能同步设置/,
+  )
+})
+
+test('没有运行时描述符的已知插件：字段不可编辑、分类待确认', () => {
+  const { dir: profile } = makeProfile()
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot: tmpDir('lingshu-sync-root-'),
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings: { describe: () => [], mutate: async () => {} },
+  })
+  const memory = sync.snapshot().plugins.find((plugin) => plugin.id === '@furongjun1999/dsh-memory')
+  assert.equal(memory.category, 'pending')
+  assert.equal(memory.confirmed, false)
+  assert.equal(memory.settingsAvailable, false)
+  assert.ok(memory.fields.length > 0)
+  assert.ok(memory.fields.every((field) => field.editable === false))
+})
+
+test('清除已保存的同步项：状态与发布文档都移除', () => {
+  const { dir: profile } = makeProfile()
+  const syncRoot = tmpDir('lingshu-sync-root-')
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot,
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings: makeSettings(),
+  })
+  sync.update({ pluginId: 'dsh-fairy-skin', category: 'sync', confirmed: true })
+  sync.update({ pluginId: 'dsh-fairy-skin', fields: { theme: { enabled: true, value: 'light' } } })
+  let fairy = sync.snapshot().plugins.find((plugin) => plugin.id === 'dsh-fairy-skin')
+  assert.equal(fairy.fields.find((field) => field.path[0] === 'theme').saved, true)
+
+  sync.update({ pluginId: 'dsh-fairy-skin', fields: { theme: { clear: true } } })
+  fairy = sync.snapshot().plugins.find((plugin) => plugin.id === 'dsh-fairy-skin')
+  assert.equal(fairy.fields.find((field) => field.path[0] === 'theme').saved, false)
+  const doc = JSON.parse(
+    fs.readFileSync(path.join(syncRoot, '_plugin_sync', 'devices', 'ps_test.json'), 'utf8'),
+  )
+  assert.equal(doc.plugins['dsh-fairy-skin'].fields.theme, undefined)
+})
+
+test('嵌套在对象值里的密钥键也会被标记为不可同步', () => {
+  const { dir: profile } = makeProfile()
+  const settings = {
+    describe: () => [
+      {
+        ns: 'include:fairy-skin',
+        revision: 1,
+        schema: {
+          type: 'object',
+          properties: { options: { type: 'object' } },
+        },
+        value: { options: { apiToken: 'nested-secret' } },
+        secrets: [],
+      },
+    ],
+    mutate: async () => {},
+  }
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot: tmpDir('lingshu-sync-root-'),
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings,
+  })
+  sync.update({ pluginId: 'dsh-fairy-skin', category: 'sync', confirmed: true })
+  const fairy = sync.snapshot().plugins.find((plugin) => plugin.id === 'dsh-fairy-skin')
+  const options = fairy.fields.find((field) => field.path.join('.') === 'options')
+  assert.equal(options.secret, true)
+  assert.equal(options.syncable, false)
+})
+
+test('发布失败不抛错：设置已保存并返回 warning', () => {
+  const { dir: profile } = makeProfile()
+  const blocker = path.join(tmpDir('lingshu-blocker-'), 'not-a-dir')
+  fs.writeFileSync(blocker, 'x')
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot: path.join(blocker, 'sync'),
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings: makeSettings(),
+  })
+  const result = sync.update({ pluginId: 'dsh-fairy-skin', category: 'sync', confirmed: true })
+  assert.ok(result.warning)
+  assert.equal(
+    result.plugins.find((plugin) => plugin.id === 'dsh-fairy-skin').category,
+    'sync',
+  )
+})
+
+test('memoryRoot 支持函数：发布时重新解析', () => {
+  const { dir: profile } = makeProfile()
+  const syncRoot = tmpDir('lingshu-sync-root-')
+  let memoryRoot = tmpDir('lingshu-memory-root-')
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot,
+    memoryRoot: () => memoryRoot,
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings: makeSettings(),
+  })
+  assert.ok(
+    sync.snapshot().publishPaths.includes(
+      path.join(memoryRoot, '_plugin_sync', 'devices', 'ps_test.json'),
+    ),
+  )
+  memoryRoot = tmpDir('lingshu-memory-root-')
+  sync.publish()
+  assert.ok(
+    fs.existsSync(path.join(memoryRoot, '_plugin_sync', 'devices', 'ps_test.json')),
+  )
+})
+
+test('切换分类不丢失已保存的同步项', () => {
+  const { dir: profile } = makeProfile()
+  const syncRoot = tmpDir('lingshu-sync-root-')
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot,
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings: makeSettings(),
+  })
+  sync.update({ pluginId: 'dsh-fairy-skin', category: 'sync', confirmed: true })
+  sync.update({ pluginId: 'dsh-fairy-skin', fields: { theme: { enabled: true, value: 'light' } } })
+  sync.update({ pluginId: 'dsh-fairy-skin', category: 'pending', confirmed: true })
+
+  let fairy = sync.snapshot().plugins.find((plugin) => plugin.id === 'dsh-fairy-skin')
+  assert.equal(fairy.category, 'pending')
+  const theme = fairy.fields.find((field) => field.path.join('.') === 'theme')
+  assert.equal(theme.saved, true)
+  assert.equal(theme.enabled, true)
+
+  sync.update({ pluginId: 'dsh-fairy-skin', category: 'sync', confirmed: true })
+  fairy = sync.snapshot().plugins.find((plugin) => plugin.id === 'dsh-fairy-skin')
+  assert.equal(fairy.category, 'sync')
+  const doc = JSON.parse(
+    fs.readFileSync(path.join(syncRoot, '_plugin_sync', 'devices', 'ps_test.json'), 'utf8'),
+  )
+  assert.equal(doc.plugins['dsh-fairy-skin'].fields.theme, 'light')
 })

@@ -118,6 +118,89 @@ test('灵枢安装失败：状态为错误且带完整日志', async () => {
     assert.match(snapshot.lastError, /pip: network unreachable/)
     assert.match(snapshot.lastError, /npm install -g/)
     assert.equal(snapshot.lingshu.configuredRoot, null)
+
+    // 配对码没有被消费：修好安装后可以用同一个码完成配对。
+    const goodHome = tmpHome()
+    const good = createAgent({ home: goodHome, lingshu: makeLingshu(goodHome) })
+    const connected = await good.connect({
+      deviceName: '安装失败机',
+      code,
+      serverUrl: t.baseUrl,
+    })
+    assert.equal(connected.status, '已连接')
+    await good.disconnect()
+  } finally {
+    await t.close()
+  }
+})
+
+test('首次连接：旧记忆根合并进同步目录，内部状态不迁移', async () => {
+  const t = await startTestServer()
+  try {
+    await jsonFetch(`${t.baseUrl}/api/profiles/lan`, {
+      method: 'PUT',
+      body: JSON.stringify({ baseUrl: t.baseUrl }),
+    })
+    const home = tmpHome()
+    const oldRoot = path.join(home, 'old-memory')
+    fs.mkdirSync(path.join(oldRoot, 'knowledge'), { recursive: true })
+    fs.writeFileSync(path.join(oldRoot, 'knowledge', 'note.md'), 'hello')
+    fs.writeFileSync(path.join(oldRoot, '_index.json'), '{}')
+    fs.mkdirSync(path.join(home, '.dsh', '.dsh-memory'), { recursive: true })
+    fs.writeFileSync(
+      path.join(home, '.dsh', '.dsh-memory', 'paths.json'),
+      JSON.stringify({ root: oldRoot }),
+    )
+
+    const agent = createAgent({ home, lingshu: makeLingshu(home) })
+    await agent.connect({ deviceName: '迁移机', code: await newCode(t), serverUrl: t.baseUrl })
+
+    const syncRoot = path.join(home, '.lingshu-sync', 'memory')
+    assert.equal(fs.readFileSync(path.join(syncRoot, 'knowledge', 'note.md'), 'utf8'), 'hello')
+    assert.equal(fs.existsSync(path.join(syncRoot, '_index.json')), false)
+    const paths = JSON.parse(
+      fs.readFileSync(path.join(home, '.dsh', '.dsh-memory', 'paths.json'), 'utf8'),
+    )
+    assert.equal(paths.root, syncRoot)
+    await agent.disconnect()
+  } finally {
+    await t.close()
+  }
+})
+
+test('配对后建立通道失败：撤销设备登记，名称可重用', async () => {
+  const t = await startTestServer()
+  try {
+    await jsonFetch(`${t.baseUrl}/api/profiles/lan`, {
+      method: 'PUT',
+      body: JSON.stringify({ baseUrl: t.baseUrl }),
+    })
+    const home = tmpHome()
+    const agent = createAgent({
+      home,
+      lingshu: makeLingshu(home),
+      transportFactory: async () => {
+        throw new Error('通道建立失败')
+      },
+    })
+    const rollbackCode = await newCode(t)
+    await assert.rejects(
+      () => agent.connect({ deviceName: '回滚机', code: rollbackCode, serverUrl: t.baseUrl }),
+      /通道建立失败/,
+    )
+    const devices = (await jsonFetch(`${t.baseUrl}/api/devices`)).payload.devices
+    assert.equal(devices.some((device) => device.name === '回滚机'), false)
+
+    // 登记已撤销：同名设备可以重新配对。
+    const retryHome = tmpHome()
+    const retry = createAgent({ home: retryHome, lingshu: makeLingshu(retryHome) })
+    const snapshot = await retry.connect({
+      deviceName: '回滚机',
+      code: await newCode(t),
+      serverUrl: t.baseUrl,
+    })
+    assert.equal(snapshot.status, '已连接')
+    await retry.disconnect()
   } finally {
     await t.close()
   }

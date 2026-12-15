@@ -66,21 +66,21 @@ test('检测：Windows 上 python 优先于应用商店占位符 python3，且 n
   assert.equal(calls.find((call) => call.command === 'lingshu').options.shell, true)
 })
 
-test('静默安装成功（npm）', () => {
+test('静默安装成功（npm，无 profile 的独立运行时）', async () => {
   const home = tmpHome()
   const run = (command) => (command === 'npm' ? ok('installed') : fail())
   const lingshu = createLingshu({ home, env: {}, run, platform: 'linux' })
-  const result = lingshu.install({})
+  const result = await lingshu.install({})
   assert.equal(result.ok, true)
   assert.match(result.log, /npm install -g/)
   assert.match(result.log, /exit=0/)
 })
 
-test('静默安装失败：返回完整错误日志，不静默', () => {
+test('静默安装失败：返回完整错误日志，不静默', async () => {
   const home = tmpHome()
   const run = (command) => fail(`${command}: permission denied`)
   const lingshu = createLingshu({ home, env: {}, run, platform: 'linux' })
-  const result = lingshu.install({})
+  const result = await lingshu.install({})
   assert.equal(result.ok, false)
   assert.equal(result.error, '灵枢安装失败')
   assert.match(result.log, /npm install -g/)
@@ -89,7 +89,7 @@ test('静默安装失败：返回完整错误日志，不静默', () => {
   assert.doesNotMatch(result.log, /pip install --quiet/)
 })
 
-test('静默安装失败：显式 LINGSHU_PIP_SPEC 时才尝试 pip', () => {
+test('静默安装失败：显式 LINGSHU_PIP_SPEC 时才尝试 pip', async () => {
   const home = tmpHome()
   const run = (command) => fail(`${command}: permission denied`)
   const lingshu = createLingshu({
@@ -98,7 +98,7 @@ test('静默安装失败：显式 LINGSHU_PIP_SPEC 时才尝试 pip', () => {
     run,
     platform: 'linux',
   })
-  const result = lingshu.install({})
+  const result = await lingshu.install({})
   assert.equal(result.ok, false)
   assert.match(result.log, /python3 -m pip install/)
   assert.match(result.log, /python -m pip install/)
@@ -156,4 +156,66 @@ test('检测：优先使用 DSH profile 里的灵枢安装', () => {
   const detected = lingshu.detect()
   assert.equal(detected.installed, true)
   assert.equal(calls[0].cwd, packageDir)
+})
+
+test('安装：优先通过 DSH 插件管理器写入当前 profile，插件页可见', async () => {
+  const home = tmpHome()
+  const profileDir = path.join(home, 'profiles', 'desktop')
+  const calls = []
+  const manager = {
+    installBundle: async (spec, options) => {
+      calls.push({ spec, options })
+      return { application: 'applied' }
+    },
+  }
+  const lingshu = createLingshu({
+    home,
+    env: { DSH_PROFILE_DIR: profileDir },
+    run: () => fail('不应调用外部命令'),
+    platform: 'linux',
+    getPluginManager: () => manager,
+  })
+  const result = await lingshu.install({})
+  assert.equal(result.ok, true)
+  assert.equal(result.via, 'profile')
+  assert.match(result.log, /pluginManager\.installBundle/)
+  assert.deepEqual(calls, [{ spec: '@furongjun1999/dsh-memory', options: {} }])
+})
+
+test('安装：有 profile 但没有插件管理服务时明确失败，不退回全局安装', async () => {
+  const home = tmpHome()
+  const calls = []
+  const lingshu = createLingshu({
+    home,
+    env: { DSH_PROFILE_DIR: path.join(home, 'profiles', 'desktop') },
+    run: (command) => {
+      calls.push(command)
+      return fail('unexpected')
+    },
+    platform: 'linux',
+  })
+  const result = await lingshu.install({})
+  assert.equal(result.ok, false)
+  assert.equal(result.error, '灵枢安装失败')
+  assert.match(result.log, /插件管理服务/)
+  assert.deepEqual(calls, [])
+})
+
+test('安装：插件管理器失败时返回完整错误日志', async () => {
+  const home = tmpHome()
+  const lingshu = createLingshu({
+    home,
+    env: { DSH_PROFILE_DIR: path.join(home, 'profiles', 'desktop') },
+    run: () => fail('unexpected'),
+    platform: 'linux',
+    getPluginManager: () => ({
+      installBundle: async () => {
+        throw new Error('network unreachable')
+      },
+    }),
+  })
+  const result = await lingshu.install({})
+  assert.equal(result.ok, false)
+  assert.match(result.log, /pluginManager\.installBundle/)
+  assert.match(result.log, /network unreachable/)
 })

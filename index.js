@@ -10,6 +10,7 @@
 import os from 'node:os'
 import path from 'node:path'
 import { createAgent } from './lib/agent.js'
+import { createLingshu } from './lib/lingshu.js'
 import { createMemoryService } from './lib/memory.js'
 import { createPluginSync } from './lib/plugin-sync.js'
 import { createRegistry } from './lib/registry.js'
@@ -84,26 +85,33 @@ export function apply(ctx, config = {}) {
   const role = resolveRole(config.role)
   const home = os.homedir()
   const dataDir = config.dataDir || path.join(home, '.lingshu-sync', role)
-  const memoryRoot =
-    config.memoryRoot ||
-    process.env.MDCG_ROOT ||
-    path.join(home, '.dsh', '.dsh-memory', 'data', 'mdcg')
   const syncRoot = config.syncRoot || path.join(home, '.lingshu-sync', 'memory')
+  const lingshu = createLingshu({
+    getPluginManager: () => ctx.get('pluginManager'),
+  })
+  // 记忆根：显式配置 > 环境变量 > 灵枢实际写入的 paths.json > 默认位置。
+  // 用函数而不是常量：接入设备时 ensureLingshu 可能改写灵枢记忆根，接口要跟着走。
+  const explicitMemoryRoot = config.memoryRoot || process.env.MDCG_ROOT || null
+  const defaultMemoryRoot = path.join(home, '.dsh', '.dsh-memory', 'data', 'mdcg')
+  const resolveMemoryRoot = () =>
+    explicitMemoryRoot || lingshu.readConfiguredRoot() || defaultMemoryRoot
 
   const registry = createRegistry({ file: path.join(dataDir, 'registry.json') })
-  const memory = createMemoryService({ root: memoryRoot })
+  const memory = createMemoryService({ root: resolveMemoryRoot })
   const router = createApiRouter({ registry, memory, mountPath: MOUNT_PATH })
   router.startTicker()
 
   // 双向：任何实例都同时具备「核心」（生成链接/提供记忆接口）与「接入」（使用链接）能力。
+  // 安装灵枢时若运行时提供插件管理服务，就装进当前 profile，插件页才可见。
   const agent = createAgent({
     stateDir: path.join(dataDir, 'agent'),
     syncRoot,
+    lingshu,
   })
   const pluginSync = createPluginSync({
     stateDir: path.join(dataDir, 'agent'),
     syncRoot,
-    memoryRoot,
+    memoryRoot: resolveMemoryRoot,
     profileDir:
       config.profileDir ||
       process.env.DSH_PROFILE_DIR ||
@@ -118,10 +126,17 @@ export function apply(ctx, config = {}) {
   agent.log(
     `插件同步：settings=${pluginSyncState.settingsAvailable}，插件 ${pluginSyncState.summary.total}，需同步 ${pluginSyncState.summary.sync}，待确认 ${pluginSyncState.summary.pending}`,
   )
+  // 启动时发布一次：分类可能早就保存过，但换了设备/根目录后发布文档还不存在，
+  // 不发布的话对端永远看不到本机的插件同步决定。
+  try {
+    pluginSync.publish()
+  } catch (error) {
+    agent.log(`插件同步发布失败：${error.message}`)
+  }
   // 插件重载/DSH 重启后自动恢复已保存的对端；失败只标记错误，不删除配置。
   void agent.resumeAll()
 
-  ctx.logger?.info?.(`[lingshu-sync] role=${role} data=${dataDir} memory=${memoryRoot}`)
+  ctx.logger?.info?.(`[lingshu-sync] role=${role} data=${dataDir} memory=${resolveMemoryRoot()}`)
 
   ctx.effect(() => {
     const disposeRoute = ctx.webServer.register({
@@ -139,7 +154,7 @@ export function apply(ctx, config = {}) {
             mountPath: MOUNT_PATH,
             devices: registry.listDevices(),
             profiles: registry.getProfiles(),
-            memoryRoot,
+            memoryRoot: resolveMemoryRoot(),
             syncRoot,
             agent: agent.snapshot(),
             pluginSync: pluginSync.snapshot(),
