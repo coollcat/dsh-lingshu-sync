@@ -22,8 +22,6 @@ window.__ModuleLoader__.load({
       title: 'dsh同步',
       loading: '正在加载…',
       topologyHint: '任意设备都可作为核心或接入端：一台核心 + 多台设备即中心化，设备两两互连即去中心化。',
-      tabCreate: '作为核心',
-      tabUse: '接入设备',
       createLead: '生成一次性配对链接，等待其他设备接入。',
       joinLead: '粘贴核心端的配对链接，自动检测、安装并配置灵枢。',
       modeTitle: '连接模式',
@@ -41,7 +39,6 @@ window.__ModuleLoader__.load({
       fieldRemotePath: '记忆目录（仅记录）',
       fieldLanUrl: '局域网地址',
       fieldPublicUrl: '公网地址',
-      paramsTitle: '连接参数',
       generate: '生成配对链接',
       regenerate: '重新生成',
       saveParams: '保存参数',
@@ -60,7 +57,6 @@ window.__ModuleLoader__.load({
       noDevices: '还没有设备接入',
       noDevicesHint: '生成一次性配对链接，在另一台设备的「接入设备」页粘贴。',
       colName: '设备名称',
-      colType: '设备类型',
       colOnline: '上线时间',
       colMode: '连接模式',
       colStatus: '连接状态',
@@ -84,19 +80,15 @@ window.__ModuleLoader__.load({
       reconnect: '重连',
       peers: '已接入的对端',
       peerCount: '{n} 个对端',
-      peerLabel: '对端',
       noPeers: '尚未接入任何对端',
       noPeersHint: '在核心端生成配对链接，然后粘贴到这里。',
-      statusTitle: '运行状态',
       latency: '延迟',
       syncRoot: '同步目录',
       lingshuRoot: '灵枢记忆根',
       logsToggle: '运行日志',
       noLogs: '暂无日志。',
       idle: '未连接',
-      configured: '已配置',
       connected: '已连接',
-      errorStatus: '错误',
       nameRequired: '请先为设备设定名称',
       linkRequired: '请粘贴核心端生成的配对链接',
       rewriteWarning: '接入时会检测/安装灵枢，并可能改写本机灵枢记忆根（写前自动备份并合并旧记忆）。',
@@ -109,7 +101,6 @@ window.__ModuleLoader__.load({
       connectedWithoutLingshu: '已连接；本次未检测/配置灵枢，可稍后重新连接并启用。',
       reconnected: '已重新连接',
       disconnected: '已断开',
-      restartNeeded: '需要重启 DSH 才能加载灵枢；重启后再回来完成连接。',
       onboardInstalledRestart: '灵枢已安装，需要重启 DSH 后加载',
       authExpired: '设备凭证已失效，请删除后重新配对',
       statusRefreshFailed: '状态刷新失败：{error}',
@@ -155,7 +146,6 @@ window.__ModuleLoader__.load({
       onboardCreate: '作为核心',
       onboardJoin: '接入设备',
       onboardRestart: '重置引导',
-      onboardDone: '引导完成',
       sectionConnect: '连接与配对',
       createConnection: '创建连接',
       joinConnection: '输入连接',
@@ -194,9 +184,6 @@ window.__ModuleLoader__.load({
       categoryNoSync: '不同步',
       categorySync: '需同步',
       categoryPending: '待确认',
-      categorySourceDefault: '默认判定',
-      categorySourceManual: '手动确认',
-      categorySourcePending: '未确认',
       pendingReason: '待确认：{reason}',
       pendingHint: '请确认这个插件是否需要跨设备同步。',
       markSync: '设为需同步',
@@ -231,12 +218,10 @@ window.__ModuleLoader__.load({
       applyAllDone: '已应用 {n} 项',
       applyAllFailed: '{n} 项失败',
       later: '稍后',
-      pendingAgain: '还有 {n} 项待确认',
       newPlugin: '新插件',
       updateFields: '{n} 个同步项',
       updatePackage: '代码包更新',
       publishedAt: '更新于',
-      pluginFields: '同步项',
       valuePlaceholder: '值',
       refresh: '刷新',
       sourceBuiltin: 'DSH 自带',
@@ -255,14 +240,82 @@ window.__ModuleLoader__.load({
       installPackage: '安装到本机',
       installDone: '已安装 {files} 个文件，重启 DSH 后生效',
       packageNeedsRestart: '需要重启 DSH 才能加载',
+      sectionSkills: 'Skill 同步',
+      skillSyncHint: '在各设备间同步 Skill 声明与内容：选择本机位置，逐项确认应用或移除。',
+      skillSite: '本机位置',
+      skillSiteServer: '服务器',
+      skillSiteLocal: '本地',
+      skillRoot: 'Skill 目录',
+      skillSummary: '共 {total} 个 · 已应用 {applied} · 待应用 {pendingApply} · 待移除 {pendingRemove} · 冲突 {conflicts} · 缺内容 {missing}',
+      skillMode: '模式',
+      skillModeNone: '未声明',
+      skillModeServer: '仅服务器',
+      skillModeLocal: '仅本地',
+      skillModeBoth: '两端',
+      skillModeOff: '关闭',
+      skillStatusApplied: '已应用',
+      skillStatusPendingApply: '待应用',
+      skillStatusPendingRemove: '待移除',
+      skillStatusConflict: '内容冲突',
+      skillStatusMissing: '缺内容',
+      skillStatusIdle: '未声明',
+      skillApply: '应用',
+      skillRemove: '移除',
+      skillConfirmRemove: '确认移除',
+      skillApplyAll: '全部应用',
+      skillRescan: '重新扫描',
+      skillResetDecls: '重置声明',
+      skillConfirmReset: '确认重置',
+      skillNoRows: '还没有 Skill 声明。',
+      skillNoRowsHint: '在其他设备上发布 Skill 后，这里会出现待同步的条目。',
+      skillPeers: '对端设备',
+      skillNoPeers: '还没有对端发布 Skill。',
+      skillPeerMeta: '{skills} 个 Skill · {decls} 条声明',
+      skillSourceDevice: '来源设备',
+      skillConflictHint: '多个来源内容不一致；选择来源设备后强制应用。',
+      skillApplyDone: '已应用 {n} 个 Skill',
+      skillRemoveDone: '已移除 {n} 个 Skill',
+      skillRemoveFailed: '移除失败',
+      skillResetDone: '声明已重置',
+      skillScanDone: '扫描完成',
+
+      identityUnnamed: '未命名设备',
+      identityUnknownPlatform: '未知平台',
+      navLabel: 'dsh同步分区',
+      connectAction: '连接设备',
+      pluginLoading: '正在加载插件清单…',
+      pluginLoadingHint: '读取本机插件与同步设置。',
+      pluginSearchPlaceholder: '搜索插件名、来源或版本…',
+      pluginSearchClear: '清除搜索',
+      pluginFilterAll: '全部',
+      pluginListEmpty: '没有匹配的插件',
+      pluginListEmptyHint: '试试清除搜索或切换分类。',
+      pluginClearFilters: '清除筛选',
+      pluginSettingsError: '读取运行时插件配置失败：{error}',
+      pluginBusyHint: '正在处理上一项操作…',
+      pluginFieldDisabledHint: '勾选同步项后才能编辑对应的值。',
+      pluginCategoryLabel: '插件分类',
+      pendingUpdatesTitle: '待确认更新',
+      pluginBuiltinEmpty: '没有可同步设置的自带插件。',
+      pluginPackageToggle: '发布插件代码包',
+      skillLoading: '正在加载 Skill 状态…',
+      skillSiteBadge: '本机位置：{site}',
+      skillModeStatsLabel: '模式统计',
+      skillApplyHere: '应用到本机',
+      skillInstalledHint: '已落地到本机',
+      skillNotEffectiveHint: '当前模式与本机位置不匹配，不会应用。',
+      skillMissingHint: '缺少内容，无法应用。',
+      skillHashLabel: '内容指纹',
+      skillDeclaredBy: '声明设备',
+      skillAppliedAt: '应用于 {time}',
+      skillToolbarLabel: '批量操作',
+      skillBusyWorking: '正在处理…',
     }
 
     const en = {
       title: 'dsh sync',
       loading: 'Loading…',
       topologyHint: 'Any device can be a core or a joiner: one core with many devices is centralized; devices joining each other form a decentralized mesh.',
-      tabCreate: 'As core',
-      tabUse: 'Join device',
       createLead: 'Create a one-time pairing link and wait for other devices to join.',
       joinLead: 'Paste the pairing link from the core device; Lingshu is detected, installed, and configured automatically.',
       modeTitle: 'Connection mode',
@@ -280,7 +333,6 @@ window.__ModuleLoader__.load({
       fieldRemotePath: 'Memory directory (informational)',
       fieldLanUrl: 'LAN address',
       fieldPublicUrl: 'Public address',
-      paramsTitle: 'Parameters',
       generate: 'Create pairing link',
       regenerate: 'Regenerate',
       saveParams: 'Save parameters',
@@ -299,7 +351,6 @@ window.__ModuleLoader__.load({
       noDevices: 'No devices yet',
       noDevicesHint: 'Create a one-time pairing link and paste it on another device’s Join tab.',
       colName: 'Device',
-      colType: 'Type',
       colOnline: 'Online since',
       colMode: 'Mode',
       colStatus: 'Status',
@@ -323,19 +374,15 @@ window.__ModuleLoader__.load({
       reconnect: 'Reconnect',
       peers: 'Joined peers',
       peerCount: '{n}',
-      peerLabel: 'Peer',
       noPeers: 'No peers joined yet',
       noPeersHint: 'Create a pairing link on a core device, then paste it here.',
-      statusTitle: 'Runtime status',
       latency: 'Latency',
       syncRoot: 'Sync directory',
       lingshuRoot: 'Lingshu memory root',
       logsToggle: 'Runtime logs',
       noLogs: 'No logs yet.',
       idle: 'Not connected',
-      configured: 'Configured',
       connected: 'Connected',
-      errorStatus: 'Error',
       nameRequired: 'Set a device name first',
       linkRequired: 'Paste the pairing link from the core device',
       rewriteWarning:
@@ -352,7 +399,6 @@ window.__ModuleLoader__.load({
         'Connected without configuring Lingshu; reconnect later to enable it.',
       reconnected: 'Reconnected',
       disconnected: 'Disconnected',
-      restartNeeded: 'Restart DSH to load Lingshu, then come back to finish connecting.',
       onboardInstalledRestart: 'Lingshu installed; restart DSH to load it',
       authExpired: 'This device’s credentials are no longer valid; remove it and pair again.',
       statusRefreshFailed: 'Status refresh failed: {error}',
@@ -398,7 +444,6 @@ window.__ModuleLoader__.load({
       onboardCreate: 'As core',
       onboardJoin: 'Join device',
       onboardRestart: 'Reset setup',
-      onboardDone: 'Setup complete',
       sectionConnect: 'Connection & pairing',
       createConnection: 'Create connection',
       joinConnection: 'Enter connection',
@@ -438,9 +483,6 @@ window.__ModuleLoader__.load({
       categoryNoSync: 'No sync',
       categorySync: 'Sync',
       categoryPending: 'Pending',
-      categorySourceDefault: 'default',
-      categorySourceManual: 'manual',
-      categorySourcePending: 'unconfirmed',
       pendingReason: 'Pending: {reason}',
       pendingHint: 'Confirm whether this plugin should sync across devices.',
       markSync: 'Mark as sync',
@@ -476,12 +518,10 @@ window.__ModuleLoader__.load({
       applyAllDone: 'Applied {n} item(s)',
       applyAllFailed: '{n} failed',
       later: 'Later',
-      pendingAgain: '{n} more pending',
       newPlugin: 'New plugin',
       updateFields: '{n} synced field(s)',
       updatePackage: 'Code package update',
       publishedAt: 'Updated',
-      pluginFields: 'Synced fields',
       valuePlaceholder: 'value',
       refresh: 'Refresh',
       sourceBuiltin: 'DSH built-in',
@@ -500,159 +540,995 @@ window.__ModuleLoader__.load({
       installPackage: 'Install here',
       installDone: 'Installed {files} files; restart DSH to load',
       packageNeedsRestart: 'Restart DSH to load',
+      sectionSkills: 'Skill sync',
+      skillSyncHint: 'Sync Skill declarations and content across devices: pick this device’s location, then apply or remove each item.',
+      skillSite: 'This device',
+      skillSiteServer: 'Server',
+      skillSiteLocal: 'Local',
+      skillRoot: 'Skill root',
+      skillSummary: '{total} total · {applied} applied · {pendingApply} to apply · {pendingRemove} to remove · {conflicts} conflicts · {missing} missing',
+      skillMode: 'Mode',
+      skillModeNone: 'Undeclared',
+      skillModeServer: 'Server only',
+      skillModeLocal: 'Local only',
+      skillModeBoth: 'Both',
+      skillModeOff: 'Off',
+      skillStatusApplied: 'Applied',
+      skillStatusPendingApply: 'Pending apply',
+      skillStatusPendingRemove: 'Pending remove',
+      skillStatusConflict: 'Content conflict',
+      skillStatusMissing: 'Missing content',
+      skillStatusIdle: 'Undeclared',
+      skillApply: 'Apply',
+      skillRemove: 'Remove',
+      skillConfirmRemove: 'Confirm removal',
+      skillApplyAll: 'Apply all',
+      skillRescan: 'Rescan',
+      skillResetDecls: 'Reset declarations',
+      skillConfirmReset: 'Confirm reset',
+      skillNoRows: 'No Skill declarations yet.',
+      skillNoRowsHint: 'Skills published by other devices will appear here.',
+      skillPeers: 'Peer devices',
+      skillNoPeers: 'No peer has published Skills yet.',
+      skillPeerMeta: '{skills} Skills · {decls} declarations',
+      skillSourceDevice: 'Source device',
+      skillConflictHint: 'Sources disagree on content; pick a source device to force-apply.',
+      skillApplyDone: 'Applied {n} Skill(s)',
+      skillRemoveDone: 'Removed {n} Skill(s)',
+      skillRemoveFailed: 'Removal failed',
+      skillResetDone: 'Declarations reset',
+      skillScanDone: 'Scan complete',
+
+      identityUnnamed: 'Unnamed device',
+      identityUnknownPlatform: 'Unknown platform',
+      navLabel: 'dsh sync sections',
+      connectAction: 'Connect device',
+      pluginLoading: 'Loading plugin inventory…',
+      pluginLoadingHint: 'Reading local plugins and sync settings.',
+      pluginSearchPlaceholder: 'Search plugins by name, source, or version…',
+      pluginSearchClear: 'Clear search',
+      pluginFilterAll: 'All',
+      pluginListEmpty: 'No matching plugins',
+      pluginListEmptyHint: 'Try clearing the search or switching category.',
+      pluginClearFilters: 'Clear filters',
+      pluginSettingsError: 'Failed to read runtime plugin settings: {error}',
+      pluginBusyHint: 'Working on the previous action…',
+      pluginFieldDisabledHint: 'Tick the sync checkbox to edit this value.',
+      pluginCategoryLabel: 'Plugin category',
+      pendingUpdatesTitle: 'Pending updates',
+      pluginBuiltinEmpty: 'No built-in plugin exposes syncable settings.',
+      pluginPackageToggle: 'Publish plugin code package',
+      skillLoading: 'Loading Skill status…',
+      skillSiteBadge: 'This device: {site}',
+      skillModeStatsLabel: 'Mode stats',
+      skillApplyHere: 'Apply here',
+      skillInstalledHint: 'Installed on this device',
+      skillNotEffectiveHint: 'The mode does not match this device location; nothing is applied.',
+      skillMissingHint: 'Content is missing; cannot apply.',
+      skillHashLabel: 'Content hash',
+      skillDeclaredBy: 'Declared by',
+      skillAppliedAt: 'applied {time}',
+      skillToolbarLabel: 'Bulk actions',
+      skillBusyWorking: 'Working…',
     }
 
     const STYLES = `
-      .lsync-root { display: grid; gap: 18px; color: var(--dsw-alias-label-primary); max-width: 960px; padding-bottom: 24px; }
-      .lsync-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-      .lsync-title { font-size: 17px; font-weight: 650; margin: 0 0 4px; }
-      .lsync-sub { color: var(--dsw-alias-label-secondary); font-size: 12.5px; margin: 0; max-width: 620px; }
-      .lsync-badges { display: flex; gap: 8px; flex-wrap: wrap; }
-      .lsync-pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); white-space: nowrap; }
+
+      .lsync-root {
+        --lsync-radius: 10px;
+        --lsync-radius-sm: 8px;
+        --lsync-shadow: 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 6%, transparent);
+        display: grid;
+        gap: 16px;
+        width: 100%;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 4px 0 28px;
+        color: var(--dsw-alias-label-primary);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      .lsync-root *,
+      .lsync-root *::before,
+      .lsync-root *::after { box-sizing: border-box; }
+      .lsync-root [hidden] { display: none !important; }
+      .lsync-root button,
+      .lsync-root input,
+      .lsync-root select,
+      .lsync-root textarea { font: inherit; }
+      .lsync-root button:focus-visible,
+      .lsync-root input:focus-visible,
+      .lsync-root select:focus-visible,
+      .lsync-root textarea:focus-visible,
+      .lsync-root a:focus-visible,
+      .lsync-root summary:focus-visible,
+      .lsync-root [tabindex]:focus-visible {
+        outline: 2px solid var(--dsw-alias-brand-primary);
+        outline-offset: 2px;
+      }
+      .lsync-sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      /* ---------- 顶部身份栏与分段导航 ---------- */
+      .lsync-identity {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding: 14px 16px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: 14px;
+        background: var(--dsw-alias-bg-layer-1);
+        box-shadow: var(--lsync-shadow);
+      }
+      .lsync-identity-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+      .lsync-identity-mark {
+        width: 40px;
+        height: 40px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        color: var(--dsw-alias-brand-primary);
+        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent);
+        border: 1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 25%, transparent);
+      }
+      .lsync-identity-text { min-width: 0; display: grid; gap: 3px; }
+      .lsync-identity-name { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: .1px; }
+      .lsync-identity-meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        color: var(--dsw-alias-label-secondary);
+        font-size: 12px;
+        min-width: 0;
+      }
+      .lsync-identity-meta > span { overflow-wrap: anywhere; }
+      .lsync-identity-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .lsync-sep { opacity: .45; }
+
+      .lsync-tabs {
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: 12px;
+        background: var(--dsw-alias-bg-layer-1);
+        overflow-x: auto;
+        scrollbar-width: thin;
+      }
+      .lsync-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 12px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--dsw-alias-label-secondary);
+        font-weight: 550;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background .15s ease, color .15s ease;
+      }
+      .lsync-tab:hover { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); }
+      .lsync-tab[data-active="true"] {
+        background: var(--dsw-alias-bg-base);
+        color: var(--dsw-alias-label-primary);
+        box-shadow: 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent);
+      }
+      .lsync-tab-count {
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        display: inline-grid;
+        place-items: center;
+        border-radius: 999px;
+        background: var(--dsw-alias-bg-layer-2);
+        color: var(--dsw-alias-label-secondary);
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .lsync-tab[data-active="true"] .lsync-tab-count {
+        color: var(--dsw-alias-brand-primary);
+        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent);
+      }
+      .lsync-views { display: grid; gap: 16px; }
+      .lsync-view { display: grid; gap: 12px; min-width: 0; }
+
+      /* ---------- 通用区块 / 卡片 ---------- */
+      .lsync-section { display: grid; gap: 12px; min-width: 0; }
+      .lsync-section-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .lsync-section-head-main { display: grid; gap: 3px; min-width: 0; }
+      .lsync-section-title { font-size: 14.5px; font-weight: 650; margin: 0; }
+      .lsync-section-note { color: var(--dsw-alias-label-secondary); font-size: 12px; margin: 0; }
+      .lsync-panel { display: grid; gap: 16px; min-width: 0; }
+      .lsync-card {
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: var(--lsync-radius);
+        padding: 16px;
+        background: var(--dsw-alias-bg-layer-1);
+        display: grid;
+        gap: 12px;
+        min-width: 0;
+        box-shadow: var(--lsync-shadow);
+      }
+      .lsync-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .lsync-card-title { font-size: 14px; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 8px; }
+      .lsync-step {
+        display: inline-grid;
+        place-items: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        font-size: 11px;
+        background: var(--dsw-alias-bg-layer-2);
+        color: var(--dsw-alias-label-secondary);
+        flex: none;
+      }
+      .lsync-hint { color: var(--dsw-alias-label-secondary); font-size: 12.5px; margin: 0; }
+      .lsync-warn { color: var(--dsw-alias-state-warn-primary); font-size: 12.5px; margin: 0; }
+      .lsync-error { color: var(--dsw-alias-state-error-primary); font-size: 12.5px; white-space: pre-wrap; margin: 0; overflow-wrap: anywhere; }
+      .lsync-meta { color: var(--dsw-alias-label-secondary); font-size: 12.5px; }
+      .lsync-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; }
+      .lsync-divider { height: 1px; background: var(--dsw-alias-border-l1); border: 0; margin: 2px 0; }
+
+      /* ---------- 按钮 / 输入 ---------- */
+      .lsync-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+      .lsync-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+      .lsync-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 30px;
+        font-size: 12.5px;
+        border-radius: var(--lsync-radius-sm);
+        padding: 6px 12px;
+        cursor: pointer;
+        border: 1px solid var(--dsw-alias-border-l1);
+        background: transparent;
+        color: var(--dsw-alias-label-primary);
+        white-space: nowrap;
+        transition: background .15s ease, border-color .15s ease, color .15s ease, opacity .15s ease;
+      }
+      .lsync-btn:hover:not(:disabled) { background: var(--dsw-alias-bg-layer-2); }
+      .lsync-btn:disabled { opacity: .5; cursor: not-allowed; }
+      .lsync-btn.primary {
+        background: var(--dsw-alias-brand-primary);
+        border-color: var(--dsw-alias-brand-primary);
+        color: var(--dsw-alias-bg-base);
+        font-weight: 600;
+      }
+      .lsync-btn.primary:hover:not(:disabled) { background: var(--dsw-alias-brand-primary); opacity: .92; }
+      .lsync-btn.subtle { color: var(--dsw-alias-label-secondary); }
+      .lsync-btn.subtle:hover:not(:disabled) { color: var(--dsw-alias-label-primary); }
+      .lsync-btn.danger { color: var(--dsw-alias-state-error-primary); border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 55%, transparent); }
+      .lsync-btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, transparent); }
+      .lsync-btn.danger-text { color: var(--dsw-alias-state-error-primary); }
+      .lsync-icon-btn {
+        display: inline-grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border-radius: var(--lsync-radius-sm);
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--dsw-alias-label-secondary);
+        cursor: pointer;
+      }
+      .lsync-icon-btn:hover:not(:disabled) { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); }
+      .lsync-icon-btn:disabled { opacity: .5; cursor: not-allowed; }
+      .lsync-field { display: grid; gap: 4px; font-size: 12.5px; color: var(--dsw-alias-label-secondary); min-width: 0; }
+      .lsync-field input,
+      .lsync-field select,
+      .lsync-field textarea {
+        font: inherit;
+        width: 100%;
+        color: var(--dsw-alias-label-primary);
+        background: var(--dsw-alias-bg-base);
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: var(--lsync-radius-sm);
+        padding: 7px 9px;
+        outline: none;
+      }
+      .lsync-field input:focus,
+      .lsync-field select:focus,
+      .lsync-field textarea:focus { border-color: var(--dsw-alias-brand-primary); }
+      .lsync-field input:disabled,
+      .lsync-field select:disabled,
+      .lsync-field textarea:disabled { opacity: .55; cursor: not-allowed; }
+      .lsync-field input[type="checkbox"] { width: auto; accent-color: var(--dsw-alias-brand-primary); }
+      .lsync-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+      .lsync-link { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      .lsync-link input {
+        flex: 1;
+        min-width: 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        color: var(--dsw-alias-label-primary);
+        background: var(--dsw-alias-bg-base);
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: var(--lsync-radius-sm);
+        padding: 8px 10px;
+      }
+      .lsync-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 18px; letter-spacing: 2px; color: var(--dsw-alias-brand-primary); }
+
+      /* ---------- 分段控件 ---------- */
+      .lsync-seg {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: 9px;
+        background: var(--dsw-alias-bg-base);
+        max-width: 100%;
+      }
+      .lsync-seg-item {
+        border: 0;
+        background: transparent;
+        color: var(--dsw-alias-label-secondary);
+        font-size: 12px;
+        padding: 5px 9px;
+        border-radius: 7px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        transition: background .15s ease, color .15s ease;
+      }
+      .lsync-seg-item:hover:not(:disabled):not([aria-checked="true"]) { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); }
+      .lsync-seg-item[aria-checked="true"] {
+        background: var(--dsw-alias-bg-layer-2);
+        color: var(--dsw-alias-label-primary);
+        font-weight: 600;
+        box-shadow: 0 1px 2px color-mix(in srgb, var(--dsw-alias-label-primary) 8%, transparent);
+      }
+      .lsync-seg-item:disabled { opacity: .5; cursor: not-allowed; }
+      .lsync-seg-count { font-size: 10.5px; color: var(--dsw-alias-label-secondary); }
+      .lsync-seg-item[data-tone="sync"][aria-checked="true"] { color: var(--dsw-alias-state-success-primary); background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent); }
+      .lsync-seg-item[data-tone="pending"][aria-checked="true"] { color: var(--dsw-alias-state-error-primary); background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 12%, transparent); }
+      .lsync-seg-item[data-tone="no-sync"][aria-checked="true"] { color: var(--dsw-alias-state-warn-primary); background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 12%, transparent); }
+      .lsync-seg-item[data-tone="builtin"][aria-checked="true"] { color: var(--dsw-alias-label-secondary); }
+      .lsync-seg-item[data-tone="server"][aria-checked="true"] { color: var(--dsw-alias-brand-primary); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent); }
+      .lsync-seg-item[data-tone="local"][aria-checked="true"] { color: var(--dsw-alias-state-success-primary); background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 12%, transparent); }
+
+      /* ---------- 统计 chip ---------- */
+      .lsync-stat-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+      .lsync-stat {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 10px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: 999px;
+        background: var(--dsw-alias-bg-layer-1);
+        color: var(--dsw-alias-label-secondary);
+        font-size: 12px;
+        cursor: pointer;
+        transition: background .15s ease, border-color .15s ease, color .15s ease;
+      }
+      .lsync-stat:hover { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); }
+      .lsync-stat[data-active="true"] { border-color: currentColor; background: color-mix(in srgb, currentColor 10%, transparent); color: var(--dsw-alias-label-primary); }
+      .lsync-stat-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+      .lsync-stat-count { font-weight: 650; color: var(--dsw-alias-label-primary); }
+      .lsync-stat[data-tone="sync"] .lsync-stat-dot { background: var(--dsw-alias-state-success-primary); }
+      .lsync-stat[data-tone="pending"] .lsync-stat-dot { background: var(--dsw-alias-state-error-primary); }
+      .lsync-stat[data-tone="no-sync"] .lsync-stat-dot { background: var(--dsw-alias-state-warn-primary); }
+      .lsync-stat[data-tone="builtin"] .lsync-stat-dot { background: var(--dsw-alias-label-secondary); }
+      .lsync-stat[data-tone="sync"][data-active="true"] { color: var(--dsw-alias-state-success-primary); }
+      .lsync-stat[data-tone="pending"][data-active="true"] { color: var(--dsw-alias-state-error-primary); }
+      .lsync-stat[data-tone="no-sync"][data-active="true"] { color: var(--dsw-alias-state-warn-primary); }
+
+      /* ---------- 徽章 ---------- */
+      .lsync-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        color: var(--dsw-alias-label-secondary);
+        background: var(--dsw-alias-bg-base);
+        white-space: nowrap;
+        max-width: 100%;
+      }
+      .lsync-badge-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex: none; }
+      .lsync-badge.builtin { color: var(--dsw-alias-label-secondary); }
+      .lsync-badge.no-sync { color: var(--dsw-alias-state-warn-primary); border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 45%, transparent); }
+      .lsync-badge.sync { color: var(--dsw-alias-state-success-primary); border-color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 45%, transparent); }
+      .lsync-badge.pending { color: var(--dsw-alias-state-error-primary); border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 45%, transparent); }
+      .lsync-badge.skill-applied { color: var(--dsw-alias-state-success-primary); border-color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 45%, transparent); }
+      .lsync-badge.skill-pending { color: var(--dsw-alias-state-warn-primary); border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 45%, transparent); }
+      .lsync-badge.skill-conflict { color: var(--dsw-alias-state-error-primary); border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 45%, transparent); }
+      .lsync-badge.skill-missing { color: var(--dsw-alias-state-warn-primary); border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 45%, transparent); }
+      .lsync-badge.skill-idle { color: var(--dsw-alias-label-secondary); }
+
+      .lsync-pill {
+        font-size: 12px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: var(--dsw-alias-bg-layer-2);
+        color: var(--dsw-alias-label-secondary);
+        white-space: nowrap;
+      }
       .lsync-pill.connected { color: var(--dsw-alias-state-success-primary); }
       .lsync-pill.configured { color: var(--dsw-alias-state-warn-primary); }
       .lsync-pill.error { color: var(--dsw-alias-state-error-primary); }
+      .lsync-badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-      .lsync-section { display: grid; gap: 12px; }
-      .lsync-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-      .lsync-section-title { font-size: 14.5px; font-weight: 650; margin: 0; }
-      .lsync-section-note { color: var(--dsw-alias-label-secondary); font-size: 12px; margin: 0; }
+      /* ---------- 提示条 ---------- */
+      .lsync-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 9px 12px;
+        border-radius: var(--lsync-radius-sm);
+        border: 1px solid var(--dsw-alias-border-l1);
+        background: var(--dsw-alias-bg-layer-1);
+        font-size: 12.5px;
+        color: var(--dsw-alias-label-secondary);
+      }
+      .lsync-notice[data-tone="error"] {
+        color: var(--dsw-alias-state-error-primary);
+        border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 40%, transparent);
+        background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 7%, var(--dsw-alias-bg-layer-1));
+      }
+      .lsync-notice[data-tone="warn"] {
+        color: var(--dsw-alias-state-warn-primary);
+        border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 40%, transparent);
+        background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 7%, var(--dsw-alias-bg-layer-1));
+      }
+      .lsync-notice[data-tone="success"] {
+        color: var(--dsw-alias-state-success-primary);
+        border-color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 40%, transparent);
+        background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 7%, var(--dsw-alias-bg-layer-1));
+      }
+      .lsync-notice-icon { flex: none; margin-top: 1px; }
+      .lsync-notice-text { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .lsync-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: var(--lsync-radius-sm);
+        padding: 9px 12px;
+        background: var(--dsw-alias-bg-layer-1);
+        font-size: 12.5px;
+      }
 
-      .lsync-panel { display: grid; gap: 16px; }
-      .lsync-card { border: 1px solid var(--dsw-alias-border-l1); border-radius: 12px; padding: 16px; background: var(--dsw-alias-bg-layer-1); display: grid; gap: 12px; }
-      .lsync-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-      .lsync-card-title { font-size: 14px; font-weight: 600; margin: 0; display: flex; align-items: center; gap: 8px; }
-      .lsync-step { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-secondary); }
-      .lsync-hint { color: var(--dsw-alias-label-secondary); font-size: 12.5px; margin: 0; }
-      .lsync-warn { color: var(--dsw-alias-state-warn-primary); font-size: 12.5px; }
-      .lsync-error { color: var(--dsw-alias-state-error-primary); font-size: 12.5px; white-space: pre-wrap; }
+      /* ---------- 工具栏 / 搜索 ---------- */
+      .lsync-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .lsync-toolbar-main { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+      .lsync-search {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 8px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: var(--lsync-radius-sm);
+        background: var(--dsw-alias-bg-base);
+        color: var(--dsw-alias-label-secondary);
+        flex: 1 1 240px;
+        min-width: min(280px, 100%);
+        transition: border-color .15s ease;
+      }
+      .lsync-search:focus-within { border-color: var(--dsw-alias-brand-primary); }
+      .lsync-search input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--dsw-alias-label-primary);
+        font-size: 12.5px;
+        padding: 8px 0;
+      }
+      .lsync-search-clear {
+        border: 0;
+        background: transparent;
+        color: var(--dsw-alias-label-secondary);
+        cursor: pointer;
+        padding: 2px;
+        border-radius: 4px;
+        display: inline-grid;
+        place-items: center;
+      }
+      .lsync-search-clear:hover { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-2); }
 
+      /* ---------- 插件卡片 ---------- */
+      .lsync-plugin-list { display: grid; gap: 10px; min-width: 0; }
+      .lsync-plugin-card {
+        position: relative;
+        display: grid;
+        grid-template-columns: 3px minmax(0, 1fr);
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: var(--lsync-radius);
+        background: var(--dsw-alias-bg-layer-1);
+        box-shadow: var(--lsync-shadow);
+        overflow: hidden;
+        transition: border-color .15s ease;
+      }
+      .lsync-plugin-card:hover { border-color: var(--dsw-alias-border-l2); }
+      .lsync-plugin-rail { background: var(--dsw-alias-label-secondary); }
+      .lsync-plugin-card[data-category="sync"] .lsync-plugin-rail { background: var(--dsw-alias-state-success-primary); }
+      .lsync-plugin-card[data-category="pending"] .lsync-plugin-rail { background: var(--dsw-alias-state-error-primary); }
+      .lsync-plugin-card[data-category="no-sync"] .lsync-plugin-rail { background: var(--dsw-alias-state-warn-primary); }
+      .lsync-plugin-card[data-category="builtin"] .lsync-plugin-rail { background: var(--dsw-alias-border-l2); }
+      .lsync-plugin-card-main { padding: 12px 14px; display: grid; gap: 10px; min-width: 0; }
+      .lsync-plugin-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      .lsync-plugin-title-wrap { min-width: 0; display: grid; gap: 4px; flex: 1 1 260px; }
+      .lsync-plugin-title-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+      .lsync-plugin-title { margin: 0; font-size: 13.5px; font-weight: 650; overflow-wrap: anywhere; }
+      .lsync-version { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; color: var(--dsw-alias-label-secondary); }
+      .lsync-source {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 1px 7px;
+        border-radius: 999px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        font-size: 10.5px;
+        color: var(--dsw-alias-label-secondary);
+        background: var(--dsw-alias-bg-base);
+        white-space: nowrap;
+      }
+      .lsync-source[data-source="npm"],
+      .lsync-source[data-source="github"],
+      .lsync-source[data-source="remote"] { color: var(--dsw-alias-brand-primary); border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 40%, transparent); }
+      .lsync-source[data-source="local"] { color: var(--dsw-alias-state-warn-primary); border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 40%, transparent); }
+      .lsync-plugin-meta { color: var(--dsw-alias-label-secondary); font-size: 11.5px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+      .lsync-plugin-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .lsync-plugin-body { display: grid; gap: 10px; border-top: 1px solid var(--dsw-alias-border-l1); padding-top: 10px; }
+      .lsync-plugin-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+      .lsync-plugin.compact { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; }
+      .lsync-plugin-name { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .lsync-plugin-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+      .lsync-sync-item { display: grid; gap: 6px; padding: 8px 10px; border: 1px solid var(--dsw-alias-border-l1); border-radius: var(--lsync-radius-sm); background: var(--dsw-alias-bg-base); }
+      .lsync-sync-enable { font-size: 12.5px; color: var(--dsw-alias-label-primary); cursor: pointer; }
+      .lsync-sync-value { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+      .lsync-sync-value .lsync-field { flex: 1; min-width: 140px; }
+      .lsync-secret { color: var(--dsw-alias-label-secondary); font-size: 11.5px; }
+      .lsync-pending { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; color: var(--dsw-alias-state-warn-primary); font-size: 12.5px; }
+
+      .lsync-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .lsync-field-card {
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: var(--lsync-radius-sm);
+        padding: 10px;
+        display: grid;
+        gap: 8px;
+        background: var(--dsw-alias-bg-base);
+        min-width: 0;
+      }
+      .lsync-field-card[data-enabled="true"] { border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 35%, var(--dsw-alias-border-l1)); }
+      .lsync-field-card[data-enabled="false"] .lsync-field-value { opacity: .62; }
+      .lsync-field-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .lsync-field-title { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 550; min-width: 0; }
+      .lsync-field-title > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+      .lsync-field-value { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+      .lsync-field-value .lsync-field { flex: 1; min-width: 120px; }
+      .lsync-field-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+
+      .lsync-switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12.5px; color: var(--dsw-alias-label-secondary); position: relative; }
+      .lsync-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+      .lsync-switch-track {
+        width: 32px;
+        height: 18px;
+        border-radius: 999px;
+        background: var(--dsw-alias-bg-layer-2);
+        border: 1px solid var(--dsw-alias-border-l1);
+        position: relative;
+        transition: background .15s ease, border-color .15s ease;
+        flex: none;
+      }
+      .lsync-switch-thumb {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--dsw-alias-label-secondary);
+        transition: transform .15s ease, background .15s ease;
+      }
+      .lsync-switch input:checked + .lsync-switch-track {
+        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 30%, transparent);
+        border-color: var(--dsw-alias-brand-primary);
+      }
+      .lsync-switch input:checked + .lsync-switch-track .lsync-switch-thumb {
+        transform: translateX(14px);
+        background: var(--dsw-alias-brand-primary);
+      }
+      .lsync-switch input:focus-visible + .lsync-switch-track { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+      .lsync-switch input:disabled + .lsync-switch-track { opacity: .5; }
+      .lsync-switch input:disabled ~ span { opacity: .5; }
+
+      .lsync-subdetails { border: 1px solid var(--dsw-alias-border-l1); border-radius: var(--lsync-radius-sm); padding: 8px 10px; background: var(--dsw-alias-bg-base); }
+      .lsync-subdetails > summary { cursor: pointer; color: var(--dsw-alias-label-secondary); font-size: 12.5px; }
+      .lsync-subdetails[open] > summary { margin-bottom: 8px; }
+
+      /* ---------- 待确认更新 ---------- */
+      .lsync-update-banner {
+        border: 1px solid color-mix(in srgb, var(--dsw-alias-state-warn-primary) 45%, var(--dsw-alias-border-l1));
+        border-radius: var(--lsync-radius);
+        background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 7%, var(--dsw-alias-bg-layer-1));
+        padding: 12px 14px;
+        display: grid;
+        gap: 10px;
+      }
+      .lsync-update-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .lsync-update-title { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 13px; color: var(--dsw-alias-state-warn-primary); }
+      .lsync-update-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+      .lsync-update-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 9px 10px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: var(--lsync-radius-sm);
+        background: var(--dsw-alias-bg-layer-1);
+      }
+      .lsync-update-main { min-width: 0; display: grid; gap: 3px; }
+      .lsync-update-name { font-weight: 600; font-size: 12.5px; overflow-wrap: anywhere; }
+      .lsync-update-meta { color: var(--dsw-alias-label-secondary); font-size: 11.5px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+      .lsync-update-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+      .lsync-update-badges { display: flex; gap: 4px; flex-wrap: wrap; }
+
+      /* ---------- 分组 ---------- */
+      .lsync-group { display: grid; gap: 8px; min-width: 0; }
+      .lsync-group-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 4px 2px; }
+      .lsync-group-title { font-size: 13px; font-weight: 650; margin: 0; display: flex; align-items: center; gap: 8px; }
+      .lsync-group-body { display: grid; gap: 8px; min-width: 0; }
+      .lsync-group-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        border: 0;
+        background: transparent;
+        color: var(--dsw-alias-label-secondary);
+        font-size: 11.5px;
+        cursor: pointer;
+        padding: 2px 4px;
+        border-radius: 6px;
+      }
+      .lsync-group-toggle:hover { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); }
+
+      /* ---------- 空 / 加载状态 ---------- */
+      .lsync-empty {
+        text-align: center;
+        padding: 26px 16px;
+        color: var(--dsw-alias-label-secondary);
+        display: grid;
+        gap: 6px;
+        justify-items: center;
+        border: 1px dashed var(--dsw-alias-border-l1);
+        border-radius: var(--lsync-radius);
+        font-size: 12.5px;
+      }
+      .lsync-empty strong { color: var(--dsw-alias-label-primary); font-weight: 550; font-size: 13px; }
+      .lsync-empty span { font-size: 12.5px; max-width: 460px; }
+      .lsync-empty-icon { color: var(--dsw-alias-label-secondary); opacity: .7; }
+      .lsync-loading {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 28px 16px;
+        border: 1px dashed var(--dsw-alias-border-l1);
+        border-radius: var(--lsync-radius);
+        color: var(--dsw-alias-label-secondary);
+        text-align: center;
+        font-size: 12.5px;
+      }
+      .lsync-spinner {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 2px solid var(--dsw-alias-border-l2);
+        border-top-color: var(--dsw-alias-brand-primary);
+        animation: lsync-spin .8s linear infinite;
+      }
+      @keyframes lsync-spin { to { transform: rotate(360deg); } }
+
+      /* ---------- 设备 / 对端 / 状态 ---------- */
+      .lsync-table-wrap { overflow-x: auto; }
+      .lsync-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      .lsync-table th {
+        text-align: left;
+        font-weight: 500;
+        color: var(--dsw-alias-label-secondary);
+        font-size: 12px;
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--dsw-alias-border-l1);
+        white-space: nowrap;
+      }
+      .lsync-table td { padding: 10px 8px; border-bottom: 1px solid var(--dsw-alias-border-l1); vertical-align: middle; white-space: nowrap; }
+      .lsync-table tr:last-child td { border-bottom: none; }
+      .lsync-cell-main { font-weight: 550; }
+      .lsync-cell-sub { color: var(--dsw-alias-label-secondary); font-size: 11.5px; margin-top: 2px; }
+      .lsync-peers { display: grid; gap: 8px; }
+      .lsync-peer {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: var(--lsync-radius);
+        padding: 10px 12px;
+        flex-wrap: wrap;
+        background: var(--dsw-alias-bg-layer-1);
+      }
+      .lsync-peer-main { flex: 1; min-width: 160px; }
+      .lsync-peer-name { font-size: 13px; font-weight: 550; overflow-wrap: anywhere; }
+      .lsync-peer-meta { color: var(--dsw-alias-label-secondary); font-size: 12px; margin-top: 2px; }
+      .lsync-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--dsw-alias-state-idle-primary); flex: none; }
+      .lsync-dot.online { background: var(--dsw-alias-state-success-primary); }
+      .lsync-status-online { color: var(--dsw-alias-state-success-primary); }
+      .lsync-status-offline { color: var(--dsw-alias-label-secondary); }
+      .lsync-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 18px; margin: 0; }
+      .lsync-facts div { display: grid; gap: 2px; min-width: 0; }
+      .lsync-facts dt { color: var(--dsw-alias-label-secondary); font-size: 12px; }
+      .lsync-facts dd { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+      .lsync-details { border-top: 1px solid var(--dsw-alias-border-l1); padding-top: 10px; }
+      .lsync-details summary { cursor: pointer; color: var(--dsw-alias-label-secondary); font-size: 12.5px; }
+      .lsync-logs {
+        margin: 10px 0 0;
+        padding: 10px 12px;
+        background: var(--dsw-alias-bg-base);
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: var(--lsync-radius-sm);
+        max-height: 220px;
+        overflow: auto;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        white-space: pre-wrap;
+        color: var(--dsw-alias-label-secondary);
+      }
+      .lsync-peer-doc { border-top: 1px solid var(--dsw-alias-border-l1); padding-top: 8px; display: grid; gap: 6px; }
+      .lsync-peer-doc:first-of-type { border-top: none; padding-top: 0; }
+      .lsync-peer-plugin { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; padding: 4px 0; }
+      .lsync-peer-plugin span { overflow-wrap: anywhere; }
+
+      /* ---------- 连接与引导 ---------- */
       .lsync-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
-      .lsync-mode { display: flex; align-items: flex-start; gap: 9px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 10px; padding: 11px 12px; cursor: pointer; transition: border-color .15s, background .15s; }
+      .lsync-mode {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: var(--lsync-radius);
+        padding: 11px 12px;
+        cursor: pointer;
+        transition: border-color .15s ease, background .15s ease;
+      }
       .lsync-mode:hover { background: var(--dsw-alias-bg-layer-2); }
       .lsync-mode[data-active="true"] { border-color: var(--dsw-alias-brand-primary); background: color-mix(in srgb, var(--dsw-alias-brand-primary) 7%, transparent); }
       .lsync-mode input { margin-top: 3px; accent-color: var(--dsw-alias-brand-primary); }
       .lsync-mode strong { display: block; font-size: 13.5px; }
       .lsync-mode small { color: var(--dsw-alias-label-secondary); font-size: 12px; }
-
-      .lsync-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
-      .lsync-field { display: grid; gap: 4px; font-size: 12.5px; color: var(--dsw-alias-label-secondary); }
-      .lsync-field input, .lsync-field select { font: inherit; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base); border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; padding: 8px 10px; outline: none; }
-      .lsync-field input:focus, .lsync-field select:focus { border-color: var(--dsw-alias-brand-primary); }
-      .lsync-field input:focus-visible, .lsync-field select:focus-visible, .lsync-btn:focus-visible,
-      .lsync-category:focus-visible, .lsync-mode input:focus-visible, .lsync-choice:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
-      .lsync-field input[type="checkbox"], .lsync-row input[type="checkbox"] { width: auto; accent-color: var(--dsw-alias-brand-primary); }
-
-      .lsync-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-      .lsync-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-      .lsync-btn { font: inherit; font-size: 12.5px; border-radius: 8px; padding: 7px 12px; cursor: pointer; border: 1px solid var(--dsw-alias-border-l1); background: transparent; color: var(--dsw-alias-label-primary); white-space: nowrap; }
-      .lsync-btn:hover:not(:disabled) { background: var(--dsw-alias-bg-layer-2); }
-      .lsync-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-      .lsync-btn.primary { background: var(--dsw-alias-brand-primary); border-color: var(--dsw-alias-brand-primary); color: var(--dsw-alias-bg-base); font-weight: 600; }
-      .lsync-btn.subtle { color: var(--dsw-alias-label-secondary); }
-      .lsync-btn.danger { color: var(--dsw-alias-state-error-primary); border-color: var(--dsw-alias-state-error-primary); }
-      .lsync-btn.danger-text { color: var(--dsw-alias-state-error-primary); }
       .lsync-connect-switch { display: flex; gap: 8px; flex-wrap: wrap; }
       .lsync-connect-choice { min-width: 132px; }
       .lsync-connect-options { display: grid; gap: 6px; }
-
-      .lsync-link { display: flex; gap: 8px; align-items: center; }
-      .lsync-link input { flex: 1; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base); border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; padding: 8px 10px; }
-      .lsync-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 18px; letter-spacing: 2px; color: var(--dsw-alias-brand-primary); }
-      .lsync-meta { color: var(--dsw-alias-label-secondary); font-size: 12.5px; }
-
-      .lsync-table-wrap { overflow-x: auto; }
-      .lsync-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-      .lsync-table th { text-align: left; font-weight: 500; color: var(--dsw-alias-label-secondary); font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--dsw-alias-border-l1); white-space: nowrap; }
-      .lsync-table td { padding: 10px 8px; border-bottom: 1px solid var(--dsw-alias-border-l1); vertical-align: middle; white-space: nowrap; }
-      .lsync-table tr:last-child td { border-bottom: none; }
-      .lsync-cell-main { font-weight: 550; }
-      .lsync-cell-sub { color: var(--dsw-alias-label-secondary); font-size: 11.5px; margin-top: 2px; }
-      .lsync-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
-
-      .lsync-peers { display: grid; gap: 8px; }
-      .lsync-peer { display: flex; align-items: center; gap: 10px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 10px; padding: 10px 12px; flex-wrap: wrap; }
-      .lsync-peer-main { flex: 1; min-width: 160px; }
-      .lsync-peer-name { font-size: 13px; font-weight: 550; word-break: break-all; }
-      .lsync-peer-meta { color: var(--dsw-alias-label-secondary); font-size: 12px; margin-top: 2px; }
-
-      .lsync-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--dsw-alias-state-idle-primary); flex: none; }
-      .lsync-dot.online { background: var(--dsw-alias-state-success-primary); }
-      .lsync-status-online { color: var(--dsw-alias-state-success-primary); }
-      .lsync-status-offline { color: var(--dsw-alias-label-secondary); }
-
-      .lsync-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--dsw-alias-border-l1); color: var(--dsw-alias-label-secondary); white-space: nowrap; }
-      .lsync-badge.builtin { color: var(--dsw-alias-label-secondary); }
-      .lsync-badge.no-sync { color: var(--dsw-alias-state-warn-primary); border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 45%, transparent); }
-      .lsync-badge.sync { color: var(--dsw-alias-state-success-primary); border-color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 45%, transparent); }
-      .lsync-badge.pending { color: var(--dsw-alias-state-error-primary); border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 45%, transparent); }
-
-      .lsync-plugin-list { display: grid; gap: 10px; }
-      .lsync-plugin { border: 1px solid var(--dsw-alias-border-l1); border-radius: 10px; padding: 12px; display: grid; gap: 10px; background: var(--dsw-alias-bg-base); }
-      .lsync-plugin-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-      .lsync-plugin-name { font-size: 13px; font-weight: 600; word-break: break-all; }
-      .lsync-plugin-meta { color: var(--dsw-alias-label-secondary); font-size: 11.5px; margin-top: 2px; }
-      .lsync-plugin-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
-      .lsync-sync-item { display: grid; gap: 6px; padding: 8px 10px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 10px; background: var(--dsw-alias-bg-base); }
-      .lsync-sync-enable { font-size: 12.5px; color: var(--dsw-alias-label-primary); cursor: pointer; }
-      .lsync-sync-value { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-      .lsync-sync-value .lsync-field { flex: 1; min-width: 140px; }
-      .lsync-category { font: inherit; font-size: 12px; color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-base); border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; padding: 5px 8px; }
-      .lsync-plugin-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-      .lsync-secret { color: var(--dsw-alias-label-secondary); font-size: 11.5px; }
-      .lsync-pending { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; color: var(--dsw-alias-state-warn-primary); font-size: 12.5px; }
-      .lsync-peer-doc { border-top: 1px solid var(--dsw-alias-border-l1); padding-top: 8px; display: grid; gap: 6px; }
-      .lsync-peer-doc:first-of-type { border-top: none; padding-top: 0; }
-      .lsync-peer-plugin { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; padding: 4px 0; }
-      .lsync-peer-plugin span { word-break: break-all; }
-
-      .lsync-modal-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: color-mix(in srgb, var(--dsw-alias-bg-base) 65%, transparent); backdrop-filter: blur(2px); }
-      .lsync-modal { width: min(560px, 100%); max-height: min(80vh, 620px); overflow: auto; display: grid; gap: 12px; padding: 18px; border-radius: 14px; border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-overlay); }
-      .lsync-modal-title { margin: 0; font-size: 15px; font-weight: 650; }
-      .lsync-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-      .lsync-modal-list { display: grid; gap: 8px; }
-      .lsync-modal-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; border: 1px solid var(--dsw-alias-border-l1); border-radius: 10px; padding: 10px 12px; }
-      .lsync-modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
-
-      .lsync-empty { text-align: center; padding: 24px 12px; color: var(--dsw-alias-label-secondary); display: grid; gap: 4px; }
-      .lsync-empty strong { color: var(--dsw-alias-label-primary); font-weight: 550; font-size: 13px; }
-      .lsync-empty span { font-size: 12.5px; }
-
-      .lsync-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 18px; margin: 0; }
-      .lsync-facts div { display: grid; gap: 2px; }
-      .lsync-facts dt { color: var(--dsw-alias-label-secondary); font-size: 12px; }
-      .lsync-facts dd { margin: 0; font-size: 13px; word-break: break-all; }
-
-      .lsync-details { border-top: 1px solid var(--dsw-alias-border-l1); padding-top: 10px; }
-      .lsync-details summary { cursor: pointer; color: var(--dsw-alias-label-secondary); font-size: 12.5px; }
-      .lsync-logs { margin: 10px 0 0; padding: 10px 12px; background: var(--dsw-alias-bg-base); border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; max-height: 220px; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; white-space: pre-wrap; color: var(--dsw-alias-label-secondary); }
-
-      .lsync-group { display: grid; gap: 8px; }
-      .lsync-group-title { font-size: 13px; font-weight: 650; margin: 0; display: flex; align-items: center; gap: 8px; }
-      .lsync-plugin.compact { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; }
-      .lsync-plugin-body { display: grid; gap: 10px; }
-      .lsync-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border: 1px solid var(--dsw-alias-border-l1); border-radius: 10px; padding: 9px 12px; background: var(--dsw-alias-bg-layer-1); font-size: 12.5px; }
-
-      @media (max-width: 640px) {
-        .lsync-header { flex-direction: column; }
-        .lsync-peer { align-items: flex-start; }
-      }
-
       .lsync-onboarding { display: grid; gap: 16px; }
       .lsync-wizard-steps { display: flex; gap: 8px; flex-wrap: wrap; }
-      .lsync-wizard-step { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--dsw-alias-label-secondary); padding: 5px 10px; border-radius: 999px; background: var(--dsw-alias-bg-layer-2); }
+      .lsync-wizard-step {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12.5px;
+        color: var(--dsw-alias-label-secondary);
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: var(--dsw-alias-bg-layer-2);
+      }
       .lsync-wizard-step.active { color: var(--dsw-alias-label-primary); font-weight: 600; }
       .lsync-wizard-step.done { color: var(--dsw-alias-state-success-primary); }
       .lsync-wizard-index { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--dsw-alias-bg-base); font-size: 11px; }
       .lsync-choices { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-      .lsync-choice { text-align: left; display: grid; gap: 4px; padding: 14px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 10px; background: transparent; cursor: pointer; color: inherit; font: inherit; }
-      .lsync-choice:hover { border-color: var(--dsw-alias-brand-primary); }
+      .lsync-choice {
+        text-align: left;
+        display: grid;
+        gap: 4px;
+        padding: 14px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: var(--lsync-radius);
+        background: transparent;
+        cursor: pointer;
+        color: inherit;
+        font: inherit;
+      }
+      .lsync-choice:hover { border-color: var(--dsw-alias-brand-primary); background: var(--dsw-alias-bg-layer-2); }
       .lsync-choice strong { font-size: 13.5px; }
       .lsync-choice span { color: var(--dsw-alias-label-secondary); font-size: 12.5px; }
       .lsync-wizard-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
       .lsync-github { color: var(--dsw-alias-brand-primary); text-decoration: none; font-size: 12.5px; }
       .lsync-github:hover { text-decoration: underline; }
       .lsync-ok { display: flex; align-items: center; gap: 8px; color: var(--dsw-alias-state-success-primary); font-size: 13px; flex-wrap: wrap; }
+      .lsync-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+      .lsync-title { font-size: 17px; font-weight: 650; margin: 0 0 4px; }
+      .lsync-sub { color: var(--dsw-alias-label-secondary); font-size: 12.5px; margin: 0; max-width: 620px; }
+
+      /* ---------- 弹窗（保留兼容） ---------- */
+      .lsync-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        background: color-mix(in srgb, var(--dsw-alias-bg-base) 65%, transparent);
+        backdrop-filter: blur(2px);
+      }
+      .lsync-modal {
+        width: min(560px, 100%);
+        max-height: min(80vh, 620px);
+        overflow: auto;
+        display: grid;
+        gap: 12px;
+        padding: 18px;
+        border-radius: 14px;
+        border: 1px solid var(--dsw-alias-border-l2);
+        background: var(--dsw-alias-bg-overlay);
+      }
+      .lsync-modal-title { margin: 0; font-size: 15px; font-weight: 650; }
+      .lsync-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .lsync-modal-list { display: grid; gap: 8px; }
+      .lsync-modal-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; border: 1px solid var(--dsw-alias-border-l1); border-radius: var(--lsync-radius); padding: 10px 12px; }
+      .lsync-modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+      /* ---------- Skill 同步 ---------- */
+      .lsync-skill-overview { display: grid; gap: 12px; }
+      .lsync-skill-overview-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      .lsync-skill-overview-main { display: grid; gap: 6px; min-width: 0; }
+      .lsync-site-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--dsw-alias-border-l1);
+        font-size: 12px;
+        color: var(--dsw-alias-label-secondary);
+        background: var(--dsw-alias-bg-base);
+        width: fit-content;
+      }
+      .lsync-site-badge[data-site="server"] { color: var(--dsw-alias-brand-primary); border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 40%, transparent); }
+      .lsync-site-badge[data-site="local"] { color: var(--dsw-alias-state-success-primary); border-color: color-mix(in srgb, var(--dsw-alias-state-success-primary) 40%, transparent); }
+      .lsync-skill-overview-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; color: var(--dsw-alias-label-secondary); font-size: 11.5px; }
+      .lsync-mode-stats { display: flex; gap: 8px; flex-wrap: wrap; }
+      .lsync-mode-stat {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: var(--dsw-alias-bg-layer-2);
+        font-size: 11.5px;
+        color: var(--dsw-alias-label-secondary);
+      }
+      .lsync-mode-stat strong { color: var(--dsw-alias-label-primary); font-weight: 650; }
+      .lsync-mode-stat[data-mode="server"] { color: var(--dsw-alias-brand-primary); }
+      .lsync-mode-stat[data-mode="local"] { color: var(--dsw-alias-state-success-primary); }
+      .lsync-mode-stat[data-mode="both"] { color: var(--dsw-alias-state-warn-primary); }
+      .lsync-mode-stat[data-mode="off"] { color: var(--dsw-alias-label-secondary); }
+      .lsync-skill-list { display: grid; gap: 8px; }
+      .lsync-skill-card {
+        border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: var(--lsync-radius);
+        background: var(--dsw-alias-bg-layer-1);
+        padding: 12px 14px;
+        display: grid;
+        gap: 9px;
+        box-shadow: var(--lsync-shadow);
+        min-width: 0;
+      }
+      .lsync-skill-card[data-status="content-conflict"] { border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 40%, var(--dsw-alias-border-l1)); }
+      .lsync-skill-card[data-status="pending-apply"] { border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 40%, var(--dsw-alias-border-l1)); }
+      .lsync-skill-card[data-status="pending-remove"] { border-color: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 30%, var(--dsw-alias-border-l1)); }
+      .lsync-skill-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      .lsync-skill-title-wrap { min-width: 0; display: grid; gap: 4px; flex: 1 1 260px; }
+      .lsync-skill-title-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+      .lsync-skill-name { font-weight: 650; font-size: 13px; overflow-wrap: anywhere; }
+      .lsync-hash {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 11px;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: var(--dsw-alias-bg-layer-2);
+        color: var(--dsw-alias-label-secondary);
+      }
+      .lsync-skill-meta { color: var(--dsw-alias-label-secondary); font-size: 11.5px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+      .lsync-skill-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .lsync-skill-installed { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 11.5px; color: var(--dsw-alias-state-success-primary); }
+      .lsync-skill-mode .lsync-seg-item { padding: 4px 8px; }
+
+      /* ---------- 响应式 ---------- */
+      @media (max-width: 720px) {
+        .lsync-fields { grid-template-columns: 1fr; }
+        .lsync-plugin-card-head { flex-direction: column; align-items: stretch; }
+        .lsync-plugin-controls { justify-content: flex-start; }
+        .lsync-skill-card-head { flex-direction: column; align-items: stretch; }
+        .lsync-skill-controls { justify-content: flex-start; }
+        .lsync-identity { align-items: flex-start; }
+      }
+      @media (max-width: 640px) {
+        .lsync-root { gap: 12px; padding-bottom: 20px; }
+        .lsync-identity { padding: 12px; }
+        .lsync-identity-main { align-items: flex-start; }
+        .lsync-tabs { padding: 3px; }
+        .lsync-tab { padding: 7px 9px; font-size: 12px; }
+        .lsync-tab-label { display: none; }
+        .lsync-tab[data-active="true"] .lsync-tab-label { display: inline; }
+        .lsync-card { padding: 12px; }
+        .lsync-plugin-card-main { padding: 10px 12px; }
+        .lsync-update-item { align-items: stretch; }
+        .lsync-update-actions { justify-content: flex-start; }
+        .lsync-peer { align-items: flex-start; }
+        .lsync-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+        .lsync-table,
+        .lsync-table tbody,
+        .lsync-table tr,
+        .lsync-table td { display: block; width: 100%; }
+        .lsync-table tr {
+          border: 1px solid var(--dsw-alias-border-l1);
+          border-radius: var(--lsync-radius);
+          margin-bottom: 8px;
+          padding: 8px 10px;
+          background: var(--dsw-alias-bg-layer-1);
+        }
+        .lsync-table td {
+          border: none;
+          padding: 4px 0;
+          white-space: normal;
+          display: flex;
+          gap: 8px;
+          justify-content: space-between;
+          align-items: center;
+        }
+        .lsync-table td::before { content: attr(data-label); color: var(--dsw-alias-label-secondary); font-size: 12px; flex: none; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .lsync-root *,
+        .lsync-root *::before,
+        .lsync-root *::after {
+          transition: none !important;
+          animation: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
     `
 
     const MODE_FIELDS = {
@@ -750,8 +1626,176 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function EmptyState({ title, hint }) {
-      return h('div', { className: 'lsync-empty' }, h('strong', null, title), hint ? h('span', null, hint) : null)
+
+    const ICON_PATHS = {
+      link: [
+        ['path', { d: 'M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1' }],
+        ['path', { d: 'M14 11a5 5 0 0 0-7.1 0l-2 2a5 5 0 0 0 7.1 7.1l1.1-1.1' }],
+      ],
+      package: [
+        ['path', { d: 'M21 8 12 3 3 8v8l9 5 9-5V8Z' }],
+        ['path', { d: 'm3 8 9 5 9-5' }],
+        ['path', { d: 'M12 13v8' }],
+      ],
+      sparkles: [
+        ['path', { d: 'm12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z' }],
+        ['path', { d: 'M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z' }],
+      ],
+      activity: [
+        ['polyline', { points: '22 12 18 12 15 21 9 3 6 12 2 12' }],
+      ],
+      server: [
+        ['rect', { x: 3, y: 4, width: 18, height: 7, rx: 2 }],
+        ['rect', { x: 3, y: 13, width: 18, height: 7, rx: 2 }],
+        ['line', { x1: 7, y1: 7.5, x2: 7, y2: 7.5 }],
+        ['line', { x1: 7, y1: 16.5, x2: 7, y2: 16.5 }],
+      ],
+      laptop: [
+        ['rect', { x: 4, y: 5, width: 16, height: 11, rx: 2 }],
+        ['path', { d: 'M2 19h20' }],
+      ],
+      search: [
+        ['circle', { cx: 11, cy: 11, r: 7 }],
+        ['path', { d: 'm20 20-3.5-3.5' }],
+      ],
+      close: [
+        ['path', { d: 'm6 6 12 12' }],
+        ['path', { d: 'm18 6-12 12' }],
+      ],
+      chevron: [
+        ['path', { d: 'm6 9 6 6 6-6' }],
+      ],
+      check: [
+        ['path', { d: 'm5 12 5 5 9-10' }],
+      ],
+      alert: [
+        ['path', { d: 'M12 3 2 21h20L12 3Z' }],
+        ['path', { d: 'M12 9v5' }],
+        ['path', { d: 'M12 17.5h.01' }],
+      ],
+      refresh: [
+        ['path', { d: 'M21 12a9 9 0 0 1-15.5 6.2' }],
+        ['path', { d: 'M3 12a9 9 0 0 1 15.5-6.2' }],
+        ['polyline', { points: '21 3 21 9 15 9' }],
+        ['polyline', { points: '3 21 3 15 9 15' }],
+      ],
+      download: [
+        ['path', { d: 'M12 3v12' }],
+        ['path', { d: 'm7 10 5 5 5-5' }],
+        ['path', { d: 'M4 19h16' }],
+      ],
+      dot: [
+        ['circle', { cx: 12, cy: 12, r: 4 }],
+      ],
+    }
+
+    function Icon({ name, size = 16 }) {
+      const paths = ICON_PATHS[name] ?? ICON_PATHS.dot
+      return h(
+        'svg',
+        {
+          viewBox: '0 0 24 24',
+          width: size,
+          height: size,
+          fill: 'none',
+          stroke: 'currentColor',
+          strokeWidth: 1.8,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+          'aria-hidden': 'true',
+          focusable: 'false',
+        },
+        paths.map(([tag, attrs], index) => h(tag, { key: index, ...attrs })),
+      )
+    }
+
+    function SegmentedControl({ label, value, options, onChange, disabled = false, className = '' }) {
+      const move = (event) => {
+        if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return
+        const group = event.currentTarget.parentElement
+        if (!group) return
+        const items = [...group.querySelectorAll('[role="radio"]:not([disabled])')]
+        if (!items.length) return
+        event.preventDefault()
+        const current = items.indexOf(event.currentTarget)
+        let next = current
+        if (event.key === 'Home') next = 0
+        else if (event.key === 'End') next = items.length - 1
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (current - 1 + items.length) % items.length
+        else next = (current + 1) % items.length
+        items[next]?.focus()
+      }
+      return h(
+        'div',
+        { className: 'lsync-seg ' + className, role: 'radiogroup', 'aria-label': label },
+        options.map((option) =>
+          h(
+            'button',
+            {
+              key: option.id,
+              type: 'button',
+              role: 'radio',
+              'aria-checked': String(value === option.id),
+              className: 'lsync-seg-item',
+              'data-tone': option.tone,
+              disabled: disabled || option.disabled,
+              title: option.title,
+              onClick: () => onChange(option.id),
+              onKeyDown: move,
+            },
+            option.label,
+            option.count == null ? null : h('span', { className: 'lsync-seg-count' }, String(option.count)),
+          ),
+        ),
+      )
+    }
+
+    function StatChip({ label, count, tone, active = false, onClick }) {
+      return h(
+        'button',
+        {
+          type: 'button',
+          className: 'lsync-stat',
+          'data-tone': tone,
+          'data-active': String(Boolean(active)),
+          'aria-pressed': String(Boolean(active)),
+          onClick,
+        },
+        h('span', { className: 'lsync-stat-dot', 'aria-hidden': 'true' }),
+        h('span', null, label),
+        h('span', { className: 'lsync-stat-count' }, String(count)),
+      )
+    }
+
+    function Notice({ tone = 'info', icon = null, children, actions = null }) {
+      return h(
+        'div',
+        { className: 'lsync-notice', 'data-tone': tone, role: tone === 'error' ? 'alert' : 'status' },
+        icon ? h('span', { className: 'lsync-notice-icon' }, h(Icon, { name: icon, size: 15 })) : null,
+        h('span', { className: 'lsync-notice-text' }, children),
+        actions,
+      )
+    }
+
+    function LoadingState({ label, hint }) {
+      return h(
+        'div',
+        { className: 'lsync-loading', role: 'status', 'aria-live': 'polite' },
+        h('span', { className: 'lsync-spinner', 'aria-hidden': 'true' }),
+        h('span', { className: 'lsync-plugin-name' }, label),
+        hint ? h('span', { className: 'lsync-hint' }, hint) : null,
+      )
+    }
+
+    function EmptyState({ title, hint, icon = 'package', action = null }) {
+      return h(
+        'div',
+        { className: 'lsync-empty' },
+        icon ? h('span', { className: 'lsync-empty-icon' }, h(Icon, { name: icon, size: 22 })) : null,
+        h('strong', null, title),
+        hint ? h('span', null, hint) : null,
+        action,
+      )
     }
 
     /** 两段式危险操作：先点一次进入确认，4 秒后自动取消。 */
@@ -809,25 +1853,16 @@ window.__ModuleLoader__.load({
 
     function DeviceTable({ t, devices, onRemove }) {
       if (!devices.length) {
-        return h(EmptyState, { title: t('noDevices'), hint: t('noDevicesHint') })
+        return h(EmptyState, { icon: 'server', title: t('noDevices'), hint: t('noDevicesHint') })
       }
+      const columns = ['colName', 'colMode', 'colOnline', 'colStatus', 'colLatency', 'colActions']
       return h(
         'div',
         { className: 'lsync-table-wrap' },
         h(
           'table',
           { className: 'lsync-table' },
-          h(
-            'thead',
-            null,
-            h(
-              'tr',
-              null,
-              ['colName', 'colMode', 'colOnline', 'colStatus', 'colLatency', 'colActions'].map((key) =>
-                h('th', { key }, t(key)),
-              ),
-            ),
-          ),
+          h('thead', null, h('tr', null, columns.map((key) => h('th', { key }, t(key))))),
           h(
             'tbody',
             null,
@@ -837,26 +1872,30 @@ window.__ModuleLoader__.load({
                 { key: device.id },
                 h(
                   'td',
-                  null,
+                  { 'data-label': t('colName') },
                   h('div', { className: 'lsync-cell-main' }, device.name),
                   h('div', { className: 'lsync-cell-sub' }, device.type),
                 ),
-                h('td', null, modeLabel(t, device.mode)),
-                h('td', { className: 'lsync-mono' }, device.connectedAtText),
+                h('td', { 'data-label': t('colMode') }, modeLabel(t, device.mode)),
+                h('td', { className: 'lsync-mono', 'data-label': t('colOnline') }, device.connectedAtText),
                 h(
                   'td',
-                  null,
-                  h('span', { className: `lsync-dot ${device.status === 'online' ? 'online' : ''}` }),
+                  { 'data-label': t('colStatus') },
+                  h('span', { className: 'lsync-dot ' + (device.status === 'online' ? 'online' : '') }),
                   h(
                     'span',
                     { className: device.status === 'online' ? 'lsync-status-online' : 'lsync-status-offline' },
                     device.status === 'online' ? t('online') : t('offline'),
                   ),
                 ),
-                h('td', { className: 'lsync-mono' }, device.latencyMs == null ? '—' : `${device.latencyMs} ms`),
                 h(
                   'td',
-                  null,
+                  { className: 'lsync-mono', 'data-label': t('colLatency') },
+                  device.latencyMs == null ? '—' : device.latencyMs + ' ms',
+                ),
+                h(
+                  'td',
+                  { 'data-label': t('colActions') },
                   h(ConfirmButton, {
                     t,
                     label: t('remove'),
@@ -1542,7 +2581,12 @@ window.__ModuleLoader__.load({
         h(
           'div',
           { className: 'lsync-section-head' },
-          h('h3', { className: 'lsync-section-title' }, t('sectionConnect')),
+          h(
+            'div',
+            { className: 'lsync-section-head-main' },
+            h('h3', { className: 'lsync-section-title' }, t('sectionConnect')),
+            h('p', { className: 'lsync-section-note' }, t('topologyHint')),
+          ),
         ),
         h(
           'div',
@@ -1597,33 +2641,22 @@ window.__ModuleLoader__.load({
 
     function FieldInput({ t, field, value, onChange, disabled, hideLabel = false }) {
       if (field.type === 'boolean') {
-        if (hideLabel) {
-          return h(
-            'label',
-            { className: 'lsync-field' },
-            h(
-              'select',
-              {
-                value: value === true ? 'true' : 'false',
-                disabled,
-                'aria-label': field.label,
-                onChange: (event) => onChange(event.target.value === 'true'),
-              },
-              h('option', { value: 'true' }, t('valueOn')),
-              h('option', { value: 'false' }, t('valueOff')),
-            ),
-          )
-        }
         return h(
           'label',
-          { className: 'lsync-row' },
+          { className: 'lsync-switch' },
           h('input', {
             type: 'checkbox',
             checked: Boolean(value),
             disabled,
+            'aria-label': hideLabel ? field.label : undefined,
             onChange: (event) => onChange(event.target.checked),
           }),
-          h('span', null, field.label),
+          h(
+            'span',
+            { className: 'lsync-switch-track', 'aria-hidden': 'true' },
+            h('span', { className: 'lsync-switch-thumb' }),
+          ),
+          h('span', { className: 'lsync-switch-label' }, hideLabel ? (value ? t('valueOn') : t('valueOff')) : field.label),
         )
       }
       if (field.type === 'select') {
@@ -1681,14 +2714,14 @@ window.__ModuleLoader__.load({
           disabled,
           'aria-label': field.label,
           placeholder:
-            field.type === 'array' || field.type === 'object' ? 'JSON' : tPlaceholder(field),
+            field.type === 'array' || field.type === 'object' ? 'JSON' : tPlaceholder(t, field),
           onChange: (event) => onChange(event.target.value),
         }),
       )
     }
 
-    function tPlaceholder(field) {
-      return field.placeholder ?? ''
+    function tPlaceholder(t, field) {
+      return field.placeholder ?? t('valuePlaceholder')
     }
 
     function pendingMeta(t, item) {
@@ -1700,6 +2733,7 @@ window.__ModuleLoader__.load({
       return parts.join(' · ')
     }
 
+
     function PluginSyncPanel({ t, sync, onUpdate, onApply, onApplyPackage, onReset }) {
       const [draft, setDraft] = useState({})
       const [packageDraft, setPackageDraft] = useState({})
@@ -1708,27 +2742,30 @@ window.__ModuleLoader__.load({
       const [messageIsError, setMessageIsError] = useState(false)
       const [dismissed, setDismissed] = useState({})
       const [expanded, setExpanded] = useState({})
-      const [showIgnored, setShowIgnored] = useState(false)
-      const dialogRef = useRef(null)
-      // 对端推送来、尚未确认的更新；用户在本次页面里点了「稍后」就不再重复弹窗。
-      const pendingItems = (sync?.pending ?? []).filter(
-        (item) => !dismissed[`${item.deviceId}|${item.pluginId}|${item.fingerprint}`],
-      )
-      const dialogOpen = pendingItems.length > 0
+      const [closedGroups, setClosedGroups] = useState({ 'no-sync': true, builtin: true })
+      const [query, setQuery] = useState('')
+      const [filter, setFilter] = useState('all')
 
-      useEffect(() => {
-        if (!dialogOpen) return undefined
-        const previous = document.activeElement
-        dialogRef.current?.focus()
-        return () => previous?.focus?.()
-      }, [dialogOpen])
+      // 对端推送来、尚未确认的更新；用户在本次页面里点了「稍后」就不再重复展示。
+      const pendingItems = (sync?.pending ?? []).filter(
+        (item) => !dismissed[item.deviceId + '|' + item.pluginId + '|' + item.fingerprint],
+      )
 
       if (!sync) {
         return h(
           'div',
           { className: 'lsync-section' },
-          h('div', { className: 'lsync-section-head' }, h('h3', { className: 'lsync-section-title' }, t('sectionPlugins'))),
-          h('div', { className: 'lsync-meta' }, t('loading')),
+          h(
+            'div',
+            { className: 'lsync-section-head' },
+            h(
+              'div',
+              { className: 'lsync-section-head-main' },
+              h('h3', { className: 'lsync-section-title' }, t('sectionPlugins')),
+              h('p', { className: 'lsync-section-note' }, t('pluginSyncHint')),
+            ),
+          ),
+          h(LoadingState, { label: t('pluginLoading'), hint: t('pluginLoadingHint') }),
         )
       }
 
@@ -1741,7 +2778,7 @@ window.__ModuleLoader__.load({
       const pendingPlugins = visiblePlugins.filter((plugin) => plugin.category === 'pending')
       const syncPlugins = visiblePlugins.filter((plugin) => plugin.category === 'sync')
       const ignoredPlugins = visiblePlugins.filter((plugin) => plugin.category === 'no-sync')
-      // 自带插件默认不可见；有可同步设置时提供一个折叠入口，只能同步设置。
+      // 自带插件默认不可见；有可同步设置时提供入口，只能同步设置。
       const builtinPlugins = allPlugins.filter(
         (plugin) =>
           plugin.builtin &&
@@ -1749,12 +2786,19 @@ window.__ModuleLoader__.load({
           plugin.settingsAvailable &&
           (plugin.fields ?? []).some((field) => field.editable !== false && !field.secret),
       )
-      const summary = {
-        total: visiblePlugins.length,
+      const counts = {
+        pending: pendingPlugins.length,
         sync: syncPlugins.length,
         noSync: ignoredPlugins.length,
-        pending: pendingPlugins.length,
+        builtin: builtinPlugins.length,
       }
+      const summaryText = t('pluginSyncSummary')
+        .replace('{total}', String(visiblePlugins.length))
+        .replace('{sync}', String(counts.sync))
+        .replace('{noSync}', String(counts.noSync))
+        .replace('{pending}', String(counts.pending))
+      const hiddenPending = (sync.pending ?? []).length - pendingItems.length
+
       const show = (text, isError = false) => {
         setMessage(text)
         setMessageIsError(isError)
@@ -1808,13 +2852,13 @@ window.__ModuleLoader__.load({
       }
 
       const setCategory = (plugin, category) =>
-        run(`category:${plugin.id}`, async () => {
+        run('category:' + plugin.id, async () => {
           const next = await onUpdate({ pluginId: plugin.id, category, confirmed: true })
           if (next?.warning) show(next.warning, true)
         })
 
       const save = (plugin) =>
-        run(`save:${plugin.id}`, async () => {
+        run('save:' + plugin.id, async () => {
           const fields = {}
           for (const field of plugin.fields ?? []) {
             if (field.secret || !field.syncable || field.editable === false) continue
@@ -1840,7 +2884,7 @@ window.__ModuleLoader__.load({
         })
 
       const resetPlugin = (plugin) =>
-        run(`reset:${plugin.id}`, async () => {
+        run('reset:' + plugin.id, async () => {
           const next = await onReset({ pluginId: plugin.id })
           if (next?.warning) show(next.warning, true)
           else show(t('resetDone'))
@@ -1865,25 +2909,7 @@ window.__ModuleLoader__.load({
         })
 
       const toggle = (pluginId) =>
-        setExpanded((current) => ({ ...current, [pluginId]: !current[pluginId] }))
-
-      const categorySelect = (plugin) =>
-        h(
-          'select',
-          {
-            key: 'category',
-            className: 'lsync-category',
-            value: plugin.category,
-            disabled: Boolean(busy),
-            onChange: (event) => setCategory(plugin, event.target.value),
-          },
-          [
-            ['sync', 'categorySync'],
-            ['pending', 'categoryPending'],
-            ['no-sync', 'categoryNoSync'],
-            ...(plugin.builtin ? [['builtin', 'categoryBuiltin']] : []),
-          ].map(([id, label]) => h('option', { key: id, value: id }, t(label))),
-        )
+        setExpanded((current) => ({ ...current, [pluginId]: current[pluginId] !== false ? false : true }))
 
       const splitList = (text) =>
         String(text ?? '')
@@ -1906,7 +2932,7 @@ window.__ModuleLoader__.load({
         }))
 
       const savePackage = (plugin) =>
-        run(`package:${plugin.id}`, async () => {
+        run('package:' + plugin.id, async () => {
           const next = await onUpdate({
             pluginId: plugin.id,
             packageSync: {
@@ -1921,15 +2947,19 @@ window.__ModuleLoader__.load({
         })
 
       const installPackage = (pluginId, deviceId) =>
-        run(`install:${pluginId}:${deviceId}`, async () => {
+        run('install:' + pluginId + ':' + deviceId, async () => {
           const result = await onApplyPackage({ pluginId, fromDeviceId: deviceId })
           show(t('installDone').replace('{files}', String(result?.files ?? 0)))
         })
 
       const applyPeer = (pluginId, deviceId) =>
-        run(`apply:${pluginId}:${deviceId}`, async () => {
-          const result = await onApply({ pluginId, fromDeviceId: deviceId })
-          show(t('applyDone').replace('{fields}', (result?.applied ?? []).join('、') || '0'))
+        run('apply:' + pluginId + ':' + deviceId, async () => {
+          try {
+            const result = await onApply({ pluginId, fromDeviceId: deviceId })
+            show(t('applyDone').replace('{fields}', (result?.applied ?? []).join('、') || '0'))
+          } catch (error) {
+            throw new Error(t('applyFailed').replace('{error}', error.message))
+          }
         })
 
       const applyAll = () =>
@@ -1943,7 +2973,7 @@ window.__ModuleLoader__.load({
                 await onApply({ pluginId: item.pluginId, fromDeviceId: item.deviceId })
                 applied += 1
               } catch (error) {
-                failures.push(`${item.pluginName}: ${error.message}`)
+                failures.push(item.pluginName + ': ' + error.message)
               }
             }
             if (item.packagePending) {
@@ -1952,15 +2982,14 @@ window.__ModuleLoader__.load({
                 applied += 1
                 restart = true
               } catch (error) {
-                failures.push(`${item.pluginName}: ${error.message}`)
+                failures.push(item.pluginName + ': ' + error.message)
               }
             }
           }
-          const done =
-            t('applyAllDone').replace('{n}', String(applied)) + (restart ? ` · ${t('packageNeedsRestart')}` : '')
+          const done = t('applyAllDone').replace('{n}', String(applied)) + (restart ? ' · ' + t('packageNeedsRestart') : '')
           if (failures.length) {
             throw new Error(
-              `${done}\n${t('applyAllFailed').replace('{n}', String(failures.length))}\n${failures.join('\n')}`,
+              done + ' · ' + t('applyAllFailed').replace('{n}', String(failures.length)) + ' · ' + failures.join(' · '),
             )
           }
           show(done)
@@ -1970,353 +2999,570 @@ window.__ModuleLoader__.load({
         setDismissed((current) => {
           const next = { ...current }
           for (const item of pendingItems) {
-            next[`${item.deviceId}|${item.pluginId}|${item.fingerprint}`] = true
+            next[item.deviceId + '|' + item.pluginId + '|' + item.fingerprint] = true
           }
           return next
         })
 
-      const summaryText = t('pluginSyncSummary')
-        .replace('{total}', String(summary.total ?? visiblePlugins.length))
-        .replace('{sync}', String(summary.sync ?? 0))
-        .replace('{noSync}', String(summary.noSync ?? 0))
-        .replace('{pending}', String(summary.pending ?? 0))
-      const hiddenPending = (sync.pending ?? []).length - pendingItems.length
+      const queryText = query.trim().toLowerCase()
+      const matchesQuery = (plugin) => {
+        if (!queryText) return true
+        const text = [plugin.name, plugin.version, sourceLabel(t, plugin.source), plugin.categoryLabel]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase()
+        return text.includes(queryText)
+      }
+      const groups = [
+        { id: 'pending', title: t('categoryPending'), items: pendingPlugins, empty: t('nonePending'), icon: 'alert' },
+        { id: 'sync', title: t('categorySync'), items: syncPlugins, empty: t('noneSync'), icon: 'package' },
+        { id: 'no-sync', title: t('categoryNoSync'), items: ignoredPlugins, empty: t('ignoredHint'), icon: 'check' },
+        { id: 'builtin', title: t('builtinGroup'), items: builtinPlugins, empty: t('pluginBuiltinEmpty'), icon: 'server' },
+      ]
+      const shownGroups = groups
+        .filter((group) => {
+          if (filter !== 'all' && filter !== group.id) return false
+          if (queryText && !group.items.some(matchesQuery)) return false
+          if (filter === 'all' && group.id === 'builtin' && !group.items.length) return false
+          return true
+        })
+        .map((group) => ({ ...group, visibleItems: group.items.filter(matchesQuery) }))
+      const noMatches = !shownGroups.some((group) => group.visibleItems.length)
+      const isGroupOpen = (group) => (filter === group.id ? closedGroups[group.id] !== true : !closedGroups[group.id])
+      const toggleGroup = (id) =>
+        setClosedGroups((current) => ({ ...current, [id]: !current[id] }))
 
-      const pluginMeta = (plugin) => `v${plugin.version || '—'} · ${sourceLabel(t, plugin.source)}`
-
-      const pluginHead = (plugin, actions, meta) =>
+      const sourceBadge = (plugin) =>
         h(
-          'div',
-          { className: 'lsync-plugin-head' },
-          h(
-            'div',
-            null,
-            h('div', { className: 'lsync-plugin-name' }, plugin.name),
-            h('div', { className: 'lsync-plugin-meta' }, meta),
-          ),
-          h('div', { className: 'lsync-plugin-actions' }, actions),
+          'span',
+          { className: 'lsync-source', 'data-source': plugin.source?.kind ?? 'unknown' },
+          sourceLabel(t, plugin.source),
         )
 
-      const renderPending = (plugin) => {
-        const editable = (plugin.fields ?? []).filter(
-          (field) => field.editable !== false && !field.secret,
-        )
+      const pluginMetaText = (plugin) =>
+        ['v' + (plugin.version || '—'), sourceLabel(t, plugin.source)].join(' · ')
+
+      const categorySegmented = (plugin) =>
+        h(SegmentedControl, {
+          label: t('pluginCategoryLabel') + ' · ' + plugin.name,
+          value: plugin.category,
+          disabled: Boolean(busy),
+          className: 'lsync-category-seg',
+          options: [
+            { id: 'sync', label: t('categorySync'), tone: 'sync' },
+            { id: 'pending', label: t('categoryPending'), tone: 'pending' },
+            { id: 'no-sync', label: t('categoryNoSync'), tone: 'no-sync' },
+            ...(plugin.builtin ? [{ id: 'builtin', label: t('categoryBuiltin'), tone: 'builtin' }] : []),
+          ],
+          onChange: (category) => setCategory(plugin, category),
+        })
+
+      const renderField = (plugin, field) => {
+        const key = field.path.join('.')
+        const enabled = enabledOf(plugin, field)
+        const current = valueOf(plugin, field)
+        const canUseCurrent =
+          field.saved && field.value !== null && JSON.stringify(field.value) !== JSON.stringify(current)
         return h(
           'div',
-          { className: 'lsync-plugin', key: plugin.id },
-          pluginHead(
-            plugin,
-            [
-              categorySelect(plugin),
-              h(
-                'button',
-                { key: 'sync', type: 'button', className: 'lsync-btn primary', disabled: Boolean(busy), onClick: () => setCategory(plugin, 'sync') },
-                t('markSync'),
-              ),
-              h(
-                'button',
-                { key: 'no', type: 'button', className: 'lsync-btn', disabled: Boolean(busy), onClick: () => setCategory(plugin, 'no-sync') },
-                t('markNoSync'),
-              ),
-            ],
-            pluginMeta(plugin),
+          { className: 'lsync-field-card', key, 'data-enabled': String(enabled) },
+          h(
+            'div',
+            { className: 'lsync-field-head' },
+            h(
+              'label',
+              { className: 'lsync-field-title' },
+              h('input', {
+                type: 'checkbox',
+                checked: enabled,
+                disabled: Boolean(busy),
+                'aria-label': t('syncField') + ' · ' + field.label,
+                onChange: (event) => setEnabled(plugin.id, key, event.target.checked),
+              }),
+              h('span', null, field.label),
+            ),
+            field.saved ? h('span', { className: 'lsync-badge' }, t('savedValue')) : null,
           ),
-          h('div', { className: 'lsync-hint' }, plugin.reason || t('pendingHint')),
-          editable.length
-            ? h('div', { className: 'lsync-hint' }, t('fieldsCount').replace('{n}', String(editable.length)))
-            : h('div', { className: 'lsync-hint' }, t('pluginSettingsUnavailable')),
+          h(
+            'div',
+            { className: 'lsync-field-value' },
+            h(FieldInput, {
+              t,
+              field,
+              value: current,
+              disabled: !enabled || Boolean(busy),
+              hideLabel: true,
+              onChange: (value) => setValue(plugin.id, key, value),
+            }),
+            canUseCurrent
+              ? h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'lsync-btn subtle',
+                    disabled: Boolean(busy) || !enabled,
+                    onClick: () => setValue(plugin.id, key, field.value),
+                  },
+                  t('useCurrentValue'),
+                )
+              : null,
+            field.saved
+              ? h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'lsync-btn subtle',
+                    disabled: Boolean(busy),
+                    onClick: () => setDraftField(plugin.id, key, { enabled: false, clear: true }),
+                  },
+                  t('clearSaved'),
+                )
+              : null,
+          ),
         )
       }
 
-      const renderSync = (plugin) => {
-        const open = Boolean(expanded[plugin.id])
+      const renderPackage = (plugin) => {
+        if (plugin.source?.kind !== 'local') return null
+        return h(
+          'details',
+          { className: 'lsync-subdetails' },
+          h('summary', null, t('codeSync')),
+          h(
+            'div',
+            { className: 'lsync-plugin-body' },
+            h(
+              'label',
+              { className: 'lsync-switch' },
+              h('input', {
+                type: 'checkbox',
+                checked: packageValue(plugin, 'code'),
+                disabled: Boolean(busy),
+                onChange: (event) => setPackageValue(plugin.id, 'code', event.target.checked),
+              }),
+              h(
+                'span',
+                { className: 'lsync-switch-track', 'aria-hidden': 'true' },
+                h('span', { className: 'lsync-switch-thumb' }),
+              ),
+              h('span', null, t('pluginPackageToggle')),
+            ),
+            h('div', { className: 'lsync-hint' }, t('codeSyncHint')),
+            h(
+              'div',
+              { className: 'lsync-grid' },
+              h(Field, {
+                label: t('includePaths'),
+                value: packageValue(plugin, 'includeText'),
+                disabled: Boolean(busy),
+                onChange: (event) => setPackageValue(plugin.id, 'includeText', event.target.value),
+              }),
+              h(Field, {
+                label: t('excludePaths'),
+                value: packageValue(plugin, 'excludeText'),
+                disabled: Boolean(busy),
+                onChange: (event) => setPackageValue(plugin.id, 'excludeText', event.target.value),
+              }),
+            ),
+            h(
+              'div',
+              { className: 'lsync-plugin-meta' },
+              t('packageEstimate')
+                .replace('{files}', String(plugin.packageSync?.estimate?.files ?? 0))
+                .replace('{size}', formatBytes(plugin.packageSync?.estimate?.bytes ?? 0)),
+            ),
+            h(
+              'div',
+              { className: 'lsync-plugin-actions' },
+              h(
+                'button',
+                { type: 'button', className: 'lsync-btn', disabled: Boolean(busy), onClick: () => savePackage(plugin) },
+                t('savePackageSettings'),
+              ),
+            ),
+          ),
+        )
+      }
+
+      const renderSyncCard = (plugin) => {
+        const open = expanded[plugin.id] !== false
         const fields = (plugin.fields ?? []).filter((field) => !field.secret)
         const editable = fields.filter((field) => field.editable !== false)
         const enabledCount = editable.filter((field) => enabledOf(plugin, field)).length
         const secretCount = (plugin.fields ?? []).length - fields.length
         return h(
-          'div',
-          { className: 'lsync-plugin', key: plugin.id },
-          pluginHead(
-            plugin,
-            [
-              categorySelect(plugin),
-              h(
-                'button',
-                { key: 'edit', type: 'button', className: 'lsync-btn', disabled: Boolean(busy), onClick: () => toggle(plugin.id) },
-                open ? t('collapse') : t('edit'),
-              ),
-              h(ConfirmButton, {
-                key: 'reset',
-                t,
-                label: t('reset'),
-                confirmLabel: t('confirmReset'),
-                className: 'lsync-btn subtle',
-                disabled: Boolean(busy),
-                onConfirm: () => resetPlugin(plugin),
-              }),
-            ],
-            [
-              pluginMeta(plugin),
-              t('fieldsSelected')
-                .replace('{n}', String(enabledCount))
-                .replace('{total}', String(editable.length)),
-              plugin.packageSync?.code ? t('packageEnabled') : null,
-            ]
-              .filter(Boolean)
-              .join(' · '),
-          ),
-          open
-            ? h(
-                'div',
-                { className: 'lsync-plugin-body' },
-                plugin.settingsAvailable
-                  ? h(
-                      'div',
-                      { className: 'lsync-plugin-fields' },
-                      editable.length
-                        ? editable.map((field) => {
-                            const key = field.path.join('.')
-                            const enabled = enabledOf(plugin, field)
-                            const current = valueOf(plugin, field)
-                            const canUseCurrent =
-                              field.saved &&
-                              field.value !== null &&
-                              JSON.stringify(field.value) !== JSON.stringify(current)
-                            return h(
-                              'div',
-                              { className: 'lsync-sync-item', key },
-                              h(
-                                'label',
-                                { className: 'lsync-row lsync-sync-enable' },
-                                h('input', {
-                                  type: 'checkbox',
-                                  checked: enabled,
-                                  disabled: Boolean(busy),
-                                  onChange: (event) => setEnabled(plugin.id, key, event.target.checked),
-                                }),
-                                h('span', null, field.label),
-                                field.saved
-                                  ? h('span', { className: 'lsync-plugin-meta' }, t('savedValue'))
-                                  : null,
-                              ),
-                              h(
-                                'div',
-                                { className: 'lsync-sync-value' },
-                                h(FieldInput, {
-                                  t,
-                                  field,
-                                  value: current,
-                                  disabled: !enabled || Boolean(busy),
-                                  hideLabel: true,
-                                  onChange: (value) => setValue(plugin.id, key, value),
-                                }),
-                                canUseCurrent
-                                  ? h(
-                                      'button',
-                                      {
-                                        type: 'button',
-                                        className: 'lsync-btn subtle',
-                                        disabled: Boolean(busy) || !enabled,
-                                        onClick: () => setValue(plugin.id, key, field.value),
-                                      },
-                                      t('useCurrentValue'),
-                                    )
-                                  : null,
-                                field.saved
-                                  ? h(
-                                      'button',
-                                      {
-                                        type: 'button',
-                                        className: 'lsync-btn subtle',
-                                        disabled: Boolean(busy),
-                                        onClick: () =>
-                                          setDraftField(plugin.id, key, { enabled: false, clear: true }),
-                                      },
-                                      t('clearSaved'),
-                                    )
-                                  : null,
-                              ),
-                            )
-                          })
-                        : h('div', { className: 'lsync-hint' }, t('noSyncFields')),
-                    )
-                  : h('div', { className: 'lsync-warn' }, t('pluginSettingsUnavailable')),
-                secretCount
-                  ? h('div', { className: 'lsync-secret' }, `${secretCount} · ${t('secretNotSynced')}`)
-                  : null,
-                h(
-                  'div',
-                  { className: 'lsync-plugin-actions' },
-                  h(
-                    'button',
-                    { type: 'button', className: 'lsync-btn', disabled: Boolean(busy) || !editable.length, onClick: () => setAllFields(plugin, true) },
-                    t('selectAllFields'),
-                  ),
-                  h(
-                    'button',
-                    { type: 'button', className: 'lsync-btn', disabled: Boolean(busy) || !editable.length, onClick: () => setAllFields(plugin, false) },
-                    t('clearAllFields'),
-                  ),
-                  h(
-                    'button',
-                    { type: 'button', className: 'lsync-btn primary', disabled: Boolean(busy) || !editable.length, onClick: () => save(plugin) },
-                    t('saveSyncSettings'),
-                  ),
-                ),
-                plugin.source?.kind === 'local'
-                  ? h(
-                      'details',
-                      { className: 'lsync-details' },
-                      h('summary', null, t('codeSync')),
-                      h(
-                        'div',
-                        { className: 'lsync-plugin-fields' },
-                        h(
-                          'label',
-                          { className: 'lsync-row' },
-                          h('input', {
-                            type: 'checkbox',
-                            checked: packageValue(plugin, 'code'),
-                            disabled: Boolean(busy),
-                            onChange: (event) => setPackageValue(plugin.id, 'code', event.target.checked),
-                          }),
-                          h('span', null, t('codeSync')),
-                        ),
-                        h('div', { className: 'lsync-hint' }, t('codeSyncHint')),
-                        h(Field, {
-                          label: t('includePaths'),
-                          value: packageValue(plugin, 'includeText'),
-                          disabled: Boolean(busy),
-                          onChange: (event) => setPackageValue(plugin.id, 'includeText', event.target.value),
-                        }),
-                        h(Field, {
-                          label: t('excludePaths'),
-                          value: packageValue(plugin, 'excludeText'),
-                          disabled: Boolean(busy),
-                          onChange: (event) => setPackageValue(plugin.id, 'excludeText', event.target.value),
-                        }),
-                        h(
-                          'div',
-                          { className: 'lsync-plugin-meta' },
-                          t('packageEstimate')
-                            .replace('{files}', String(plugin.packageSync?.estimate?.files ?? 0))
-                            .replace('{size}', formatBytes(plugin.packageSync?.estimate?.bytes ?? 0)),
-                        ),
-                        h(
-                          'div',
-                          { className: 'lsync-plugin-actions' },
-                          h(
-                            'button',
-                            { type: 'button', className: 'lsync-btn', disabled: Boolean(busy), onClick: () => savePackage(plugin) },
-                            t('savePackageSettings'),
-                          ),
-                        ),
-                      ),
-                    )
-                  : null,
-              )
-            : null,
-        )
-      }
-
-      const renderIgnored = (plugin) =>
-        h(
-          'div',
-          { className: 'lsync-plugin compact', key: plugin.id },
+          'article',
+          { className: 'lsync-plugin-card', key: plugin.id, 'data-category': plugin.category },
+          h('span', { className: 'lsync-plugin-rail', 'aria-hidden': 'true' }),
           h(
             'div',
-            null,
+            { className: 'lsync-plugin-card-main' },
             h(
               'div',
-              { className: 'lsync-plugin-name' },
-              plugin.name,
-              plugin.experimental
-                ? h('span', { className: 'lsync-pill' }, t('experimentalTag'))
-                : null,
-            ),
-            h('div', { className: 'lsync-plugin-meta' }, pluginMeta(plugin)),
-            plugin.experimental
-              ? h('div', { className: 'lsync-hint' }, t('experimentalHint'))
-              : null,
-          ),
-          plugin.locked
-            ? null
-            : h(
+              { className: 'lsync-plugin-card-head' },
+              h(
                 'div',
-                { className: 'lsync-plugin-actions' },
-                categorySelect(plugin),
+                { className: 'lsync-plugin-title-wrap' },
+                h(
+                  'div',
+                  { className: 'lsync-plugin-title-line' },
+                  h('h4', { className: 'lsync-plugin-title' }, plugin.name),
+                  h('span', { className: 'lsync-version' }, 'v' + (plugin.version || '—')),
+                  sourceBadge(plugin),
+                ),
+                h(
+                  'div',
+                  { className: 'lsync-plugin-meta' },
+                  h(
+                    'span',
+                    null,
+                    t('fieldsSelected')
+                      .replace('{n}', String(enabledCount))
+                      .replace('{total}', String(editable.length)),
+                  ),
+                  plugin.packageSync?.code ? h('span', null, t('packageEnabled')) : null,
+                ),
+              ),
+              h(
+                'div',
+                { className: 'lsync-plugin-controls' },
+                categorySegmented(plugin),
+                h(
+                  'button',
+                  { type: 'button', className: 'lsync-btn', disabled: Boolean(busy), onClick: () => toggle(plugin.id) },
+                  open ? t('collapse') : t('edit'),
+                ),
                 h(ConfirmButton, {
                   t,
-                  label: t('restore'),
+                  label: t('reset'),
                   confirmLabel: t('confirmReset'),
                   className: 'lsync-btn subtle',
                   disabled: Boolean(busy),
                   onConfirm: () => resetPlugin(plugin),
                 }),
               ),
+            ),
+            open
+              ? h(
+                  'div',
+                  { className: 'lsync-plugin-body' },
+                  plugin.settingsAvailable
+                    ? h(
+                        'div',
+                        { className: 'lsync-fields' },
+                        editable.length
+                          ? editable.map((field) => renderField(plugin, field))
+                          : h('div', { className: 'lsync-hint' }, t('noSyncFields')),
+                      )
+                    : h('div', { className: 'lsync-warn' }, t('pluginSettingsUnavailable')),
+                  secretCount
+                    ? h('div', { className: 'lsync-secret' }, String(secretCount) + ' · ' + t('secretNotSynced'))
+                    : null,
+                  editable.some((field) => !enabledOf(plugin, field))
+                    ? h('div', { className: 'lsync-hint' }, t('pluginFieldDisabledHint'))
+                    : null,
+                  h(
+                    'div',
+                    { className: 'lsync-plugin-actions' },
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'lsync-btn',
+                        disabled: Boolean(busy) || !editable.length,
+                        onClick: () => setAllFields(plugin, true),
+                      },
+                      t('selectAllFields'),
+                    ),
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'lsync-btn',
+                        disabled: Boolean(busy) || !editable.length,
+                        onClick: () => setAllFields(plugin, false),
+                      },
+                      t('clearAllFields'),
+                    ),
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'lsync-btn primary',
+                        disabled: Boolean(busy) || !editable.length,
+                        onClick: () => save(plugin),
+                      },
+                      t('saveSyncSettings'),
+                    ),
+                  ),
+                  renderPackage(plugin),
+                )
+              : null,
+          ),
         )
+      }
 
-      const group = (title, count, children, extra) =>
-        h(
-          'div',
-          { className: 'lsync-group' },
+      const renderPendingCard = (plugin) => {
+        const editable = (plugin.fields ?? []).filter((field) => field.editable !== false && !field.secret)
+        return h(
+          'article',
+          { className: 'lsync-plugin-card', key: plugin.id, 'data-category': 'pending' },
+          h('span', { className: 'lsync-plugin-rail', 'aria-hidden': 'true' }),
           h(
             'div',
-            { className: 'lsync-section-head' },
-            h('h4', { className: 'lsync-group-title' }, title, h('span', { className: 'lsync-pill' }, String(count))),
-            extra ?? null,
-          ),
-          children,
-        )
-
-      return h(
-        'div',
-        { className: 'lsync-section' },
-        h(
-          'div',
-          { className: 'lsync-section-head' },
-          h('h3', { className: 'lsync-section-title' }, t('sectionPlugins')),
-          h('span', { className: 'lsync-pill' }, summaryText),
-          h(ConfirmButton, {
-            t,
-            label: t('resetAll'),
-            confirmLabel: t('confirmReset'),
-            className: 'lsync-btn subtle',
-            disabled: Boolean(busy),
-            onConfirm: resetAll,
-          }),
-        ),
-        h('p', { className: 'lsync-hint' }, t('pluginSyncHint')),
-        sync.settingsAvailable ? null : h('div', { className: 'lsync-warn' }, t('pluginSyncNoService')),
-        message
-          ? h('div', {
-              className: messageIsError ? 'lsync-error' : 'lsync-hint',
-              role: messageIsError ? 'alert' : 'status',
-            }, message)
-          : null,
-        hiddenPending > 0
-          ? h(
+            { className: 'lsync-plugin-card-main' },
+            h(
               'div',
-              { className: 'lsync-banner' },
-              h('span', null, t('pendingUpdatesBanner').replace('{n}', String(hiddenPending))),
+              { className: 'lsync-plugin-card-head' },
+              h(
+                'div',
+                { className: 'lsync-plugin-title-wrap' },
+                h(
+                  'div',
+                  { className: 'lsync-plugin-title-line' },
+                  h('h4', { className: 'lsync-plugin-title' }, plugin.name),
+                  h('span', { className: 'lsync-version' }, 'v' + (plugin.version || '—')),
+                  sourceBadge(plugin),
+                  h('span', { className: 'lsync-badge pending' }, t('categoryPending')),
+                ),
+                h('div', { className: 'lsync-plugin-meta' }, pluginMetaText(plugin)),
+              ),
+              h('div', { className: 'lsync-plugin-controls' }, categorySegmented(plugin)),
+            ),
+            h('div', { className: 'lsync-hint' }, plugin.reason ? t('pendingReason').replace('{reason}', plugin.reason) : t('pendingHint')),
+            editable.length
+              ? h('div', { className: 'lsync-hint' }, t('fieldsCount').replace('{n}', String(editable.length)))
+              : h('div', { className: 'lsync-hint' }, t('pluginSettingsUnavailable')),
+            h(
+              'div',
+              { className: 'lsync-plugin-actions' },
               h(
                 'button',
-                { type: 'button', className: 'lsync-btn subtle', onClick: () => setDismissed({}) },
-                t('viewUpdates'),
+                { type: 'button', className: 'lsync-btn primary', disabled: Boolean(busy), onClick: () => setCategory(plugin, 'sync') },
+                t('markSync'),
+              ),
+              h(
+                'button',
+                { type: 'button', className: 'lsync-btn', disabled: Boolean(busy), onClick: () => setCategory(plugin, 'no-sync') },
+                t('markNoSync'),
+              ),
+            ),
+          ),
+        )
+      }
+
+      const renderIgnoredCard = (plugin) =>
+        h(
+          'article',
+          { className: 'lsync-plugin-card', key: plugin.id, 'data-category': 'no-sync' },
+          h('span', { className: 'lsync-plugin-rail', 'aria-hidden': 'true' }),
+          h(
+            'div',
+            { className: 'lsync-plugin-card-main' },
+            h(
+              'div',
+              { className: 'lsync-plugin-card-head' },
+              h(
+                'div',
+                { className: 'lsync-plugin-title-wrap' },
+                h(
+                  'div',
+                  { className: 'lsync-plugin-title-line' },
+                  h('h4', { className: 'lsync-plugin-title' }, plugin.name),
+                  h('span', { className: 'lsync-version' }, 'v' + (plugin.version || '—')),
+                  sourceBadge(plugin),
+                  plugin.experimental ? h('span', { className: 'lsync-badge' }, t('experimentalTag')) : null,
+                ),
+                h('div', { className: 'lsync-plugin-meta' }, pluginMetaText(plugin)),
+                plugin.experimental ? h('div', { className: 'lsync-hint' }, t('experimentalHint')) : null,
+              ),
+              h(
+                'div',
+                { className: 'lsync-plugin-controls' },
+                plugin.locked
+                  ? h('span', { className: 'lsync-badge no-sync' }, t('experimentalTag'))
+                  : categorySegmented(plugin),
+                plugin.locked
+                  ? null
+                  : h(ConfirmButton, {
+                      t,
+                      label: t('restore'),
+                      confirmLabel: t('confirmReset'),
+                      className: 'lsync-btn subtle',
+                      disabled: Boolean(busy),
+                      onConfirm: () => resetPlugin(plugin),
+                    }),
+              ),
+            ),
+          ),
+        )
+
+      const renderBuiltinCard = (plugin) =>
+        h(
+          'article',
+          { className: 'lsync-plugin-card', key: plugin.id, 'data-category': 'builtin' },
+          h('span', { className: 'lsync-plugin-rail', 'aria-hidden': 'true' }),
+          h(
+            'div',
+            { className: 'lsync-plugin-card-main' },
+            h(
+              'div',
+              { className: 'lsync-plugin-card-head' },
+              h(
+                'div',
+                { className: 'lsync-plugin-title-wrap' },
+                h(
+                  'div',
+                  { className: 'lsync-plugin-title-line' },
+                  h('h4', { className: 'lsync-plugin-title' }, plugin.name),
+                  h('span', { className: 'lsync-version' }, 'v' + (plugin.version || '—')),
+                  sourceBadge(plugin),
+                  h('span', { className: 'lsync-badge builtin' }, t('categoryBuiltin')),
+                ),
+                h('div', { className: 'lsync-plugin-meta' }, t('builtinGroupHint')),
+              ),
+              h(
+                'div',
+                { className: 'lsync-plugin-controls' },
+                h(
+                  'button',
+                  { type: 'button', className: 'lsync-btn', disabled: Boolean(busy), onClick: () => setCategory(plugin, 'sync') },
+                  t('syncSettingsOnly'),
+                ),
+              ),
+            ),
+          ),
+        )
+
+      const renderItem = (plugin) => {
+        if (plugin.category === 'pending') return renderPendingCard(plugin)
+        if (plugin.category === 'no-sync') return renderIgnoredCard(plugin)
+        if (plugin.category === 'builtin') return renderBuiltinCard(plugin)
+        return renderSyncCard(plugin)
+      }
+
+      const renderUpdates = () =>
+        pendingItems.length
+          ? h(
+              'div',
+              { className: 'lsync-update-banner', role: 'region', 'aria-label': t('updateDialogTitle') },
+              h(
+                'div',
+                { className: 'lsync-update-head' },
+                h(
+                  'div',
+                  { className: 'lsync-update-title' },
+                  h(Icon, { name: 'alert', size: 16 }),
+                  t('pendingUpdatesTitle') + ' · ' + String(pendingItems.length),
+                ),
+                h('span', { className: 'lsync-hint' }, t('updateDialogHint')),
+                h(
+                  'div',
+                  { className: 'lsync-actions' },
+                  h(
+                    'button',
+                    { type: 'button', className: 'lsync-btn primary', disabled: Boolean(busy), onClick: applyAll },
+                    t('applyAll'),
+                  ),
+                  h('button', { type: 'button', className: 'lsync-btn subtle', onClick: dismissAll }, t('later')),
+                ),
+              ),
+              h(
+                'ul',
+                { className: 'lsync-update-list' },
+                pendingItems.map((item) =>
+                  h(
+                    'li',
+                    { className: 'lsync-update-item', key: item.deviceId + '|' + item.pluginId + '|' + item.fingerprint },
+                    h(
+                      'div',
+                      { className: 'lsync-update-main' },
+                      h('div', { className: 'lsync-update-name' }, item.pluginName),
+                      h('div', { className: 'lsync-update-meta' }, pendingMeta(t, item)),
+                    ),
+                    h(
+                      'div',
+                      { className: 'lsync-update-actions' },
+                      item.fieldsPending
+                        ? h(
+                            'button',
+                            {
+                              type: 'button',
+                              className: 'lsync-btn primary',
+                              disabled: Boolean(busy),
+                              onClick: () => applyPeer(item.pluginId, item.deviceId),
+                            },
+                            t('applyFromPeer'),
+                          )
+                        : null,
+                      item.packagePending
+                        ? h(
+                            'button',
+                            {
+                              type: 'button',
+                              className: 'lsync-btn',
+                              disabled: Boolean(busy),
+                              onClick: () => installPackage(item.pluginId, item.deviceId),
+                            },
+                            t('installPackage'),
+                          )
+                        : null,
+                    ),
+                  ),
+                ),
               ),
             )
-          : null,
-        group(
-          t('categoryPending'),
-          pendingPlugins.length,
-          pendingPlugins.length
-            ? [
-                ...pendingPlugins.map(renderPending),
-                pendingPlugins.length > 1
+          : hiddenPending > 0
+            ? h(
+                'div',
+                { className: 'lsync-banner' },
+                h('span', null, t('pendingUpdatesBanner').replace('{n}', String(hiddenPending))),
+                h(
+                  'button',
+                  { type: 'button', className: 'lsync-btn subtle', onClick: () => setDismissed({}) },
+                  t('viewUpdates'),
+                ),
+              )
+            : null
+
+      const renderGroup = (group) => {
+        const open = isGroupOpen(group)
+        return h(
+          'div',
+          { className: 'lsync-group', key: group.id },
+          h(
+            'div',
+            { className: 'lsync-group-head' },
+            h(
+              'h4',
+              { className: 'lsync-group-title' },
+              h(Icon, { name: group.icon, size: 14 }),
+              group.title,
+              h('span', { className: 'lsync-pill' }, String(group.items.length)),
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'lsync-group-toggle',
+                'aria-expanded': String(open),
+                onClick: () => toggleGroup(group.id),
+              },
+              h(Icon, { name: 'chevron', size: 13 }),
+              open ? t('hide') : t('show'),
+            ),
+          ),
+          open
+            ? h(
+                'div',
+                { className: 'lsync-group-body' },
+                group.visibleItems.length
+                  ? group.visibleItems.map(renderItem)
+                  : h('div', { className: 'lsync-hint' }, group.empty),
+                group.id === 'pending' && pendingPlugins.length > 1
                   ? h(
                       'div',
-                      { className: 'lsync-plugin-actions', key: 'bulk' },
+                      { className: 'lsync-plugin-actions' },
                       h(ConfirmButton, {
                         t,
                         label: t('markAllNoSync'),
@@ -2327,66 +3573,16 @@ window.__ModuleLoader__.load({
                       }),
                     )
                   : null,
-              ]
-            : [h('div', { className: 'lsync-hint', key: 'empty' }, t('nonePending'))],
-        ),
-        group(
-          t('categorySync'),
-          syncPlugins.length,
-          syncPlugins.length
-            ? syncPlugins.map(renderSync)
-            : [h('div', { className: 'lsync-hint' }, t('noneSync'))],
-        ),
-        group(
-          t('categoryNoSync'),
-          ignoredPlugins.length,
-          showIgnored
-            ? ignoredPlugins.map(renderIgnored)
-            : [h('div', { className: 'lsync-hint' }, t('ignoredHint'))],
-          h(
-            'button',
-            { type: 'button', className: 'lsync-btn subtle', onClick: () => setShowIgnored((value) => !value) },
-            showIgnored ? t('hide') : t('show'),
-          ),
-        ),
-        builtinPlugins.length
-          ? h(
-              'details',
-              { className: 'lsync-details' },
-              h('summary', null, `${t('builtinGroup')}（${builtinPlugins.length}）`),
-              h('div', { className: 'lsync-hint' }, t('builtinGroupHint')),
-              builtinPlugins.map((plugin) =>
-                h(
-                  'div',
-                  { className: 'lsync-plugin compact', key: plugin.id },
-                  h(
-                    'div',
-                    null,
-                    h('div', { className: 'lsync-plugin-name' }, plugin.name),
-                    h('div', { className: 'lsync-plugin-meta' }, pluginMeta(plugin)),
-                  ),
-                  h(
-                    'div',
-                    { className: 'lsync-plugin-actions' },
-                    h(
-                      'button',
-                      {
-                        type: 'button',
-                        className: 'lsync-btn subtle',
-                        disabled: Boolean(busy),
-                        onClick: () => setCategory(plugin, 'sync'),
-                      },
-                      t('syncSettingsOnly'),
-                    ),
-                  ),
-                ),
-              ),
-            )
-          : null,
+              )
+            : null,
+        )
+      }
+
+      const renderPeers = () =>
         h(
           'details',
           { className: 'lsync-details' },
-          h('summary', null, `${t('otherDevices')}（${peers.length}）`),
+          h('summary', null, t('otherDevices') + '（' + String(peers.length) + '）'),
           peers.length === 0
             ? h('div', { className: 'lsync-hint' }, t('otherDevicesEmpty'))
             : h(
@@ -2404,7 +3600,7 @@ window.__ModuleLoader__.load({
                       h(
                         'div',
                         { className: 'lsync-plugin-meta' },
-                        `${peer.device.platform || ''} · ${t('publishedAt')} ${formatMinute(peer.device.updatedAt)}`,
+                        (peer.device.platform || '') + ' · ' + t('publishedAt') + ' ' + formatMinute(peer.device.updatedAt),
                       ),
                     ),
                     Object.entries(peer.plugins ?? {})
@@ -2416,9 +3612,16 @@ window.__ModuleLoader__.load({
                           h(
                             'span',
                             null,
-                            `${pluginId} · ${t('fieldsCount').replace('{n}', String(Object.keys(published.fields ?? {}).length))}` +
+                            pluginId +
+                              ' · ' +
+                              t('fieldsCount').replace('{n}', String(Object.keys(published.fields ?? {}).length)) +
                               (published.package?.manifest?.length
-                                ? ` · ${t('packagePublished')} ${published.package.files} · ${formatBytes(published.package.bytes)}`
+                                ? ' · ' +
+                                  t('packagePublished') +
+                                  ' ' +
+                                  String(published.package.files) +
+                                  ' · ' +
+                                  formatBytes(published.package.bytes)
                                 : ''),
                           ),
                         ),
@@ -2426,119 +3629,645 @@ window.__ModuleLoader__.load({
                   ),
                 ),
               ),
+        )
+
+      return h(
+        'div',
+        { className: 'lsync-section' },
+        h(
+          'div',
+          { className: 'lsync-section-head' },
+          h(
+            'div',
+            { className: 'lsync-section-head-main' },
+            h('h3', { className: 'lsync-section-title' }, t('sectionPlugins')),
+            h('p', { className: 'lsync-section-note' }, t('pluginSyncHint')),
+          ),
+          h(
+            'div',
+            { className: 'lsync-actions' },
+            h(ConfirmButton, {
+              t,
+              label: t('resetAll'),
+              confirmLabel: t('confirmReset'),
+              className: 'lsync-btn subtle',
+              disabled: Boolean(busy),
+              onConfirm: resetAll,
+            }),
+          ),
         ),
-        pendingItems.length
+        h(
+          'div',
+          { className: 'lsync-stat-row', role: 'group', 'aria-label': summaryText },
+          h(StatChip, {
+            label: t('pluginFilterAll'),
+            count: visiblePlugins.length,
+            tone: 'all',
+            active: filter === 'all',
+            onClick: () => setFilter('all'),
+          }),
+          h(StatChip, {
+            label: t('categoryPending'),
+            count: counts.pending,
+            tone: 'pending',
+            active: filter === 'pending',
+            onClick: () => setFilter(filter === 'pending' ? 'all' : 'pending'),
+          }),
+          h(StatChip, {
+            label: t('categorySync'),
+            count: counts.sync,
+            tone: 'sync',
+            active: filter === 'sync',
+            onClick: () => setFilter(filter === 'sync' ? 'all' : 'sync'),
+          }),
+          h(StatChip, {
+            label: t('categoryNoSync'),
+            count: counts.noSync,
+            tone: 'no-sync',
+            active: filter === 'no-sync',
+            onClick: () => setFilter(filter === 'no-sync' ? 'all' : 'no-sync'),
+          }),
+          h(StatChip, {
+            label: t('categoryBuiltin'),
+            count: counts.builtin,
+            tone: 'builtin',
+            active: filter === 'builtin',
+            onClick: () => setFilter(filter === 'builtin' ? 'all' : 'builtin'),
+          }),
+        ),
+        sync.settingsAvailable ? null : h(Notice, { tone: 'warn', icon: 'alert' }, t('pluginSyncNoService')),
+        sync.settingsError
           ? h(
-              'div',
-              {
-                className: 'lsync-modal-backdrop',
-                onClick: (event) => {
-                  if (event.target === event.currentTarget) dismissAll()
-                },
-              },
-              h(
-                'div',
-                {
-                  className: 'lsync-modal',
-                  role: 'dialog',
-                  'aria-modal': 'true',
-                  'aria-labelledby': 'lsync-update-title',
-                  'aria-describedby': 'lsync-update-hint',
-                  ref: dialogRef,
-                  tabIndex: -1,
-                  onKeyDown: (event) => {
-                    if (event.key === 'Escape') {
-                      event.stopPropagation()
-                      dismissAll()
-                      return
-                    }
-                    if (event.key !== 'Tab') return
-                    const focusable = [
-                      ...(dialogRef.current?.querySelectorAll(
-                        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-                      ) ?? []),
-                    ].filter((node) => node !== dialogRef.current)
-                    if (!focusable.length) return
-                    const first = focusable[0]
-                    const last = focusable[focusable.length - 1]
-                    if (event.shiftKey && (document.activeElement === first || document.activeElement === dialogRef.current)) {
-                      event.preventDefault()
-                      last.focus()
-                    } else if (!event.shiftKey && document.activeElement === last) {
-                      event.preventDefault()
-                      first.focus()
-                    }
-                  },
-                },
-                h(
-                  'div',
-                  { className: 'lsync-modal-head' },
-                  h(
-                    'h3',
-                    { className: 'lsync-modal-title', id: 'lsync-update-title' },
-                    `${t('updateDialogTitle')} · ${pendingItems.length}`,
-                  ),
-                  h(
-                    'button',
-                    { type: 'button', className: 'lsync-btn subtle', 'aria-label': t('close'), onClick: dismissAll },
-                    '×',
-                  ),
-                ),
-                h('p', { className: 'lsync-hint', id: 'lsync-update-hint' }, t('updateDialogHint')),
-                message
-                  ? h(
-                      'div',
-                      { className: messageIsError ? 'lsync-error' : 'lsync-hint', role: messageIsError ? 'alert' : 'status' },
-                      message,
-                    )
-                  : null,
-                h(
-                  'div',
-                  { className: 'lsync-modal-list' },
-                  pendingItems.map((item) =>
-                    h(
-                      'div',
-                      { className: 'lsync-modal-item', key: `${item.deviceId}|${item.pluginId}` },
-                      h(
-                        'div',
-                        null,
-                        h('div', { className: 'lsync-plugin-name' }, item.pluginName),
-                        h('div', { className: 'lsync-plugin-meta' }, pendingMeta(t, item)),
-                      ),
-                      h(
-                        'div',
-                        { className: 'lsync-plugin-actions' },
-                        item.fieldsPending
-                          ? h(
-                              'button',
-                              { type: 'button', className: 'lsync-btn primary', disabled: Boolean(busy), onClick: () => applyPeer(item.pluginId, item.deviceId) },
-                              t('applyFromPeer'),
-                            )
-                          : null,
-                        item.packagePending
-                          ? h(
-                              'button',
-                              { type: 'button', className: 'lsync-btn', disabled: Boolean(busy), onClick: () => installPackage(item.pluginId, item.deviceId) },
-                              t('installPackage'),
-                            )
-                          : null,
-                      ),
-                    ),
-                  ),
-                ),
-                h(
-                  'div',
-                  { className: 'lsync-modal-actions' },
-                  h(
-                    'button',
-                    { type: 'button', className: 'lsync-btn primary', disabled: Boolean(busy), onClick: applyAll },
-                    t('applyAll'),
-                  ),
-                  h('button', { type: 'button', className: 'lsync-btn', onClick: dismissAll }, t('later')),
-                ),
-              ),
+              Notice,
+              { tone: 'error', icon: 'alert' },
+              t('pluginSettingsError').replace('{error}', sync.settingsError),
             )
           : null,
+        renderUpdates(),
+        h(
+          'div',
+          { className: 'lsync-toolbar' },
+          h(
+            'div',
+            { className: 'lsync-toolbar-main' },
+            h(
+              'div',
+              { className: 'lsync-search' },
+              h(Icon, { name: 'search', size: 15 }),
+              h('input', {
+                type: 'search',
+                value: query,
+                placeholder: t('pluginSearchPlaceholder'),
+                'aria-label': t('pluginSearchPlaceholder'),
+                onChange: (event) => setQuery(event.target.value),
+              }),
+              query
+                ? h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'lsync-search-clear',
+                      'aria-label': t('pluginSearchClear'),
+                      onClick: () => setQuery(''),
+                    },
+                    h(Icon, { name: 'close', size: 13 }),
+                  )
+                : null,
+            ),
+          ),
+        ),
+        message
+          ? h(
+              Notice,
+              { tone: messageIsError ? 'error' : 'success', icon: messageIsError ? 'alert' : 'check' },
+              message,
+            )
+          : null,
+        busy ? h('div', { className: 'lsync-hint', role: 'status' }, t('pluginBusyHint')) : null,
+        noMatches
+          ? h(EmptyState, {
+              icon: 'search',
+              title: !allPlugins.length
+                ? t('pluginSyncEmpty')
+                : !visiblePlugins.length
+                  ? t('pluginSyncEmptyThirdParty')
+                  : t('pluginListEmpty'),
+              hint: t('pluginListEmptyHint'),
+              action:
+                query || filter !== 'all'
+                  ? h(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'lsync-btn',
+                        onClick: () => {
+                          setQuery('')
+                          setFilter('all')
+                        },
+                      },
+                      t('pluginClearFilters'),
+                    )
+                  : null,
+            })
+          : shownGroups.map(renderGroup),
+        renderPeers(),
+      )
+    }
+
+    const SKILL_STATUS_META = {
+      applied: ['skillStatusApplied', 'skill-applied'],
+      'pending-apply': ['skillStatusPendingApply', 'skill-pending'],
+      'pending-remove': ['skillStatusPendingRemove', 'skill-pending'],
+      'content-conflict': ['skillStatusConflict', 'skill-conflict'],
+      'missing-content': ['skillStatusMissing', 'skill-missing'],
+      idle: ['skillStatusIdle', 'skill-idle'],
+    }
+
+    const SKILL_MODE_KEYS = {
+      server: 'skillModeServer',
+      local: 'skillModeLocal',
+      both: 'skillModeBoth',
+      off: 'skillModeOff',
+    }
+
+    function shortDeviceId(deviceId) {
+      const text = String(deviceId ?? '')
+      return text.length > 8 ? text.slice(0, 8) : text || '—'
+    }
+
+    function skillSiteLabel(t, site) {
+      if (site === 'server') return t('skillSiteServer')
+      if (site === 'local') return t('skillSiteLocal')
+      return site || '—'
+    }
+
+    function skillStatusBadge(t, status) {
+      const [key, className] = SKILL_STATUS_META[status] ?? SKILL_STATUS_META.idle
+      return h('span', { className: `lsync-badge ${className}` }, t(key))
+    }
+
+    function replaceTokens(text, values) {
+      let out = String(text ?? '')
+      for (const [key, value] of Object.entries(values)) {
+        out = out.split(`{${key}}`).join(String(value ?? 0))
+      }
+      return out
+    }
+
+    /** Skill 同步：本机位置、逐项声明/应用/移除、对端发布情况。 */
+
+    function SkillSyncPanel({ t, skillSync, error, onLoad, onUpdate, onApply, onRemove, onReset, onScan }) {
+      const [open, setOpen] = useState(true)
+      const [busy, setBusy] = useState('')
+      const [message, setMessage] = useState('')
+      const [messageIsError, setMessageIsError] = useState(false)
+      const [sourceChoice, setSourceChoice] = useState({})
+
+      useEffect(() => {
+        onLoad().catch(() => {})
+        // 只在挂载时拉一次；后续由各操作返回的快照更新。
+      }, [])
+
+      const show = (text, isError = false) => {
+        setMessage(text)
+        setMessageIsError(isError)
+      }
+
+      const run = async (key, action, done) => {
+        setBusy(key)
+        show('')
+        try {
+          const result = await action()
+          if (done) show(done(result))
+        } catch (actionError) {
+          show(actionError.message, true)
+        } finally {
+          setBusy('')
+        }
+      }
+
+      const rows = skillSync?.rows ?? []
+      const peers = skillSync?.peers ?? []
+      const summary = skillSync?.summary ?? {}
+      const modes = skillSync?.modes ?? ['server', 'local', 'both', 'off']
+      const site = skillSync?.site ?? 'local'
+      const summaryText = replaceTokens(t('skillSummary'), {
+        total: summary.total ?? rows.length,
+        applied: summary.applied ?? 0,
+        pendingApply: summary.pendingApply ?? 0,
+        pendingRemove: summary.pendingRemove ?? 0,
+        conflicts: summary.conflicts ?? 0,
+        missing: summary.missing ?? 0,
+      })
+      const modeCounts = { server: 0, local: 0, both: 0, off: 0, none: 0 }
+      for (const row of rows) {
+        const key = row.mode ?? 'none'
+        modeCounts[key] = (modeCounts[key] ?? 0) + 1
+      }
+
+      const rowSources = (row) => {
+        const seen = new Set()
+        const list = []
+        for (const source of row.sources ?? []) {
+          const deviceId = source?.deviceId
+          if (!deviceId || seen.has(deviceId)) continue
+          seen.add(deviceId)
+          list.push(deviceId)
+        }
+        if (!list.length && row.sourceDeviceId) list.push(row.sourceDeviceId)
+        return list
+      }
+
+      const sourceFor = (row) => {
+        const list = rowSources(row)
+        const chosen = sourceChoice[row.id]
+        if (chosen && list.includes(chosen)) return chosen
+        if (row.sourceDeviceId && list.includes(row.sourceDeviceId)) return row.sourceDeviceId
+        return list[0] ?? ''
+      }
+
+      const rowTotals = (row) =>
+        (row.sources ?? []).reduce(
+          (totals, source) => ({
+            files: totals.files + (Number(source?.files) || 0),
+            bytes: totals.bytes + (Number(source?.bytes) || 0),
+          }),
+          { files: 0, bytes: 0 },
+        )
+
+      const updateDone = (snapshot) => {
+        if (snapshot?.warning) throw new Error(snapshot.warning)
+        return t('syncSaved')
+      }
+
+      // 后端逐项返回 { id, ok, error }：成功的计数，失败的逐条列出，避免只显示「已完成」。
+      const summarizeApply = (results) => {
+        const list = Array.isArray(results) ? results : []
+        const failed = list.filter((item) => item?.ok === false)
+        const text = replaceTokens(t('skillApplyDone'), { n: list.length - failed.length })
+        if (!failed.length) return text
+        throw new Error(
+          text + ' · ' + failed.map((item) => (item.id || '') + (item.error ? ': ' + item.error : '')).join(' · '),
+        )
+      }
+
+      const summarizeRemove = (result) => {
+        if (result?.ok === false) {
+          throw new Error(result.error ? t('skillRemoveFailed') + ': ' + result.error : t('skillRemoveFailed'))
+        }
+        return replaceTokens(t('skillRemoveDone'), { n: result?.removed === false ? 0 : 1 })
+      }
+
+      const changeSite = (next) => run('site:' + next, () => onUpdate({ site: next }), updateDone)
+      const changeMode = (row, mode) => run('mode:' + row.id, () => onUpdate({ skillId: row.id, mode }), updateDone)
+
+      const applyRow = (row) =>
+        run(
+          'apply:' + row.id,
+          () => {
+            const sourceDeviceId = row.status === 'content-conflict' ? sourceFor(row) : ''
+            return onApply({ skillId: row.id, ...(sourceDeviceId ? { sourceDeviceId, force: true } : {}) })
+          },
+          summarizeApply,
+        )
+
+      const removeRow = (row) =>
+        run(
+          'remove:' + row.id,
+          () => onRemove({ skillId: row.id, ...(row.status === 'content-conflict' ? { force: true } : {}) }),
+          summarizeRemove,
+        )
+
+      const applyAll = () => run('apply-all', () => onApply({ all: true }), summarizeApply)
+      const scan = () => run('scan', () => onScan({}), () => t('skillScanDone'))
+      const reset = () =>
+        run('reset', () => onReset({}), (snapshot) => {
+          if (snapshot?.warning) throw new Error(snapshot.warning)
+          return t('skillResetDone')
+        })
+
+      const renderRow = (row) => {
+        const totals = rowTotals(row)
+        const sources = rowSources(row)
+        const status = row.status ?? 'idle'
+        const conflict = status === 'content-conflict'
+        const hash = String(row.hash ?? row.installed?.hash ?? '')
+        const sourceText = sources.length ? sources.map(shortDeviceId).join('、') : '—'
+        const installed = Boolean(row.installed)
+        const modeMatches = Boolean(row.effective)
+        const showApply = modeMatches && status !== 'missing-content' && (!installed || status === 'pending-apply')
+        const showRemove = installed
+        return h(
+          'article',
+          { className: 'lsync-skill-card', key: row.id, 'data-status': status },
+          h(
+            'div',
+            { className: 'lsync-skill-card-head' },
+            h(
+              'div',
+              { className: 'lsync-skill-title-wrap' },
+              h(
+                'div',
+                { className: 'lsync-skill-title-line' },
+                h('span', { className: 'lsync-skill-name' }, row.id),
+                h(
+                  'span',
+                  { className: 'lsync-hash', title: hash ? t('skillHashLabel') + ': ' + hash : undefined },
+                  hash ? hash.slice(0, 8) : '—',
+                ),
+                skillStatusBadge(t, status),
+              ),
+              h(
+                'div',
+                { className: 'lsync-skill-meta' },
+                h('span', null, t('skillSourceDevice') + '：' + sourceText),
+                h('span', null, '·'),
+                h(
+                  'span',
+                  null,
+                  replaceTokens(t('packageEstimate'), {
+                    files: totals.files,
+                    size: formatBytes(totals.bytes),
+                  }),
+                ),
+                row.declaredBy
+                  ? h('span', null, '· ' + t('skillDeclaredBy') + ' ' + shortDeviceId(row.declaredBy))
+                  : null,
+              ),
+            ),
+            h(
+              'div',
+              { className: 'lsync-skill-controls' },
+              h(SegmentedControl, {
+                label: t('skillMode') + ' · ' + row.id,
+                value: row.mode ?? '',
+                disabled: Boolean(busy),
+                className: 'lsync-skill-mode',
+                options: modes.map((mode) => ({
+                  id: mode,
+                  label: t(SKILL_MODE_KEYS[mode] ?? mode),
+                  tone: mode === 'server' ? 'server' : mode === 'local' ? 'local' : undefined,
+                })),
+                onChange: (mode) => changeMode(row, mode),
+              }),
+              conflict
+                ? h(
+                    'label',
+                    { className: 'lsync-field' },
+                    h('span', null, t('skillSourceDevice')),
+                    h(
+                      'select',
+                      {
+                        value: sourceFor(row),
+                        disabled: Boolean(busy),
+                        onChange: (event) =>
+                          setSourceChoice((current) => ({ ...current, [row.id]: event.target.value })),
+                      },
+                      sources.map((deviceId) =>
+                        h('option', { key: deviceId, value: deviceId }, shortDeviceId(deviceId)),
+                      ),
+                    ),
+                  )
+                : null,
+              showRemove
+                ? h(ConfirmButton, {
+                    t,
+                    label: t('skillRemove'),
+                    confirmLabel: t('skillConfirmRemove'),
+                    className: 'lsync-btn subtle danger-text',
+                    disabled: Boolean(busy),
+                    onConfirm: () => removeRow(row),
+                  })
+                : null,
+              showApply
+                ? h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'lsync-btn primary',
+                      disabled: Boolean(busy) || (conflict && !sourceFor(row)),
+                      'aria-label': t('skillApply') + ' · ' + row.id,
+                      onClick: () => applyRow(row),
+                    },
+                    t('skillApplyHere'),
+                  )
+                : null,
+            ),
+          ),
+          conflict ? h('div', { className: 'lsync-warn' }, t('skillConflictHint')) : null,
+          installed
+            ? h(
+                'div',
+                { className: 'lsync-skill-installed' },
+                h(Icon, { name: 'check', size: 13 }),
+                h('span', null, t('skillInstalledHint')),
+                row.installed?.appliedAt
+                  ? h(
+                      'span',
+                      null,
+                      '· ' + replaceTokens(t('skillAppliedAt'), { time: formatMinute(row.installed.appliedAt) }),
+                    )
+                  : null,
+              )
+            : null,
+          !modeMatches && row.mode && row.mode !== 'off'
+            ? h('div', { className: 'lsync-hint' }, t('skillNotEffectiveHint'))
+            : null,
+          status === 'missing-content' ? h('div', { className: 'lsync-warn' }, t('skillMissingHint')) : null,
+        )
+      }
+
+      const body = !skillSync
+        ? error
+          ? h(
+              Notice,
+              {
+                tone: 'error',
+                icon: 'alert',
+                actions: h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'lsync-btn subtle',
+                    onClick: () => onLoad().catch(() => {}),
+                  },
+                  t('retry'),
+                ),
+              },
+              error,
+            )
+          : h(LoadingState, { label: t('skillLoading') })
+        : h(
+            'div',
+            { className: 'lsync-panel' },
+            h(
+              'div',
+              { className: 'lsync-card lsync-skill-overview' },
+              h(
+                'div',
+                { className: 'lsync-skill-overview-head' },
+                h(
+                  'div',
+                  { className: 'lsync-skill-overview-main' },
+                  h(
+                    'span',
+                    { className: 'lsync-site-badge', 'data-site': site },
+                    h(Icon, { name: site === 'server' ? 'server' : 'laptop', size: 14 }),
+                    t('skillSiteBadge').replace('{site}', skillSiteLabel(t, site)),
+                  ),
+                  h('p', { className: 'lsync-hint' }, t('skillSyncHint')),
+                ),
+                h(SegmentedControl, {
+                  label: t('skillSite'),
+                  value: site,
+                  disabled: Boolean(busy),
+                  options: [
+                    { id: 'server', label: t('skillSiteServer'), tone: 'server' },
+                    { id: 'local', label: t('skillSiteLocal'), tone: 'local' },
+                  ],
+                  onChange: changeSite,
+                }),
+              ),
+              h(
+                'div',
+                { className: 'lsync-skill-overview-meta' },
+                h('span', { className: 'lsync-mono' }, t('skillRoot') + '：' + (skillSync.skillRoot || '—')),
+                h('span', null, (skillSync.deviceName || '—') + ' · ' + shortDeviceId(skillSync.deviceId)),
+              ),
+              h(
+                'div',
+                { className: 'lsync-mode-stats', role: 'group', 'aria-label': t('skillModeStatsLabel') },
+                modes.map((mode) =>
+                  h(
+                    'span',
+                    { className: 'lsync-mode-stat', 'data-mode': mode, key: mode },
+                    t(SKILL_MODE_KEYS[mode] ?? mode),
+                    h('strong', null, String(modeCounts[mode] ?? 0)),
+                  ),
+                ),
+                modeCounts.none
+                  ? h(
+                      'span',
+                      { className: 'lsync-mode-stat', 'data-mode': 'none' },
+                      t('skillModeNone'),
+                      h('strong', null, String(modeCounts.none)),
+                    )
+                  : null,
+              ),
+            ),
+            h(
+              'div',
+              { className: 'lsync-toolbar', role: 'toolbar', 'aria-label': t('skillToolbarLabel') },
+              h(
+                'div',
+                { className: 'lsync-toolbar-main' },
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'lsync-btn primary',
+                    disabled: Boolean(busy) || !rows.length,
+                    onClick: applyAll,
+                  },
+                  busy === 'apply-all' ? t('syncing') : t('skillApplyAll'),
+                ),
+                h(
+                  'button',
+                  { type: 'button', className: 'lsync-btn', disabled: Boolean(busy), onClick: scan },
+                  busy === 'scan' ? t('loading') : t('skillRescan'),
+                ),
+                h(ConfirmButton, {
+                  t,
+                  label: t('skillResetDecls'),
+                  confirmLabel: t('skillConfirmReset'),
+                  className: 'lsync-btn subtle',
+                  disabled: Boolean(busy),
+                  onConfirm: reset,
+                }),
+              ),
+              busy ? h('span', { className: 'lsync-hint', role: 'status' }, t('skillBusyWorking')) : null,
+            ),
+            message
+              ? h(
+                  Notice,
+                  { tone: messageIsError ? 'error' : 'success', icon: messageIsError ? 'alert' : 'check' },
+                  message,
+                )
+              : null,
+            error ? h(Notice, { tone: 'error', icon: 'alert' }, error) : null,
+            h(
+              'div',
+              { className: 'lsync-group' },
+              h(
+                'div',
+                { className: 'lsync-group-head' },
+                h(
+                  'h4',
+                  { className: 'lsync-group-title' },
+                  h(Icon, { name: 'sparkles', size: 14 }),
+                  t('sectionSkills'),
+                  h('span', { className: 'lsync-pill' }, String(rows.length)),
+                ),
+              ),
+              rows.length
+                ? h('div', { className: 'lsync-skill-list' }, rows.map(renderRow))
+                : h(EmptyState, { icon: 'sparkles', title: t('skillNoRows'), hint: t('skillNoRowsHint') }),
+            ),
+            h(
+              'details',
+              { className: 'lsync-details' },
+              h('summary', null, t('skillPeers') + '（' + String(peers.length) + '）'),
+              peers.length
+                ? h(
+                    'div',
+                    { className: 'lsync-peers' },
+                    peers.map((peer) =>
+                      h(
+                        'div',
+                        { className: 'lsync-peer', key: peer.deviceId },
+                        h('span', { className: 'lsync-dot' }),
+                        h(
+                          'div',
+                          { className: 'lsync-peer-main' },
+                          h('div', { className: 'lsync-peer-name' }, peer.name || shortDeviceId(peer.deviceId)),
+                          h(
+                            'div',
+                            { className: 'lsync-peer-meta' },
+                            [
+                              skillSiteLabel(t, peer.site),
+                              replaceTokens(t('skillPeerMeta'), { skills: peer.skills ?? 0, decls: peer.decls ?? 0 }),
+                              peer.updatedAt ? t('publishedAt') + ' ' + formatMinute(peer.updatedAt) : null,
+                            ]
+                              .filter(Boolean)
+                              .join(' · '),
+                          ),
+                        ),
+                      ),
+                    ),
+                  )
+                : h('div', { className: 'lsync-hint' }, t('skillNoPeers')),
+            ),
+          )
+
+      return h(
+        'div',
+        { className: 'lsync-section' },
+        h(
+          'div',
+          { className: 'lsync-section-head' },
+          h(
+            'div',
+            { className: 'lsync-section-head-main' },
+            h('h3', { className: 'lsync-section-title' }, t('sectionSkills')),
+            h('p', { className: 'lsync-section-note' }, summaryText),
+          ),
+          h(
+            'button',
+            { type: 'button', className: 'lsync-btn subtle', onClick: () => setOpen((value) => !value) },
+            open ? t('collapse') : t('show'),
+          ),
+        ),
+        open ? body : null,
       )
     }
 
@@ -2571,11 +4300,15 @@ window.__ModuleLoader__.load({
       )
     }
 
+
     function Section({ t }) {
       const [status, setStatus] = useState(null)
       const [error, setError] = useState('')
       const [actionError, setActionError] = useState('')
       const [refreshTick, setRefreshTick] = useState(0)
+      const [skillSync, setSkillSync] = useState(null)
+      const [skillSyncError, setSkillSyncError] = useState('')
+      const [tab, setTab] = useState('sync')
       const pollSeq = useRef(0)
       const localRev = useRef(0)
 
@@ -2652,6 +4385,73 @@ window.__ModuleLoader__.load({
         return payload.result
       }
 
+      const loadSkillSync = async () => {
+        try {
+          const payload = await request('/api/plugin/skill-sync')
+          setSkillSync(payload.skillSync)
+          setSkillSyncError('')
+          return payload.skillSync
+        } catch (loadError) {
+          setSkillSyncError(loadError.message)
+          throw loadError
+        }
+      }
+
+      const updateSkillSync = async (body) => {
+        beginLocalChange()
+        const payload = await request('/api/plugin/skill-sync', {
+          method: 'PUT',
+          body: JSON.stringify(body),
+        })
+        setSkillSync(payload.skillSync)
+        setSkillSyncError('')
+        return payload.skillSync
+      }
+
+      const applySkillSync = async (body) => {
+        beginLocalChange()
+        const payload = await request('/api/plugin/skill-sync/apply', {
+          method: 'POST',
+          body: JSON.stringify(body),
+        })
+        setSkillSync(payload.skillSync)
+        setSkillSyncError('')
+        return payload.result
+      }
+
+      const removeSkillSync = async (body) => {
+        beginLocalChange()
+        const payload = await request('/api/plugin/skill-sync/remove', {
+          method: 'POST',
+          body: JSON.stringify(body),
+        })
+        setSkillSync(payload.skillSync)
+        setSkillSyncError('')
+        return payload.result
+      }
+
+      const resetSkillSync = async (body) => {
+        beginLocalChange()
+        const payload = await request('/api/plugin/skill-sync/reset', {
+          method: 'POST',
+          body: JSON.stringify(body ?? {}),
+        })
+        setSkillSync(payload.skillSync)
+        setSkillSyncError('')
+        return payload.skillSync
+      }
+
+      const scanSkillSync = async (body) => {
+        beginLocalChange()
+        const payload = await request('/api/plugin/skill-sync/scan', {
+          method: 'POST',
+          body: JSON.stringify(body ?? {}),
+        })
+        setSkillSync(payload.skillSync)
+        setSkillSyncError('')
+        return payload.skillSync
+      }
+
       const retryRefresh = () => {
         setError('')
         setRefreshTick((value) => value + 1)
@@ -2685,12 +4485,14 @@ window.__ModuleLoader__.load({
             'div',
             { className: 'lsync-root' },
             actionBanner,
-            refreshError ?? h('div', { className: 'lsync-meta' }, t('loading')),
+            refreshError ?? h(LoadingState, { label: t('loading') }),
           ),
         )
       }
       const agent = status.agent ?? {}
       const devices = status.devices ?? []
+      const peerCount = agent.peerCount ?? 0
+      const connected = agent.status === '已连接' || peerCount > 0
       const showOnboarding = status.onboarding?.completed !== true
       const finishOnboarding = (next) => {
         beginLocalChange()
@@ -2723,6 +4525,27 @@ window.__ModuleLoader__.load({
           ),
         )
       }
+
+      const tabs = [
+        { id: 'sync', label: t('sectionPlugins'), icon: 'package', count: status.pluginSync?.pending?.length ?? 0 },
+        { id: 'skills', label: t('sectionSkills'), icon: 'sparkles', count: skillSync?.rows?.length ?? 0 },
+        { id: 'connect', label: t('sectionConnect'), icon: 'link', count: devices.length + peerCount },
+        { id: 'status', label: t('sectionStatus'), icon: 'activity', count: 0 },
+      ]
+      const onTabKeyDown = (event) => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+        event.preventDefault()
+        const buttons = [...event.currentTarget.parentElement.querySelectorAll('[role="tab"]')]
+        const index = buttons.indexOf(event.currentTarget)
+        let next = index
+        if (event.key === 'Home') next = 0
+        else if (event.key === 'End') next = buttons.length - 1
+        else if (event.key === 'ArrowLeft') next = (index - 1 + buttons.length) % buttons.length
+        else next = (index + 1) % buttons.length
+        buttons[next]?.focus()
+        if (tabs[next]) setTab(tabs[next].id)
+      }
+
       return h(
         'div',
         null,
@@ -2732,29 +4555,160 @@ window.__ModuleLoader__.load({
           { className: 'lsync-root' },
           actionBanner,
           refreshError,
-          h(PluginSyncPanel, {
-            t,
-            sync: status.pluginSync,
-            onUpdate: updatePluginSync,
-            onApply: applyPluginSync,
-            onApplyPackage: applyPluginPackage,
-            onReset: resetPluginSync,
-          }),
-          h(ConnectPanel, { t, status }),
           h(
             'header',
-            { className: 'lsync-header' },
-            h('p', { className: 'lsync-sub' }, t('topologyHint')),
+            { className: 'lsync-identity' },
             h(
               'div',
-              { className: 'lsync-badges' },
-              h('span', { className: statusPillClass(agent.status) }, `${t('statusLabel')}：${agent.statusLabel || t('idle')}`),
+              { className: 'lsync-identity-main' },
+              h(
+                'span',
+                { className: 'lsync-identity-mark', 'aria-hidden': 'true' },
+                h(Icon, { name: 'link', size: 20 }),
+              ),
+              h(
+                'div',
+                { className: 'lsync-identity-text' },
+                h('h2', { className: 'lsync-identity-name' }, t('title')),
+                h(
+                  'div',
+                  { className: 'lsync-identity-meta' },
+                  h('span', null, agent.deviceName || t('identityUnnamed')),
+                  h('span', { className: 'lsync-sep', 'aria-hidden': 'true' }, '·'),
+                  h('span', null, agent.deviceType || t('identityUnknownPlatform')),
+                  h('span', { className: 'lsync-sep', 'aria-hidden': 'true' }, '·'),
+                  h(
+                    'span',
+                    { className: statusPillClass(agent.status), 'aria-label': t('statusLabel') + '：' + (agent.statusLabel || t('idle')) },
+                    h('span', { className: 'lsync-dot ' + (connected ? 'online' : ''), 'aria-hidden': 'true' }),
+                    agent.statusLabel || t('idle'),
+                  ),
+                ),
+              ),
+            ),
+            h(
+              'div',
+              { className: 'lsync-identity-actions' },
               h('span', { className: 'lsync-pill' }, t('deviceCount').replace('{n}', String(devices.length))),
-              h('span', { className: 'lsync-pill' }, t('peerCount').replace('{n}', String(agent.peerCount ?? 0))),
-              h('button', { className: 'lsync-btn subtle', type: 'button', onClick: restartOnboarding }, t('onboardRestart')),
+              h('span', { className: 'lsync-pill' }, t('peerCount').replace('{n}', String(peerCount))),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'lsync-btn primary',
+                  onClick: () => {
+                    setTab('connect')
+                    document.getElementById?.('lsync-tab-connect')?.focus()
+                  },
+                },
+                h(Icon, { name: 'link', size: 14 }),
+                t('connectAction'),
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'lsync-icon-btn',
+                  'aria-label': t('onboardRestart'),
+                  title: t('onboardRestart'),
+                  onClick: restartOnboarding,
+                },
+                h(Icon, { name: 'refresh', size: 15 }),
+              ),
             ),
           ),
-          h(StatusPanel, { t, status }),
+          h(
+            'div',
+            { className: 'lsync-tabs', role: 'tablist', 'aria-label': t('navLabel') },
+            tabs.map((item) =>
+              h(
+                'button',
+                {
+                  key: item.id,
+                  type: 'button',
+                  role: 'tab',
+                  id: 'lsync-tab-' + item.id,
+                  'aria-selected': String(tab === item.id),
+                  'aria-controls': 'lsync-panel-' + item.id,
+                  'aria-label': item.label,
+                  title: item.label,
+                  tabIndex: tab === item.id ? 0 : -1,
+                  className: 'lsync-tab',
+                  'data-active': String(tab === item.id),
+                  onClick: () => setTab(item.id),
+                  onKeyDown: onTabKeyDown,
+                },
+                h(Icon, { name: item.icon, size: 15 }),
+                h('span', { className: 'lsync-tab-label' }, item.label),
+                item.count ? h('span', { className: 'lsync-tab-count' }, String(item.count)) : null,
+              ),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'lsync-views' },
+            h(
+              'section',
+              {
+                role: 'tabpanel',
+                id: 'lsync-panel-sync',
+                'aria-labelledby': 'lsync-tab-sync',
+                hidden: tab !== 'sync',
+                className: 'lsync-view',
+              },
+              h(PluginSyncPanel, {
+                t,
+                sync: status.pluginSync,
+                onUpdate: updatePluginSync,
+                onApply: applyPluginSync,
+                onApplyPackage: applyPluginPackage,
+                onReset: resetPluginSync,
+              }),
+            ),
+            h(
+              'section',
+              {
+                role: 'tabpanel',
+                id: 'lsync-panel-skills',
+                'aria-labelledby': 'lsync-tab-skills',
+                hidden: tab !== 'skills',
+                className: 'lsync-view',
+              },
+              h(SkillSyncPanel, {
+                t,
+                skillSync,
+                error: skillSyncError,
+                onLoad: loadSkillSync,
+                onUpdate: updateSkillSync,
+                onApply: applySkillSync,
+                onRemove: removeSkillSync,
+                onReset: resetSkillSync,
+                onScan: scanSkillSync,
+              }),
+            ),
+            h(
+              'section',
+              {
+                role: 'tabpanel',
+                id: 'lsync-panel-connect',
+                'aria-labelledby': 'lsync-tab-connect',
+                hidden: tab !== 'connect',
+                className: 'lsync-view',
+              },
+              h(ConnectPanel, { t, status }),
+            ),
+            h(
+              'section',
+              {
+                role: 'tabpanel',
+                id: 'lsync-panel-status',
+                'aria-labelledby': 'lsync-tab-status',
+                hidden: tab !== 'status',
+                className: 'lsync-view',
+              },
+              h(StatusPanel, { t, status }),
+            ),
+          ),
         ),
       )
     }

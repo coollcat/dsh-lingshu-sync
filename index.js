@@ -14,6 +14,7 @@ import { createLingshu } from './lib/lingshu.js'
 import { createMemoryService } from './lib/memory.js'
 import { createPluginSync } from './lib/plugin-sync.js'
 import { createRegistry } from './lib/registry.js'
+import { createSkillSync } from './lib/skill-sync.js'
 import { HttpError, createApiRouter, readJson, sendJson } from './server/server.js'
 
 /** 前缀路由固定挂载点；配对链接里的 path 参数与它一致。 */
@@ -40,7 +41,16 @@ function authPolicy(request) {
 
 export const inject = ['webServer']
 
-const CONFIG_KEYS = new Set(['role', 'dataDir', 'memoryRoot', 'syncRoot', 'serverUrl', 'profileDir'])
+const CONFIG_KEYS = new Set([
+  'role',
+  'site',
+  'dataDir',
+  'memoryRoot',
+  'syncRoot',
+  'skillRoot',
+  'serverUrl',
+  'profileDir',
+])
 
 /**
  * Cordis 用 Standard Schema 校验配置（`Config['~standard'].validate`）。
@@ -62,12 +72,16 @@ export const Config = {
       if (!['auto', 'web', 'desktop'].includes(role)) {
         return { issues: [{ message: 'role 必须是 auto、web 或 desktop' }] }
       }
-      for (const key of ['dataDir', 'memoryRoot', 'syncRoot', 'serverUrl', 'profileDir']) {
+      const site = input.site ?? 'auto'
+      if (!['auto', 'server', 'local'].includes(site)) {
+        return { issues: [{ message: 'site 必须是 auto、server 或 local' }] }
+      }
+      for (const key of ['dataDir', 'memoryRoot', 'syncRoot', 'skillRoot', 'serverUrl', 'profileDir']) {
         if (input[key] !== undefined && typeof input[key] !== 'string') {
           return { issues: [{ message: `${key} 必须是字符串` }] }
         }
       }
-      return { value: { ...input, role } }
+      return { value: { ...input, role, site } }
     },
   },
 }
@@ -75,6 +89,18 @@ export const Config = {
 function resolveRole(configured) {
   if (configured === 'web' || configured === 'desktop') return configured
   return process.env.DSH_PROFILE === 'desktop' ? 'desktop' : 'web'
+}
+
+/**
+ * 本机属于「服务器」还是「本地」：skill 同步按它决定哪些 skill 落地。
+ * 显式配置优先；否则按 profile 目录名判断（desktop=本地，web/headless=服务器）。
+ */
+function resolveSite(configured, profileDir, role) {
+  if (configured === 'server' || configured === 'local') return configured
+  const base = path.basename(String(profileDir ?? '')).toLowerCase()
+  if (base === 'desktop') return 'local'
+  if (base === 'web' || base === 'headless') return 'server'
+  return role === 'desktop' ? 'local' : 'server'
 }
 
 /**
@@ -86,8 +112,15 @@ export function apply(ctx, config = {}) {
   const home = os.homedir()
   const dataDir = config.dataDir || path.join(home, '.lingshu-sync', role)
   const syncRoot = config.syncRoot || path.join(home, '.lingshu-sync', 'memory')
+  const profileDir =
+    config.profileDir ||
+    process.env.DSH_PROFILE_DIR ||
+    path.join(home, '.dsh', 'profiles', process.env.DSH_PROFILE || role)
   const lingshu = createLingshu({
     getPluginManager: () => ctx.get('pluginManager'),
+    // 显式传入 profile：没有 DSH_PROFILE_DIR 的环境里也能检测/安装到当前 profile，
+    // 而不是退回「npm 全局安装」（全局安装不会出现在插件页）。
+    profileDir,
   })
   // 记忆根：显式配置 > 环境变量 > 灵枢实际写入的 paths.json > 默认位置。
   // 用函数而不是常量：接入设备时 ensureLingshu 可能改写灵枢记忆根，接口要跟着走。
@@ -112,12 +145,18 @@ export function apply(ctx, config = {}) {
     stateDir: path.join(dataDir, 'agent'),
     syncRoot,
     memoryRoot: resolveMemoryRoot,
-    profileDir:
-      config.profileDir ||
-      process.env.DSH_PROFILE_DIR ||
-      path.join(home, '.dsh', 'profiles', process.env.DSH_PROFILE || role),
+    profileDir,
     getDeviceName: () => agent.getConfig()?.deviceName,
     getSettings: () => ctx.get('settings'),
+  })
+  const skillSync = createSkillSync({
+    stateDir: path.join(dataDir, 'agent'),
+    syncRoot,
+    memoryRoot: resolveMemoryRoot,
+    skillRoot: config.skillRoot || path.join(home, '.dsh', 'skills'),
+    deviceId: pluginSync.deviceId(),
+    deviceName: () => agent.getConfig()?.deviceName ?? '',
+    site: resolveSite(config.site, profileDir, role),
   })
   agent.log(
     `插件已加载：role=${role}，profile=${config.profileDir || process.env.DSH_PROFILE_DIR || 'auto'}，state=${path.join(dataDir, 'agent')}，已保存对端 ${agent.snapshot().peerCount} 个`,
@@ -132,6 +171,11 @@ export function apply(ctx, config = {}) {
     pluginSync.publish()
   } catch (error) {
     agent.log(`插件同步发布失败：${error.message}`)
+  }
+  try {
+    skillSync.publish()
+  } catch (error) {
+    agent.log(`Skill 同步发布失败：${error.message}`)
   }
   // 插件重载/DSH 重启后自动恢复已保存的对端；失败只标记错误，不删除配置。
   void agent.resumeAll()
@@ -159,6 +203,7 @@ export function apply(ctx, config = {}) {
             syncRoot,
             agent: agent.snapshot(),
             pluginSync: pluginSync.snapshot(),
+            skillSync: skillSync.snapshot(),
             onboarding: registry.getSettings().onboarding ?? null,
           })
           return
@@ -248,6 +293,62 @@ export function apply(ctx, config = {}) {
           } catch (error) {
             sendJson(res, 400, { ok: false, error: error.message, pluginSync: pluginSync.snapshot() })
           }
+          return
+        }
+
+        if (pathname === '/api/plugin/skill-sync' && (req.method ?? 'GET') === 'GET') {
+          sendJson(res, 200, { ok: true, skillSync: skillSync.snapshot() })
+          return
+        }
+
+        if (pathname === '/api/plugin/skill-sync' && req.method === 'PUT') {
+          const body = await readJson(req)
+          try {
+            sendJson(res, 200, { ok: true, skillSync: skillSync.update(body) })
+          } catch (error) {
+            sendJson(res, 400, { ok: false, error: error.message })
+          }
+          return
+        }
+
+        if (pathname === '/api/plugin/skill-sync/apply' && req.method === 'POST') {
+          const body = await readJson(req)
+          try {
+            const result = await skillSync.apply(body)
+            sendJson(res, 200, { ok: true, result: result.results, skillSync: result.snapshot })
+          } catch (error) {
+            sendJson(res, 400, { ok: false, error: error.message, skillSync: skillSync.snapshot() })
+          }
+          return
+        }
+
+        if (pathname === '/api/plugin/skill-sync/remove' && req.method === 'POST') {
+          const body = await readJson(req)
+          try {
+            const result = skillSync.remove(body)
+            sendJson(res, 200, {
+              ok: true,
+              result: {
+                ok: result.ok,
+                error: result.error ?? null,
+                removed: result.removed ?? false,
+                backup: result.backup ?? null,
+              },
+              skillSync: result.snapshot,
+            })
+          } catch (error) {
+            sendJson(res, 400, { ok: false, error: error.message })
+          }
+          return
+        }
+
+        if (pathname === '/api/plugin/skill-sync/reset' && req.method === 'POST') {
+          sendJson(res, 200, { ok: true, skillSync: skillSync.reset() })
+          return
+        }
+
+        if (pathname === '/api/plugin/skill-sync/scan' && req.method === 'POST') {
+          sendJson(res, 200, { ok: true, skillSync: skillSync.scan() })
           return
         }
 

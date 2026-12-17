@@ -384,6 +384,61 @@ test('重启后自动重连使用连接时保存的最终地址（profile.baseUr
   }
 })
 
+test('旧版本对端：profile.baseUrl 缺挂载前缀时，重连从 peer.baseUrl 恢复', async () => {
+  const t = await startTestServer()
+  try {
+    const created = await jsonFetch(`${t.baseUrl}/api/pairing`, {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'lan' }),
+    })
+    const link = created.payload.pairing.link
+    const seenProfiles = []
+    const transportFactory = async ({ profile }) => {
+      seenProfiles.push({ ...profile })
+      return {
+        baseUrl: profile?.baseUrl || t.baseUrl,
+        describe: () => 'fake',
+        async start() {},
+        async stop() {},
+      }
+    }
+    const mounted = `${t.baseUrl}/lingshu-sync`
+    // 模拟旧客户端：profile.baseUrl 只有站点根，挂载前缀只存在 peer.baseUrl。
+    const fetchImpl = (url, init) =>
+      globalThis.fetch(String(url).replace('/lingshu-sync', ''), init)
+    const home = tmpHome()
+    const first = createAgent({
+      home,
+      lingshu: makeLingshu(home, { installed: true }),
+      transportFactory,
+    })
+    await first.connect({ deviceName: '旧版机', link })
+    await first.shutdown()
+
+    const configFile = path.join(home, '.lingshu-sync', 'config.json')
+    const config = JSON.parse(fs.readFileSync(configFile, 'utf8'))
+    const peer = Object.values(config.peers)[0]
+    peer.profile = { ...peer.profile, baseUrl: t.baseUrl }
+    peer.baseUrl = mounted
+    fs.writeFileSync(configFile, JSON.stringify(config, null, 2))
+
+    const second = createAgent({
+      home,
+      lingshu: makeLingshu(home, { installed: true }),
+      transportFactory,
+      fetch: fetchImpl,
+    })
+    await second.resumeAll()
+    const resumed = second.snapshot().peers[0]
+    assert.equal(resumed.status, 'connected')
+    assert.equal(resumed.baseUrl, mounted)
+    assert.equal(seenProfiles[seenProfiles.length - 1].baseUrl, mounted)
+    await second.disconnect()
+  } finally {
+    await t.close()
+  }
+})
+
 test('心跳连续失败标记错误，恢复后回到已连接', async () => {
   const t = await startTestServer()
   let agent = null
@@ -541,6 +596,56 @@ test('resume 失败标记 error 并持久化，成功恢复清理错误状态', 
     if (first) await first.shutdown().catch(() => {})
     if (second) await second.shutdown().catch(() => {})
     if (third) await third.disconnect().catch(() => {})
+    await t.close()
+  }
+})
+
+test('重连失败后按退避自动重试，成功后恢复连接', async () => {
+  const t = await startTestServer()
+  let first = null
+  let second = null
+  try {
+    const home = tmpHome()
+    const fakeTransport = async ({ profile }) => ({
+      baseUrl: profile.baseUrl || t.baseUrl,
+      describe: () => 'fake',
+      async start() {},
+      async stop() {},
+    })
+    first = createAgent({
+      home,
+      lingshu: makeLingshu(home, { installed: true }),
+      transportFactory: fakeTransport,
+    })
+    await first.connect({ deviceName: '重试机', code: await newCode(t), serverUrl: t.baseUrl })
+    await first.shutdown()
+    first = null
+
+    let attempts = 0
+    second = createAgent({
+      home,
+      lingshu: makeLingshu(home, { installed: true }),
+      retryBaseMs: 15,
+      retryMaxMs: 40,
+      transportFactory: async (options) => {
+        attempts += 1
+        if (attempts === 1) throw new Error('暂时断开')
+        return fakeTransport(options)
+      },
+    })
+    await second.resumeAll()
+    assert.equal(second.snapshot().peers[0].status, 'error')
+    const deadline = Date.now() + 2000
+    while (Date.now() < deadline && second.snapshot().peers[0].status !== 'connected') {
+      await new Promise((resolve) => setTimeout(resolve, 10))
+    }
+    assert.equal(second.snapshot().peers[0].status, 'connected')
+    assert.ok(attempts >= 2)
+    await second.disconnect()
+    second = null
+  } finally {
+    if (first) await first.shutdown().catch(() => {})
+    if (second) await second.disconnect().catch(() => {})
     await t.close()
   }
 })

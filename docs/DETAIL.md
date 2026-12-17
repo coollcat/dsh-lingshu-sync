@@ -46,14 +46,16 @@
   name: 'dsh-lingshu-sync'
   config:
     role: auto            # auto | web | desktop
+    site: auto            # auto | server | local（skill 同步的本机位置）
     dataDir: ~/.lingshu-sync/web
     memoryRoot: ~/.dsh/.dsh-memory/data/mdcg
     syncRoot: ~/.lingshu-sync/memory
+    skillRoot: ~/.dsh/skills
 ```
 
 ## 插件同步
 
-插件页的「dsh同步」标签是单页面：最上方是插件同步清单（默认只列第三方插件），往下是「创建连接 / 输入连接」两个按钮及对应面板，最后是运行状态。
+插件页的「dsh同步」标签顶部是设备身份栏，下面分为四个页签：插件同步、Skill 同步、连接与设备、运行状态。插件同步清单默认只列第三方插件；「创建连接 / 输入连接」与设备管理在「连接与设备」页签。
 
 清单默认只展开需要处理的内容，分三组：
 
@@ -87,6 +89,31 @@ schema（对象嵌套、常量联合选项、数值范围、密钥角色），�
 本地插件（`link:` / `file:` 依赖）可发布代码包到
 `_plugin_sync/packages/<deviceId>/<插件名>/`。安装端逐文件校验 SHA-256，备份旧目录，
 写入 profile 的 `node_modules`，并把依赖改成 `file:`；必须重启 DSH 才能加载。
+
+## Skill 同步
+
+DSH 的 skill 是普通目录（`<root>/<name>/SKILL.md`，或平铺 `<root>/<name>.md`），由
+`skill-filesystem` 扫描并监听，落地后无需重启。插件在记忆根里使用独立命名空间 `_skill_sync`：
+
+| 内容 | 位置 |
+|---|---|
+| 设备声明（位置、每个 skill 的模式、内容清单） | `_skill_sync/devices/<deviceId>.json` |
+| skill 文件包（逐文件 size + SHA-256） | `_skill_sync/packages/<deviceId>/<skill>/` |
+| 本机状态（managed 记录、备份索引） | `<状态目录>/skill-sync.json` |
+| 替换/删除前的备份 | `<状态目录>/skill-backup/` |
+
+- 模式：`server` 仅服务器、`local` 仅本地、`both` 两端、`off` 关闭。每台设备只写自己的声明文档，
+  读端合并所有设备文档：同一 skill 按 `at` 降序、平局按设备 id 取第一条（LWW）。
+- 本机位置 `site` 默认按 profile 目录判断（`desktop`=local，`web`/`headless`=server），可在界面修改。
+- 生效 = 模式匹配本机位置；生效但没有落地副本时显示「待应用」，不生效但仍有本插件副本时显示「待移除」。
+- 内容来源：声明里的 `sourceDeviceId`，否则声明设备，再否则任意持有该 skill 的设备。同名不同内容显示「内容冲突」，
+  用户选来源后才应用。
+- 应用：逐文件校验 size/SHA-256、路径必须落在包目录内；写入 staging 后整体替换。非本插件管理的同名目录、
+  或本机改动过的副本，必须显式确认（`force`）才替换或删除；替换/删除前备份到 `skill-backup/`。
+- 发布：默认跳过 `.git`、`node_modules`、缓存、锁文件、临时文件与冲突副本；包含密钥文件名或疑似密钥内容的
+  skill 不发布（只在清单里标记 blocked）。
+- 限额：单 skill 16MB / 2000 文件，单文件 8MB。
+- 声明和内容都通过既有记忆同步通道传输，因此 `_skill_sync` 在 `isInternalMemoryPath` 白名单里。
 
 ## 限制
 

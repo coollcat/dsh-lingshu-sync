@@ -37,7 +37,15 @@ function setupPlugin() {
       error: (...args) => state.logged.push(args),
     },
   }
-  apply(ctx, { dataDir, syncRoot, memoryRoot, profileDir, role: 'web' })
+  apply(ctx, {
+    dataDir,
+    syncRoot,
+    memoryRoot,
+    profileDir,
+    // 测试不要扫描真实家目录里的 skill。
+    skillRoot: path.join(home, '.dsh', 'skills'),
+    role: 'web',
+  })
   return { home, state, memoryRoot }
 }
 
@@ -185,6 +193,48 @@ test('prefix 路由：connect 透传 skipLingshu 与 serverUrl', async () => {
     assert.equal(disconnected.status, 200)
   } finally {
     await t.close()
+    await app.close()
+    await state.disposer?.()
+  }
+})
+
+test('prefix 路由：skill 同步读取、更新与扫描', async () => {
+  const { home, state } = setupPlugin()
+  const skillDir = path.join(home, '.dsh', 'skills', 'demo')
+  fs.mkdirSync(skillDir, { recursive: true })
+  fs.writeFileSync(
+    path.join(skillDir, 'SKILL.md'),
+    '---\nname: demo\ndescription: demo skill\n---\n\nbody\n',
+  )
+  const app = await listen(state.registered.handler)
+  try {
+    const got = await jsonFetch(`${app.baseUrl}/lingshu-sync/api/plugin/skill-sync`)
+    assert.equal(got.status, 200)
+    assert.equal(got.payload.skillSync.site, 'server')
+    assert.ok(got.payload.skillSync.rows.some((row) => row.id === 'demo'))
+
+    const put = await jsonFetch(`${app.baseUrl}/lingshu-sync/api/plugin/skill-sync`, {
+      method: 'PUT',
+      body: JSON.stringify({ site: 'local', skillId: 'demo', mode: 'both' }),
+    })
+    assert.equal(put.status, 200)
+    assert.equal(put.payload.skillSync.site, 'local')
+    const row = put.payload.skillSync.rows.find((item) => item.id === 'demo')
+    assert.equal(row.mode, 'both')
+    assert.equal(row.effective, true)
+
+    const scan = await jsonFetch(`${app.baseUrl}/lingshu-sync/api/plugin/skill-sync/scan`, {
+      method: 'POST',
+    })
+    assert.equal(scan.status, 200)
+    assert.equal(scan.payload.skillSync.summary.total, 1)
+
+    const reset = await jsonFetch(`${app.baseUrl}/lingshu-sync/api/plugin/skill-sync/reset`, {
+      method: 'POST',
+    })
+    assert.equal(reset.status, 200)
+    assert.equal(reset.payload.skillSync.rows.find((item) => item.id === 'demo').mode, null)
+  } finally {
     await app.close()
     await state.disposer?.()
   }
