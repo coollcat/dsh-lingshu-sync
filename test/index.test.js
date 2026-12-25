@@ -233,7 +233,9 @@ test('prefix 路由：skill 同步读取、更新与扫描', async () => {
       method: 'POST',
     })
     assert.equal(reset.status, 200)
-    assert.equal(reset.payload.skillSync.rows.find((item) => item.id === 'demo').mode, null)
+    const resetRow = reset.payload.skillSync.rows.find((item) => item.id === 'demo')
+    assert.equal(resetRow.mode, 'both')
+    assert.equal(resetRow.at, null)
   } finally {
     await app.close()
     await state.disposer?.()

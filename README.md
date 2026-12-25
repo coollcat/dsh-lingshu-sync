@@ -17,7 +17,7 @@ DSH 插件：设备之间通过**一次性配对链接**建立连接，自动检
 
 ## 安装
 
-要求 DSH `^0.3.0-rc.1`（`engines.dsh`）。
+要求 DSH `^0.3.0-rc.1 || ^0.4.0-alpha.1`（`engines.dsh`）。
 
 ```bash
 git clone https://github.com/coollcat/dsh-lingshu-sync.git dshsync

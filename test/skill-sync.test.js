@@ -93,7 +93,7 @@ test('发布：设备文档与文件包同时写入同步根，重复发布幂�
   }
 })
 
-test('收敛与应用：both 两端生效，server 模式在本地移除并备份', async () => {
+test('收敛与应用：both 两端生效，off 模式在本地移除并备份', async () => {
   const root = tmp()
   try {
     const a = makeDevice(root, { id: 'ps_a', site: 'server', name: 'server' })
@@ -112,7 +112,14 @@ test('收敛与应用：both 两端生效，server 模式在本地移除并备�
     row = b.sync.snapshot().rows.find((item) => item.id === 'alpha')
     assert.equal(row.status, 'applied')
 
+    // 旧 server/local 角色按两端对等同步处理，不再让另一端移除。
     a.sync.update({ skillId: 'alpha', mode: 'server' })
+    b.sync.scan()
+    row = b.sync.snapshot().rows.find((item) => item.id === 'alpha')
+    assert.equal(row.effective, true)
+    assert.equal(row.status, 'applied')
+
+    a.sync.update({ skillId: 'alpha', mode: 'off' })
     b.sync.scan()
     row = b.sync.snapshot().rows.find((item) => item.id === 'alpha')
     assert.equal(row.effective, false)

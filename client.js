@@ -4109,24 +4109,8 @@ window.__ModuleLoader__.load({
                 h(
                   'div',
                   { className: 'lsync-skill-overview-main' },
-                  h(
-                    'span',
-                    { className: 'lsync-site-badge', 'data-site': site },
-                    h(Icon, { name: site === 'server' ? 'server' : 'laptop', size: 14 }),
-                    t('skillSiteBadge').replace('{site}', skillSiteLabel(t, site)),
-                  ),
                   h('p', { className: 'lsync-hint' }, t('skillSyncHint')),
                 ),
-                h(SegmentedControl, {
-                  label: t('skillSite'),
-                  value: site,
-                  disabled: Boolean(busy),
-                  options: [
-                    { id: 'server', label: t('skillSiteServer'), tone: 'server' },
-                    { id: 'local', label: t('skillSiteLocal'), tone: 'local' },
-                  ],
-                  onChange: changeSite,
-                }),
               ),
               h(
                 'div',
