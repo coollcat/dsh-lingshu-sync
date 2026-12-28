@@ -303,3 +303,22 @@ test('安装：插件管理器返回 overridden 视为成功', async () => {
   assert.equal(result.needsRestart, false)
   assert.match(result.log, /application=overridden/)
 })
+
+test('同一秒内重复配置记忆根会保留各自的备份', () => {
+  const home = tmpHome()
+  const lingshu = createLingshu({
+    home,
+    env: {},
+    run: () => fail(),
+    now: () => new Date(2026, 0, 1, 0, 0, 0),
+  })
+  fs.mkdirSync(lingshu.stateRoot(), { recursive: true })
+  fs.writeFileSync(lingshu.pathsFile(), JSON.stringify({ root: '/old' }))
+  const first = lingshu.configure({ root: '/new1' })
+  const second = lingshu.configure({ root: '/new2' })
+  assert.notEqual(first.backup, second.backup)
+  assert.ok(fs.existsSync(first.backup))
+  assert.ok(fs.existsSync(second.backup))
+  assert.equal(JSON.parse(fs.readFileSync(first.backup, 'utf8')).root, '/old')
+  assert.equal(JSON.parse(fs.readFileSync(second.backup, 'utf8')).root, '/new1')
+})

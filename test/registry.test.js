@@ -149,3 +149,13 @@ test('setProfile 校验 lan/public baseUrl，允许清空或合法 http(s) 地�
   assert.equal(registry.setProfile('public', { baseUrl: 'https://sync.example.com' }).ok, true)
   assert.equal(registry.getProfiles().public.baseUrl, 'https://sync.example.com')
 })
+
+test('生成新配对码时清理已过期的旧码', () => {
+  const { registry, advance } = setup()
+  const first = registry.createCode('lan')
+  advance(CODE_TTL_MS + 1)
+  const second = registry.createCode('lan')
+  assert.equal(registry.state.codes[first.record.code], undefined)
+  assert.ok(registry.state.codes[second.record.code])
+  assert.equal(Object.keys(registry.state.codes).length, 1)
+})

@@ -765,3 +765,135 @@ test('ensureLingshu：插件管理器要求重启但检测仍不可用时拒绝�
   assert.match(agent.snapshot().lastError, /重启 DSH/)
   assert.equal(fs.existsSync(path.join(home, '.dsh', '.dsh-memory', 'paths.json')), false)
 })
+
+test('并发重连同一对端只建立一条通道', async () => {
+  const t = await startTestServer()
+  let first = null
+  let second = null
+  try {
+    const home = tmpHome()
+    const base = {
+      baseUrl: t.baseUrl,
+      describe: () => 'fake',
+      async start() {},
+      async stop() {},
+    }
+    first = createAgent({
+      home,
+      lingshu: makeLingshu(home, { installed: true }),
+      transportFactory: async () => ({ ...base }),
+    })
+    const connected = await first.connect({
+      deviceName: '并发重连机',
+      code: await newCode(t),
+      serverUrl: t.baseUrl,
+    })
+    const peerId = connected.peers[0].id
+    await first.shutdown()
+    first = null
+
+    let starts = 0
+    second = createAgent({
+      home,
+      lingshu: makeLingshu(home, { installed: true }),
+      transportFactory: async () => ({
+        ...base,
+        async start() {
+          starts += 1
+          await new Promise((resolve) => setTimeout(resolve, 30))
+        },
+      }),
+    })
+    await Promise.all([second.resumeAll(), second.resume(peerId), second.resume(peerId)])
+    assert.equal(starts, 1, '同一对端并发重连不应重复建立通道')
+    assert.equal(second.snapshot().peers[0].status, 'connected')
+  } finally {
+    if (first) await first.shutdown().catch(() => {})
+    if (second) await second.disconnect().catch(() => {})
+    await t.close()
+  }
+})
+
+test('卸载后不再自动重连或重建循环', async () => {
+  const t = await startTestServer()
+  let first = null
+  let second = null
+  try {
+    const home = tmpHome()
+    first = createAgent({
+      home,
+      lingshu: makeLingshu(home, { installed: true }),
+      transportFactory: async () => ({
+        baseUrl: t.baseUrl,
+        describe: () => 'fake',
+        async start() {},
+        async stop() {},
+      }),
+    })
+    await first.connect({ deviceName: '卸载机', code: await newCode(t), serverUrl: t.baseUrl })
+    await first.shutdown()
+    first = null
+
+    let attempts = 0
+    second = createAgent({
+      home,
+      lingshu: makeLingshu(home, { installed: true }),
+      retryBaseMs: 10,
+      transportFactory: async () => {
+        attempts += 1
+        return {
+          baseUrl: t.baseUrl,
+          describe: () => 'fake',
+          async start() {},
+          async stop() {},
+        }
+      },
+    })
+    await second.shutdown()
+    await second.resumeAll()
+    await new Promise((resolve) => setTimeout(resolve, 60))
+    assert.equal(attempts, 0, '卸载后的实例不应再建立通道')
+    second = null
+  } finally {
+    if (first) await first.shutdown().catch(() => {})
+    if (second) await second.disconnect().catch(() => {})
+    await t.close()
+  }
+})
+
+test('心跳慢响应时不会叠加并发请求', async () => {
+  const t = await startTestServer()
+  let agent = null
+  try {
+    const home = tmpHome()
+    const realFetch = globalThis.fetch
+    let active = 0
+    let maxActive = 0
+    const fetchImpl = async (url, init) => {
+      if (!String(url).includes('/heartbeat')) return realFetch(url, init)
+      active += 1
+      maxActive = Math.max(maxActive, active)
+      await new Promise((resolve) => setTimeout(resolve, 60))
+      try {
+        return await realFetch(url, init)
+      } finally {
+        active -= 1
+      }
+    }
+    agent = createAgent({
+      home,
+      lingshu: makeLingshu(home, { installed: true }),
+      fetch: fetchImpl,
+      heartbeatIntervalMs: 10,
+      syncIntervalMs: 60_000,
+      initialSyncDelayMs: 60_000,
+      syncFactory: () => ({ syncOnce: async () => ({ pulled: 0, pushed: 0 }) }),
+    })
+    await agent.connect({ deviceName: '慢心跳机', code: await newCode(t), serverUrl: t.baseUrl })
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    assert.equal(maxActive, 1, '心跳未返回时不应开始下一次心跳')
+  } finally {
+    if (agent) await agent.disconnect().catch(() => {})
+    await t.close()
+  }
+})

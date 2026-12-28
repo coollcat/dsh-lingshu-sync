@@ -31,9 +31,15 @@ const args = parseArgs(rest)
 
 if (command === 'ui') {
   const agent = createAgent({})
-  const { address } = await startDesktopUi({ agent, port: Number(args.port ?? 7788) })
-  console.log(`灵枢同步 · 桌面端设置界面：http://127.0.0.1:${address.port}`)
-  console.log('按 Ctrl+C 退出。')
+  try {
+    const { address } = await startDesktopUi({ agent, port: Number(args.port ?? 7788) })
+    console.log(`灵枢同步 · 桌面端设置界面：http://127.0.0.1:${address.port}`)
+    console.log('按 Ctrl+C 退出。')
+  } catch (error) {
+    await agent.shutdown().catch(() => {})
+    console.error(`设置界面启动失败：${error.message}`)
+    process.exitCode = 1
+  }
 } else if (command === 'connect') {
   const agent = createAgent({})
   try {

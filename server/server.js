@@ -86,8 +86,18 @@ export function sendJson(res, status, payload) {
 /** 简易滑动窗口限流（按 IP + 路由组）。 */
 export function createRateLimiter({ windowMs = 60_000, max = 60 } = {}) {
   const hits = new Map()
+  let lastSweep = 0
   return function allow(key) {
     const timestamp = Date.now()
+    // 定期清掉整窗没有请求的 key，否则轮换 IP 会让 Map 无限增长。
+    if (timestamp - lastSweep >= windowMs) {
+      lastSweep = timestamp
+      for (const [entryKey, list] of hits) {
+        const fresh = list.filter((t) => timestamp - t < windowMs)
+        if (fresh.length) hits.set(entryKey, fresh)
+        else hits.delete(entryKey)
+      }
+    }
     const list = (hits.get(key) ?? []).filter((t) => timestamp - t < windowMs)
     if (list.length >= max) {
       hits.set(key, list)
@@ -106,7 +116,16 @@ export function bearerToken(req) {
 }
 
 function clientIp(req) {
-  return req.socket.remoteAddress ?? 'unknown'
+  const remote = req.socket.remoteAddress ?? 'unknown'
+  // 只在直连方是本机反代（nginx）时采信 X-Forwarded-For，避免外部伪造绕过限流。
+  const loopback = remote === '127.0.0.1' || remote === '::1' || remote === '::ffff:127.0.0.1'
+  if (loopback) {
+    const forwarded = String(req.headers['x-forwarded-for'] ?? '')
+      .split(',')[0]
+      .trim()
+    if (forwarded) return forwarded
+  }
+  return remote
 }
 
 /** 请求方看到的本服务地址（反向代理头优先）。 */

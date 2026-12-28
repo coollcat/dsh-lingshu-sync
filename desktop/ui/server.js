@@ -82,13 +82,21 @@ export function startDesktopUi({ agent, host = '127.0.0.1', port = 7788 } = {}) 
     }
   })
 
-  return new Promise((resolve) => {
-    server.listen(port, host, () => {
+  return new Promise((resolve, reject) => {
+    const onError = (error) => {
+      server.off('listening', onListening)
+      reject(error)
+    }
+    const onListening = () => {
+      server.off('error', onError)
       resolve({
         server,
         address: server.address(),
         close: () => new Promise((done) => server.close(done)),
       })
-    })
+    }
+    server.once('error', onError)
+    server.once('listening', onListening)
+    server.listen(port, host)
   })
 }

@@ -1145,3 +1145,139 @@ test('包估算只为本地或已开启代码同步的插件计算，保持 esti
   assert.ok(local.packageSync.estimate.files > 0)
   assert.ok(local.packageSync.estimate.bytes > 0)
 })
+
+test('多个同步根的对端文档按 updatedAt 取最新', () => {
+  const { dir: profile } = makeProfile()
+  const syncRoot = tmpDir('lingshu-sync-root-')
+  const memoryRoot = tmpDir('lingshu-memory-root-')
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot,
+    memoryRoot,
+    profileDir: profile,
+    deviceId: 'ps_test',
+    deviceName: '测试机',
+    settings: makeSettings(),
+  })
+  writeJson(path.join(syncRoot, '_plugin_sync', 'devices', 'ps_peer.json'), {
+    version: 1,
+    device: { id: 'ps_peer', name: '对端机', updatedAt: 2000 },
+    plugins: {},
+  })
+  writeJson(path.join(memoryRoot, '_plugin_sync', 'devices', 'ps_peer.json'), {
+    version: 1,
+    device: { id: 'ps_peer', name: '对端机', updatedAt: 1000 },
+    plugins: {},
+  })
+  const peers = sync.snapshot().peers
+  assert.equal(peers.length, 1)
+  assert.equal(peers[0].device.updatedAt, 2000)
+})
+
+test('只应用部分字段时其余更新仍保持待确认', async () => {
+  const { dir: profile } = makeProfile()
+  const syncRoot = tmpDir('lingshu-sync-root-')
+  const settings = makeSettings()
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot,
+    profileDir: profile,
+    deviceId: 'ps_test',
+    deviceName: '测试机',
+    settings,
+  })
+  writeJson(path.join(syncRoot, '_plugin_sync', 'devices', 'ps_peer.json'), {
+    version: 1,
+    device: { id: 'ps_peer', name: '对端机', updatedAt: 1 },
+    plugins: {
+      '@furongjun1999/dsh-memory': {
+        name: '@furongjun1999/dsh-memory',
+        category: 'sync',
+        confirmed: true,
+        fields: { serverName: 'peer-server', tools: 'all' },
+      },
+    },
+  })
+  sync.update({ pluginId: '@furongjun1999/dsh-memory', category: 'sync', confirmed: true })
+  assert.equal(sync.snapshot().pending.length, 1)
+
+  const first = await sync.apply({
+    pluginId: '@furongjun1999/dsh-memory',
+    fromDeviceId: 'ps_peer',
+    paths: ['serverName'],
+  })
+  assert.deepEqual(first.applied, ['serverName'])
+  assert.equal(sync.snapshot().pending.length, 1, '未应用的 tools 仍应提示待确认')
+
+  const second = await sync.apply({
+    pluginId: '@furongjun1999/dsh-memory',
+    fromDeviceId: 'ps_peer',
+    paths: ['tools'],
+  })
+  assert.deepEqual(second.applied, ['tools'])
+  assert.equal(sync.snapshot().pending.length, 0)
+  assert.equal(settings.mutations.length, 2)
+
+  // 对端之后只新增一个字段：此前整份应用过，再应用新字段后应重新收敛。
+  const peerFile = path.join(syncRoot, '_plugin_sync', 'devices', 'ps_peer.json')
+  const peer = JSON.parse(fs.readFileSync(peerFile, 'utf8'))
+  peer.plugins['@furongjun1999/dsh-memory'].fields['memory.importance'] = 0.9
+  writeJson(peerFile, peer)
+  assert.equal(sync.snapshot().pending.length, 1, '对端新增字段应提示待确认')
+  await sync.apply({
+    pluginId: '@furongjun1999/dsh-memory',
+    fromDeviceId: 'ps_peer',
+    paths: ['memory.importance'],
+  })
+  assert.equal(sync.snapshot().pending.length, 0)
+  assert.equal(settings.mutations.length, 3)
+})
+
+test('插件包超限时保存返回 warning 而不是静默成功', () => {
+  const { dir: profile, localPlugin } = makeProfile()
+  const big = path.join(localPlugin, 'big.bin')
+  fs.writeFileSync(big, '')
+  fs.truncateSync(big, 33 * 1024 * 1024)
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot: tmpDir('lingshu-sync-root-'),
+    profileDir: profile,
+    deviceId: 'ps_test',
+    deviceName: '测试机',
+    settings: makeSettings(),
+  })
+  const result = sync.update({
+    pluginId: 'dsh-fairy-skin',
+    category: 'sync',
+    confirmed: true,
+    packageSync: { code: true },
+  })
+  assert.ok(result.warning, '包超限应返回 warning')
+  assert.match(result.warning, /插件包/)
+  assert.equal(result.plugins.find((plugin) => plugin.id === 'dsh-fairy-skin').category, 'sync')
+})
+
+test('非法设备 id 的发布文档被忽略，applyPackage 拒绝越界来源', async () => {
+  const { dir: profile } = makeProfile()
+  const syncRoot = tmpDir('lingshu-sync-root-')
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot,
+    profileDir: profile,
+    deviceId: 'ps_test',
+    deviceName: '测试机',
+    settings: makeSettings(),
+  })
+  writeJson(path.join(syncRoot, '_plugin_sync', 'devices', 'evil.json'), {
+    version: 1,
+    device: { id: '../..', name: '坏设备', updatedAt: 1 },
+    plugins: {
+      'dsh-fairy-skin': { category: 'sync', confirmed: true, fields: { theme: 'light' } },
+    },
+  })
+  assert.equal(sync.snapshot().peers.length, 0)
+  await assert.rejects(
+    () => sync.applyPackage({ pluginId: 'dsh-fairy-skin', fromDeviceId: '../..' }),
+    /来源设备 id 不合法/,
+  )
+})

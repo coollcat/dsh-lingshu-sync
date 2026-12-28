@@ -1993,22 +1993,50 @@ window.__ModuleLoader__.load({
       }
 
       useEffect(() => {
-        const timer = setInterval(() => setTick((value) => value + 1), 1000)
+        // 只有存在有效配对链接时才需要每秒刷新倒计时。
+        if (!pairing || pairing.used || pairing.expired) return undefined
+        const code = pairing.code
+        const timer = setInterval(() => {
+          setTick((value) => value + 1)
+          // 本地到期后立即停止秒表，不等下一次 5 秒轮询。
+          if (pairing.expiresAt && Date.now() >= pairing.expiresAt) {
+            setPairing((current) =>
+              current && current.code === code && !current.expired
+                ? { ...current, expired: true }
+                : current,
+            )
+          }
+        }, 1000)
         return () => clearInterval(timer)
-      }, [])
+      }, [pairing?.code, pairing?.used, pairing?.expired])
 
       useEffect(() => {
-        if (!pairing || pairing.used) return undefined
+        if (!pairing || pairing.used || pairing.expired) return undefined
+        const code = pairing.code
         const timer = setInterval(async () => {
           try {
-            const payload = await request(`/api/pairing/${encodeURIComponent(pairing.code)}`)
-            setPairing((current) => ({ ...current, ...payload.pairing }))
-          } catch {
-            /* 网络抖动忽略 */
+            const payload = await request(`/api/pairing/${encodeURIComponent(code)}`)
+            // 期间用户可能重新生成或清空了链接：只接受当前 code 的结果。
+            setPairing((current) => {
+              if (!current || current.code !== code) return current
+              return { ...current, ...payload.pairing }
+            })
+          } catch (error) {
+            // 410/404 表示链接已过期或被清理，本地到期也直接停掉轮询；
+            // 其余按网络抖动忽略，下一轮继续。
+            if (
+              error?.status === 410 ||
+              error?.status === 404 ||
+              (pairing.expiresAt && Date.now() >= pairing.expiresAt)
+            ) {
+              setPairing((current) =>
+                current && current.code === code ? { ...current, expired: true } : current,
+              )
+            }
           }
         }, 5000)
         return () => clearInterval(timer)
-      }, [pairing?.code, pairing?.used])
+      }, [pairing?.code, pairing?.used, pairing?.expired])
 
       const selectMode = (next) => {
         setMode(next)
@@ -2562,10 +2590,6 @@ window.__ModuleLoader__.load({
         message ? h('div', { className: 'lsync-error', role: 'alert' }, message) : null,
         body,
       )
-    }
-
-    function categoryClass(category) {
-      return `lsync-badge ${category}`
     }
 
     /** 两种连接方式二选一：创建连接（作为核心）或输入连接（接入其他核心）。 */
@@ -4298,7 +4322,11 @@ window.__ModuleLoader__.load({
 
       useEffect(() => {
         let alive = true
+        let inflight = false
         const load = async () => {
+          // 上一次轮询还没回来就跳过这一轮，慢网络下不叠加请求。
+          if (inflight) return
+          inflight = true
           const seq = ++pollSeq.current
           const revAtStart = localRev.current
           try {
@@ -4314,14 +4342,30 @@ window.__ModuleLoader__.load({
             if (alive && seq === pollSeq.current && revAtStart === localRev.current) {
               setError(loadError.message)
             }
+          } finally {
+            inflight = false
           }
         }
         load()
-        const timer = setInterval(load, 2000)
+        // 页面隐藏时不轮询（后台标签页没必要每 2 秒拉一次完整状态），
+        // 回到前台立即补拉一次。
+        const timer = setInterval(() => {
+          if (typeof document !== 'undefined' && document.hidden) return
+          load()
+        }, 2000)
+        const onVisible = () => {
+          if (typeof document !== 'undefined' && !document.hidden) load()
+        }
+        if (typeof document !== 'undefined') {
+          document.addEventListener('visibilitychange', onVisible)
+        }
         return () => {
           alive = false
           pollSeq.current += 1
           clearInterval(timer)
+          if (typeof document !== 'undefined') {
+            document.removeEventListener('visibilitychange', onVisible)
+          }
         }
       }, [refreshTick])
 
@@ -4335,6 +4379,8 @@ window.__ModuleLoader__.load({
           method: 'PUT',
           body: JSON.stringify(body),
         })
+        // 动作期间启动的轮询可能带回旧快照，响应落库后再推进一次版本号。
+        beginLocalChange()
         setStatus((current) => (current ? { ...current, pluginSync: payload.pluginSync } : current))
         return payload.pluginSync
       }
@@ -4345,6 +4391,7 @@ window.__ModuleLoader__.load({
           method: 'POST',
           body: JSON.stringify(body),
         })
+        beginLocalChange()
         setStatus((current) => (current ? { ...current, pluginSync: payload.pluginSync } : current))
         return payload.result
       }
@@ -4355,6 +4402,7 @@ window.__ModuleLoader__.load({
           method: 'POST',
           body: JSON.stringify(body ?? {}),
         })
+        beginLocalChange()
         setStatus((current) => (current ? { ...current, pluginSync: payload.pluginSync } : current))
         return payload.pluginSync
       }
@@ -4365,6 +4413,7 @@ window.__ModuleLoader__.load({
           method: 'POST',
           body: JSON.stringify(body),
         })
+        beginLocalChange()
         setStatus((current) => (current ? { ...current, pluginSync: payload.pluginSync } : current))
         return payload.result
       }

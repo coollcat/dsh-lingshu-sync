@@ -384,3 +384,75 @@ test('长推送会续租，避免首次全量同步中途过期', async () => {
   assert.equal(pushed, 3)
   assert.ok(renews.length >= 1, '超过 30 秒后应续租')
 })
+
+test('空闲同步轮次只拉一次清单，不获取写租约', async () => {
+  const t = await startTestServer()
+  try {
+    const auth = await pairDevice(t, '空闲客户端')
+    const localRoot = tmpRoot()
+    writeFile(path.join(localRoot, 'contextual', 'a.md'), 'a')
+    const calls = []
+    const realFetch = globalThis.fetch
+    const fetchImpl = (url, init = {}) => {
+      calls.push(`${init.method ?? 'GET'} ${new URL(url).pathname}`)
+      return realFetch(url, init)
+    }
+    const sync = createMemorySync({
+      baseUrl: t.baseUrl,
+      deviceId: auth.deviceId,
+      token: auth.token,
+      localRoot,
+      stateFile: path.join(tmpRoot('lingshu-state-'), 'sync.json'),
+      fetch: fetchImpl,
+      log: () => {},
+    })
+    await sync.syncOnce()
+    calls.length = 0
+    await sync.syncOnce()
+    assert.deepEqual(calls, ['GET /api/memory/manifest'])
+  } finally {
+    await t.close()
+  }
+})
+
+test('有本机改动时才获取写租约并上传', async () => {
+  const t = await startTestServer()
+  try {
+    const auth = await pairDevice(t, '改动客户端')
+    const localRoot = tmpRoot()
+    writeFile(path.join(localRoot, 'contextual', 'a.md'), 'v1')
+    const calls = []
+    const realFetch = globalThis.fetch
+    const fetchImpl = (url, init = {}) => {
+      const method = init.method ?? 'GET'
+      let detail = ''
+      if (new URL(url).pathname === '/api/memory/lease') {
+        detail = ':' + JSON.parse(init.body ?? '{}').action
+      }
+      calls.push(`${method} ${new URL(url).pathname}${detail}`)
+      return realFetch(url, init)
+    }
+    const sync = createMemorySync({
+      baseUrl: t.baseUrl,
+      deviceId: auth.deviceId,
+      token: auth.token,
+      localRoot,
+      stateFile: path.join(tmpRoot('lingshu-state-'), 'sync.json'),
+      fetch: fetchImpl,
+      log: () => {},
+    })
+    await sync.syncOnce()
+    calls.length = 0
+    writeFile(path.join(localRoot, 'contextual', 'a.md'), 'v2')
+    await sync.syncOnce()
+    assert.deepEqual(calls, [
+      'GET /api/memory/manifest',
+      'POST /api/memory/lease:acquire',
+      'GET /api/memory/manifest',
+      'PUT /api/memory/file',
+      'POST /api/memory/lease:release',
+    ])
+  } finally {
+    await t.close()
+  }
+})

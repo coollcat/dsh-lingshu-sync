@@ -3,7 +3,9 @@
  * 每秒轮询本地代理状态；连接/断开走本地 HTTP API。
  */
 const $ = (id) => document.getElementById(id)
-let prefilled = false
+let prefilledName = false
+let prefilledServer = false
+let refreshing = false
 
 async function api(path, options = {}) {
   const response = await fetch(path, {
@@ -55,19 +57,28 @@ function render(status) {
     .join('\n')
   logs.scrollTop = logs.scrollHeight
 
-  if (!prefilled) {
-    if (status.deviceName) $('device-name').value = status.deviceName
-    if (status.serverUrl) $('server-url').value = status.serverUrl
-    prefilled = true
+  // 两个字段各自只预填一次：首轮状态里可能还没有值，不能因为一次空值就放弃。
+  if (!prefilledName && status.deviceName) {
+    $('device-name').value = status.deviceName
+    prefilledName = true
+  }
+  if (!prefilledServer && status.serverUrl) {
+    $('server-url').value = status.serverUrl
+    prefilledServer = true
   }
 }
 
 async function refresh() {
+  if (refreshing) return
+  if (typeof document !== 'undefined' && document.hidden) return
+  refreshing = true
   try {
     const payload = await api('/api/status')
     if (payload.ok) render(payload.status)
   } catch {
     /* 本地代理未就绪时忽略，下一轮继续 */
+  } finally {
+    refreshing = false
   }
 }
 
@@ -115,3 +126,8 @@ $('connect-form').addEventListener('submit', connect)
 $('disconnect').addEventListener('click', disconnect)
 refresh()
 setInterval(refresh, 1200)
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh()
+  })
+}

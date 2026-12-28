@@ -246,3 +246,25 @@ test('SSE 客户端断开后广播不影响其他连接', async () => {
     await t.close()
   }
 })
+
+test('反代之后按 X-Forwarded-For 分桶限流', async () => {
+  const t = await startTestServer()
+  try {
+    const pair = (ip) =>
+      jsonFetch(`${t.baseUrl}/api/pair`, {
+        method: 'POST',
+        headers: { 'x-forwarded-for': ip },
+        body: JSON.stringify({ code: 'LS-AAAA-AAAA', deviceName: '批次测试机' }),
+      })
+    for (let i = 0; i < 30; i += 1) {
+      const allowed = await pair('203.0.113.9')
+      assert.notEqual(allowed.status, 429)
+    }
+    const blocked = await pair('203.0.113.9')
+    assert.equal(blocked.status, 429)
+    const other = await pair('203.0.113.10')
+    assert.notEqual(other.status, 429)
+  } finally {
+    await t.close()
+  }
+})

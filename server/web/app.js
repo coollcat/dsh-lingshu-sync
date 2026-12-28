@@ -118,11 +118,20 @@ function renderPairing() {
     ` · 已配对 ${state.pairing.pairedCount} 台`
 }
 
+function stopPairingTimers() {
+  if (state.timer) clearInterval(state.timer)
+  if (state.poller) clearTimeout(state.poller)
+  state.timer = null
+  state.poller = null
+}
+
 async function generatePairing() {
   if (!state.mode) {
     window.alert('请先选择连接模式')
     return
   }
+  // 重新生成前先停掉上一轮的倒计时与轮询，避免多条轮询链并发。
+  stopPairingTimers()
   try {
     const payload = await api('/api/pairing', {
       method: 'POST',
@@ -141,10 +150,7 @@ async function generatePairing() {
 
 function clearPairing() {
   state.pairing = null
-  if (state.timer) clearInterval(state.timer)
-  if (state.poller) clearTimeout(state.poller)
-  state.timer = null
-  state.poller = null
+  stopPairingTimers()
   renderPairing()
 }
 
@@ -162,15 +168,30 @@ function startCountdown() {
 }
 
 async function pollPairing() {
-  if (!state.pairing) return
+  const target = state.pairing
+  if (!target) return
   try {
-    const payload = await api(`/api/pairing/${encodeURIComponent(state.pairing.code)}`)
+    const payload = await api(`/api/pairing/${encodeURIComponent(target.code)}`)
+    // 响应回来时用户可能已重新生成或清空：只接受仍在展示的同一条链接。
+    if (!state.pairing || state.pairing.code !== target.code) return
     state.pairing = { ...state.pairing, ...payload.pairing }
     renderPairing()
-  } catch {
+  } catch (error) {
+    if (!state.pairing || state.pairing.code !== target.code) return
+    const pairing = error?.payload?.pairing
+    if (pairing?.expired || pairing?.used) {
+      state.pairing = { ...state.pairing, ...pairing }
+      renderPairing()
+      return
+    }
     /* 网络抖动忽略，倒计时继续 */
   }
-  if (state.pairing && !state.pairing.expired && !state.pairing.used) {
+  if (
+    state.pairing &&
+    state.pairing.code === target.code &&
+    !state.pairing.expired &&
+    !state.pairing.used
+  ) {
     state.poller = setTimeout(pollPairing, 5000)
   }
 }
