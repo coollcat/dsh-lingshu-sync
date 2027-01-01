@@ -10,7 +10,8 @@ DSH 插件：设备之间通过**一次性配对链接**建立连接，自动检
 - **首次引导**：第一次打开按「是否同步灵枢 → 检查/安装灵枢 → 建立连接」走一遍；安装会把灵枢装进当前 DSH profile 并启用，插件页可见，需要重启时会明确提示；选择「暂不同步」或「跳过安装，仅连接」后，连接默认不安装、不改写灵枢（之后可在接入面板勾选启用）。完成后可在插件页重新引导。
 - **作为核心**：选择连接模式（SSH / 局域网 / 公网）→ 填写参数 → 生成一次性配对链接（24 小时有效，配对一次即失效）→ 设备列表实时更新。
 - **接入其他设备**：填写唯一设备名称 + 粘贴配对链接（只粘贴配对码时填写核心地址，会自动识别 `/lingshu-sync` 挂载前缀）→ 默认先检测/安装灵枢并合并旧记忆根，再配对、建立通道、心跳与增量同步；关闭「连接时检测并配置灵枢」则只同步文件与插件；配对后失败会撤销设备登记，可同名重试；可同时接入多个核心。
-- **插件同步**：逐个确认插件是否跨设备同步；实验性插件固定不同步，DSH 自带插件只能同步设置，需同步的插件逐项勾选同步项，本地开发的插件还能点对点同步代码包。
+- **插件同步**：逐个确认插件是否跨设备同步；实验性插件固定不同步，DSH 自带插件只能同步设置，需同步的插件逐项勾选同步项，本地开发的插件还能点对点同步代码包。另支持 Fairy 皮肤设置、地图/搜索/余额 API Key（白名单）与灵枢静音状态同步。
+- **桌面兼容与连接修复**：自动识别 Desktop profile；完整配对链接优先于旧核心地址；重新生成配对码会吊销旧码；连接失败会恢复一次性配对码；SSH 隧道退出后自动清理并重连。
 - **Skill 同步**：每台设备声明自己的位置（服务器 / 本地），每个 skill 选择「仅服务器 / 仅本地 / 两端 / 关闭」；声明跨设备收敛，内容逐文件校验后落地，旧副本先备份，不由本插件管理的同名目录必须确认后才替换。
 - 设备列表字段：名称、类型（按 OS 自动识别）、上线时间 `YYYY-MM-DD HH:mm`、连接模式、在线状态、延迟；已接入设备可随时删除（二次确认）。
 - 设备名称重复会被拒绝并提示「名称已存在，请修改」；安装失败返回完整命令日志，状态标记为「错误」。
@@ -115,8 +116,18 @@ dsh plugin --profile web add /path/to/dshsync
 
 需同步插件的配置项来自运行时插件配置（DSH `settings` 服务的 `describe`/`mutate` 与实际返回的
 schemastery schema，含嵌套对象、联合选项、数值范围与密钥标记），逐项列出并由用户勾选；
-未勾选的项不发布。**密钥类字段（token/secret/password/api key 等）永远不参与同步**。
+未勾选的项不发布。DSH settings 里的普通密钥字段（token/secret/password/api key 等）仍不参与同步。
 没有把配置/字段标记为可运行时编辑（volatile）的插件只显示说明，不显示可保存的字段。
+
+插件自有设置与 Key 同步（需要当前 profile 能访问 DSH 主目录与凭据服务）：
+
+- **Fairy 皮肤**：`~/.dsh/storages/fairy-skin/settings.json` 中的外观、地图、会话/输入框宽度、优化模型等设置按字段列出并发布；`hiddenPlugins` 不参与。
+- **地图/搜索/余额 Key**：通过 DSH `credentials` 服务的白名单同步：Fairy 的 `AMAP_API_KEY`、`TENCENT_MAP_KEY`、`OPENCODE_GO_API_KEY`、`DEEPSEEK_API_KEY`，以及 `dsh-free-search` 的引擎 Key（Tavily、Exa、Firecrawl、SerpApi、SerpBase、DeepSeek 官方等 28 个）。界面只显示「本机已配置/未配置」，不返回明文；发布文档中的密钥值会在快照接口脱敏。
+- **灵枢静音**：`lingshu-mute` 的 `mute.json`（会话级/工作区级静音）作为同步项发布，可被其他设备应用。
+
+自有设置、Key 与静音状态由主机每 5 秒检测一次变化并自动重发，不依赖页面可见或手动重启。
+这些密钥与静音状态会写入 `_plugin_sync/devices/<deviceId>.json`，并随记忆同步到达核心服务器，
+因此**只能在自有可信服务器上启用**；不再需要的 Key 请在凭据管理里删除并取消勾选。
 
 每台设备把自己的分类与选定配置发布到**所有参与记忆同步的根目录**下的
 `_plugin_sync/devices/<deviceId>.json`（Web 核心端是 `memoryRoot`，桌面端是
@@ -206,11 +217,14 @@ node desktop/index.js ui --port 7788              # 桌面端设置页
 | GET | `/info` | 当前地址与参数 |
 | GET | `/memory/manifest` | 记忆文件清单（需设备凭证） |
 | GET/PUT/DELETE | `/memory/file?path=` | 读写删除（写需租约） |
+| POST | `/pairings/:code/restore` | 连接失败回滚：设备 token 鉴权后把一次性配对码恢复为未使用 |
 | POST | `/memory/lease` | `{action: acquire\|renew\|release}` |
 | GET/POST | `/plugin/status`、`/plugin/connect`、`/plugin/disconnect` | 插件自身状态与桌面端连接 |
 | GET/PUT | `/plugin/plugin-sync` | 读取 / 更新插件同步分类与同步项 |
-| POST | `/plugin/plugin-sync/apply` | 把对端已发布的配置应用到本机（经 DSH settings） |
+| POST | `/plugin/plugin-sync/apply` | 把对端已发布的配置应用到本机（经 DSH settings / 凭据服务 / 插件自有存储） |
 | POST | `/plugin/plugin-sync/apply-package` | 安装对端点对点发布的插件代码包（校验哈希、备份、需重启） |
+| POST | `/plugin/plugin-sync/install` | 按对端发布的版本号安装缺失的 npm 插件 |
+| POST | `/plugin/plugin-sync/restart-ack` | 确认已重启并消费待重启提示 |
 | GET/PUT | `/plugin/skill-sync` | 读取 / 更新 skill 同步状态（本机位置、每个 skill 的模式） |
 | POST | `/plugin/skill-sync/apply` | 应用 skill（单个或全部；冲突需 `force`） |
 | POST | `/plugin/skill-sync/remove` | 移除本插件管理的 skill 副本（备份） |

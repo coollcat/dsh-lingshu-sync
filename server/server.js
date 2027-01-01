@@ -341,6 +341,26 @@ export function createApiRouter({ registry, memory = null, mountPath = '' } = {}
       return true
     }
 
+    // 配对成功后若接入端建通道/测延迟失败，允许用设备自身 token 把一次性码恢复，
+    // 让同一链接可以重试；设备匹配与过期/吊销校验由 registry 负责。
+    const restoreMatch = /^\/api\/pairings\/([^/]+)\/restore$/.exec(pathname)
+    if (restoreMatch && method === 'POST') {
+      const body = await readJson(req)
+      const deviceId = typeof body?.deviceId === 'string' ? body.deviceId : ''
+      const device = registry.authenticate(deviceId, bearerToken(req))
+      if (!device) {
+        sendJson(res, 401, { ok: false, error: '设备凭证无效' })
+        return true
+      }
+      const result = registry.restorePairing({ code: decodeURIComponent(restoreMatch[1]), deviceId })
+      if (!result.ok) {
+        sendJson(res, result.status ?? 400, { ok: false, error: result.error })
+        return true
+      }
+      sendJson(res, 200, { ok: true, restored: result.restored, pairing: result.code })
+      return true
+    }
+
     const heartbeatMatch = /^\/api\/devices\/([^/]+)\/heartbeat$/.exec(pathname)
     if (heartbeatMatch && method === 'POST') {
       const body = await readJson(req)

@@ -1281,3 +1281,414 @@ test('非法设备 id 的发布文档被忽略，applyPackage 拒绝越界来源
     /来源设备 id 不合法/,
   )
 })
+
+test('IM 与 mmx 固定为不同步，不能被手动改为需同步', () => {
+  const { dir: profile } = makeProfile()
+  const packageFile = path.join(profile, 'package.json')
+  const pkg = JSON.parse(fs.readFileSync(packageFile, 'utf8'))
+  pkg.dependencies['@xmanrui/dsh-im'] = '5.11.0'
+  pkg.dependencies['dsh-subagent-mmx'] = '1.0.1'
+  pkg.dsh.profile.bundles.push('@xmanrui/dsh-im', 'dsh-subagent-mmx')
+  writeJson(packageFile, pkg)
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot: tmpDir('lingshu-sync-root-'),
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings: makeSettings(),
+  })
+  const byId = new Map(sync.snapshot().plugins.map((plugin) => [plugin.id, plugin]))
+  for (const id of ['@xmanrui/dsh-im', 'dsh-subagent-mmx']) {
+    assert.equal(byId.get(id).category, 'no-sync')
+    assert.equal(byId.get(id).confirmed, true)
+    assert.equal(byId.get(id).locked, true)
+  }
+  assert.throws(
+    () => sync.update({ pluginId: '@xmanrui/dsh-im', category: 'sync', confirmed: true }),
+    /固定为不同步/,
+  )
+})
+
+test('对端需同步但本机未安装的 npm 插件进入 installable，可确认安装', async () => {
+  const { dir: profile } = makeProfile()
+  const syncRoot = tmpDir('lingshu-sync-root-')
+  const stateDir = tmpDir('lingshu-state-')
+  const calls = []
+  const sync = createPluginSync({
+    stateDir,
+    syncRoot,
+    profileDir: profile,
+    deviceId: 'ps_test',
+    deviceName: '测试机',
+    settings: makeSettings(),
+    now: () => 9000,
+    getPluginManager: () => ({
+      installBundle: async (spec, options) => {
+        calls.push({ spec, options })
+        return { application: 'applied', packageResult: { output: 'installed' } }
+      },
+    }),
+  })
+  writeJson(path.join(syncRoot, '_plugin_sync', 'devices', 'ps_peer.json'), {
+    version: 1,
+    device: { id: 'ps_peer', name: '对端机', platform: 'linux x64', updatedAt: 1 },
+    plugins: {
+      'dsh-better-sidebar': {
+        name: 'dsh-better-sidebar',
+        version: '0.37.0',
+        category: 'sync',
+        confirmed: true,
+        fields: { autoOpenSubagent: true },
+      },
+      '@local/dsh-output-spec': {
+        name: '@local/dsh-output-spec',
+        version: '0.2.0',
+        category: 'sync',
+        confirmed: true,
+        fields: {},
+      },
+      '@xmanrui/dsh-im': {
+        name: '@xmanrui/dsh-im',
+        version: '5.11.0',
+        category: 'sync',
+        confirmed: true,
+        fields: {},
+      },
+    },
+  })
+  const installable = sync.snapshot().installable
+  assert.deepEqual(installable.map((item) => item.pluginId), ['dsh-better-sidebar'])
+  assert.equal(installable[0].version, '0.37.0')
+  assert.deepEqual(installable[0].fields, ['autoOpenSubagent'])
+  assert.equal(sync.snapshot().pending.length, 0)
+  const result = await sync.install({ pluginId: 'dsh-better-sidebar', fromDeviceId: 'ps_peer' })
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].spec, 'dsh-better-sidebar@0.37.0')
+  assert.equal(result.ok, true)
+  assert.equal(result.version, '0.37.0')
+  assert.equal(result.needsRestart, false)
+  const state = JSON.parse(fs.readFileSync(path.join(stateDir, 'plugin-sync.json'), 'utf8'))
+  assert.equal(state.categories['dsh-better-sidebar'].category, 'sync')
+  await assert.rejects(
+    () => sync.install({ pluginId: '@xmanrui/dsh-im', fromDeviceId: 'ps_peer' }),
+    /固定策略不同步|不同步/, 
+  )
+})
+
+test('没有插件管理器时安装缺失 npm 插件给出明确错误', async () => {
+  const { dir: profile } = makeProfile()
+  const syncRoot = tmpDir('lingshu-sync-root-')
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot,
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings: makeSettings(),
+  })
+  writeJson(path.join(syncRoot, '_plugin_sync', 'devices', 'ps_peer.json'), {
+    version: 1,
+    device: { id: 'ps_peer', name: '对端机', platform: 'linux x64', updatedAt: 1 },
+    plugins: {
+      'dsh-better-sidebar': {
+        name: 'dsh-better-sidebar',
+        version: '0.37.0',
+        category: 'sync',
+        confirmed: true,
+        fields: {},
+      },
+    },
+  })
+  await assert.rejects(
+    () => sync.install({ pluginId: 'dsh-better-sidebar', fromDeviceId: 'ps_peer' }),
+    /未提供插件管理器/,
+  )
+})
+
+test('applyPackage 持久化待重启清单，ackRestart 清除', async () => {
+  const { dir: profile } = makeProfile()
+  const syncRoot = tmpDir('lingshu-sync-root-')
+  const stateDir = tmpDir('lingshu-state-')
+  const sync = createPluginSync({
+    stateDir,
+    syncRoot,
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings: makeSettings(),
+    now: () => 8000,
+  })
+  const files = {
+    'package.json': JSON.stringify({ name: 'dsh-fairy-skin', version: '9.9.9' }),
+    'lib/index.js': 'export const peer = 1\n',
+  }
+  const manifest = Object.entries(files).map(([file, content]) => ({
+    path: file,
+    size: Buffer.byteLength(content),
+    sha256: crypto.createHash('sha256').update(content).digest('hex'),
+  }))
+  writeJson(path.join(syncRoot, '_plugin_sync', 'devices', 'ps_peer.json'), {
+    version: 1,
+    device: { id: 'ps_peer', name: '对端机', platform: 'linux x64', updatedAt: 1 },
+    plugins: {
+      'dsh-fairy-skin': {
+        name: 'dsh-fairy-skin',
+        version: '9.9.9',
+        category: 'sync',
+        confirmed: true,
+        fields: {},
+        package: { files: manifest.length, bytes: 100, manifest },
+      },
+    },
+  })
+  for (const [file, content] of Object.entries(files)) {
+    write(path.join(syncRoot, '_plugin_sync', 'packages', 'ps_peer', 'dsh-fairy-skin', ...file.split('/')), content)
+  }
+  sync.update({ pluginId: 'dsh-fairy-skin', category: 'sync', confirmed: true })
+  await sync.applyPackage({ pluginId: 'dsh-fairy-skin', fromDeviceId: 'ps_peer' })
+  const restart = sync.snapshot().pendingRestart
+  assert.equal(restart.length, 1)
+  assert.equal(restart[0].pluginId, 'dsh-fairy-skin')
+  assert.equal(restart[0].version, '9.9.9')
+  assert.equal(restart[0].reason, 'package')
+  const reopened = createPluginSync({
+    stateDir,
+    syncRoot,
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings: makeSettings(),
+  })
+  assert.equal(reopened.snapshot().pendingRestart.length, 1)
+  const acked = reopened.ackRestart({ pluginId: 'dsh-fairy-skin' })
+  assert.equal(acked.pendingRestart.length, 0)
+  const state = JSON.parse(fs.readFileSync(path.join(stateDir, 'plugin-sync.json'), 'utf8'))
+  assert.equal(state.pendingRestart.length, 0)
+})
+
+function makeCredentialService(initial = {}) {
+  const values = new Map(Object.entries(initial))
+  return {
+    values,
+    service: {
+      resolve: async (ref) => (values.get(ref) ? { value: values.get(ref) } : undefined),
+      set: async (ref, value) => { values.set(ref, value) },
+      unset: async (ref) => { values.delete(ref) },
+    },
+  }
+}
+
+function addProfilePlugin(dir, name, version = '1.0.0') {
+  const file = path.join(dir, 'package.json')
+  const pkg = JSON.parse(fs.readFileSync(file, 'utf8'))
+  pkg.dependencies[name] = version
+  if (!pkg.dsh.profile.bundles.includes(name)) pkg.dsh.profile.bundles.push(name)
+  writeJson(file, pkg)
+}
+
+test('插件自有设置与地图/余额 Key 可同步，客户端快照不泄露密钥', async () => {
+  const { dir: profile } = makeProfile()
+  const dshHome = tmpDir('lingshu-dsh-home-')
+  writeJson(path.join(dshHome, 'storages', 'fairy-skin', 'settings.json'), {
+    motion: 'full',
+    mapProvider: 'amap',
+  })
+  const creds = makeCredentialService({ AMAP_API_KEY: 'amap-secret', OPENCODE_GO_API_KEY: 'oc-secret' })
+  const syncRoot = tmpDir('lingshu-sync-root-')
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot,
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings: makeSettings(),
+    dshHome,
+    getCredentials: () => creds.service,
+  })
+  await sync.refresh()
+  sync.update({ pluginId: 'dsh-fairy-skin', category: 'sync', confirmed: true })
+  const snap = sync.snapshot()
+  const fairy = snap.plugins.find((plugin) => plugin.id === 'dsh-fairy-skin')
+  const fields = new Map(fairy.fields.map((field) => [field.path.join('.'), field]))
+  assert.equal(fields.get('storage.motion').selected, 'full')
+  assert.equal(fields.get('storage.motion').enabled, true)
+  assert.equal(fields.get('storage.mapProvider').selected, 'amap')
+  assert.equal(fields.get('credential.AMAP_API_KEY').hasValue, true)
+  assert.equal(fields.get('credential.AMAP_API_KEY').selected, null)
+  assert.equal(fields.get('credential.TENCENT_MAP_KEY').hasValue, false)
+  const text = JSON.stringify(snap)
+  assert.ok(!text.includes('amap-secret'))
+  assert.ok(!text.includes('oc-secret'))
+  const doc = JSON.parse(fs.readFileSync(sync.snapshot().publishPath, 'utf8'))
+  const published = doc.plugins['dsh-fairy-skin'].fields
+  assert.equal(published['storage.motion'], 'full')
+  assert.equal(published['storage.mapProvider'], 'amap')
+  assert.equal(published['credential.AMAP_API_KEY'], 'amap-secret')
+  assert.equal(published['credential.OPENCODE_GO_API_KEY'], 'oc-secret')
+  assert.equal(published['credential.TENCENT_MAP_KEY'], undefined)
+})
+
+test('Fairy 设置与 Key 可应用到本机，保留其他设置并跳过非法值', async () => {
+  const { dir: profile } = makeProfile()
+  const dshHome = tmpDir('lingshu-dsh-home-')
+  writeJson(path.join(dshHome, 'storages', 'fairy-skin', 'settings.json'), {
+    motion: 'full',
+    customKeep: 'yes',
+  })
+  const creds = makeCredentialService({})
+  const syncRoot = tmpDir('lingshu-sync-root-')
+  writeJson(path.join(syncRoot, '_plugin_sync', 'devices', 'ps_peer.json'), {
+    version: 1,
+    device: { id: 'ps_peer', name: '对端机', platform: 'linux x64', updatedAt: 2 },
+    plugins: {
+      'dsh-fairy-skin': {
+        name: 'dsh-fairy-skin',
+        category: 'sync',
+        confirmed: true,
+        fields: {
+          'storage.motion': 'low',
+          'storage.mapProvider': 'tencent',
+          'storage.mapTimeoutMs': 999999,
+          'storage.bogus': 'ignored',
+          'credential.AMAP_API_KEY': 'peer-amap-key',
+          'credential.OPENCODE_GO_API_KEY': 'peer-oc-key',
+          'credential.TENCENT_MAP_KEY': { nested: 'bad' },
+        },
+      },
+    },
+  })
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot,
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings: makeSettings(),
+    dshHome,
+    getCredentials: () => creds.service,
+  })
+  sync.update({ pluginId: 'dsh-fairy-skin', category: 'sync', confirmed: true })
+  const result = await sync.apply({ pluginId: 'dsh-fairy-skin', fromDeviceId: 'ps_peer' })
+  assert.ok(result.applied.includes('storage.motion'))
+  assert.ok(result.applied.includes('storage.mapProvider'))
+  assert.ok(result.applied.includes('credential.AMAP_API_KEY'))
+  assert.ok(!result.applied.includes('storage.mapTimeoutMs'))
+  assert.ok(!result.applied.includes('credential.TENCENT_MAP_KEY'))
+  const settings = JSON.parse(fs.readFileSync(path.join(dshHome, 'storages', 'fairy-skin', 'settings.json'), 'utf8'))
+  assert.equal(settings.motion, 'low')
+  assert.equal(settings.mapProvider, 'tencent')
+  assert.equal(settings.customKeep, 'yes')
+  assert.equal(settings['storage.bogus'], undefined)
+  assert.equal(creds.values.get('AMAP_API_KEY'), 'peer-amap-key')
+  assert.equal(creds.values.get('OPENCODE_GO_API_KEY'), 'peer-oc-key')
+  assert.equal(creds.values.has('TENCENT_MAP_KEY'), false)
+  const fairy = sync.snapshot().plugins.find((plugin) => plugin.id === 'dsh-fairy-skin')
+  const amap = fairy.fields.find((field) => field.path.join('.') === 'credential.AMAP_API_KEY')
+  assert.equal(amap.hasValue, true)
+  assert.equal(amap.selected, null)
+  assert.ok(!JSON.stringify(sync.snapshot()).includes('peer-amap-key'))
+})
+
+test('搜索插件 API Key 按白名单同步，未知凭据不会发布', async () => {
+  const { dir: profile } = makeProfile()
+  addProfilePlugin(profile, 'dsh-free-search')
+  const dshHome = tmpDir('lingshu-dsh-home-')
+  const creds = makeCredentialService({ TAVILY_API_KEY: 'tvly-secret', UNRELATED_SECRET: 'nope' })
+  const syncRoot = tmpDir('lingshu-sync-root-')
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot,
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings: makeSettings(),
+    dshHome,
+    getCredentials: () => creds.service,
+  })
+  await sync.refresh()
+  sync.update({ pluginId: 'dsh-free-search', category: 'sync', confirmed: true })
+  const snap = sync.snapshot()
+  assert.ok(!JSON.stringify(snap).includes('tvly-secret'))
+  const search = snap.plugins.find((plugin) => plugin.id === 'dsh-free-search')
+  const tavily = search.fields.find((field) => field.path.join('.') === 'credential.TAVILY_API_KEY')
+  assert.equal(tavily.hasValue, true)
+  assert.equal(tavily.selected, null)
+  const doc = JSON.parse(fs.readFileSync(sync.snapshot().publishPath, 'utf8'))
+  const published = doc.plugins['dsh-free-search'].fields
+  assert.equal(published['credential.TAVILY_API_KEY'], 'tvly-secret')
+  assert.ok(!Object.keys(published).some((key) => key.includes('UNRELATED_SECRET')))
+})
+
+test('记忆静音状态随插件同步发布，并可跨设备恢复', async () => {
+  const { dir: profile } = makeProfile()
+  addProfilePlugin(profile, 'lingshu-mute')
+  const homeA = tmpDir('lingshu-dsh-home-a-')
+  writeJson(path.join(homeA, '.dsh-memory', 'mute.json'), {
+    version: 1,
+    sessions: { s1: { at: '2027-01-01T00:00:00.000Z', cwd: '/work/a', mode: 'no_read' } },
+    workspaces: { '/work/a': { at: '2027-01-01T00:00:00.000Z', cwd: '/work/a' } },
+    updatedAt: '2027-01-01T00:00:00.000Z',
+  })
+  const syncRoot = tmpDir('lingshu-sync-root-')
+  const syncA = createPluginSync({
+    stateDir: tmpDir('lingshu-state-a-'),
+    syncRoot,
+    profileDir: profile,
+    deviceId: 'ps_a',
+    settings: makeSettings(),
+    dshHome: homeA,
+  })
+  syncA.update({ pluginId: 'lingshu-mute', category: 'sync', confirmed: true })
+  const snapA = syncA.snapshot()
+  const muteA = snapA.plugins.find((plugin) => plugin.id === 'lingshu-mute')
+  const fieldA = muteA.fields.find((field) => field.path.join('.') === 'mute.state')
+  assert.equal(fieldA.summary, '1 个会话 · 1 个工作区')
+  assert.equal(fieldA.selected, null)
+  const doc = JSON.parse(fs.readFileSync(syncRoot + '/_plugin_sync/devices/ps_a.json', 'utf8'))
+  assert.equal(doc.plugins['lingshu-mute'].fields['mute.state'].sessions.s1.mode, 'no_read')
+  assert.equal(doc.plugins['lingshu-mute'].fields['mute.state'].workspaces['/work/a'].cwd, '/work/a')
+
+  const homeB = tmpDir('lingshu-dsh-home-b-')
+  const syncB = createPluginSync({
+    stateDir: tmpDir('lingshu-state-b-'),
+    syncRoot,
+    profileDir: profile,
+    deviceId: 'ps_b',
+    settings: makeSettings(),
+    dshHome: homeB,
+  })
+  syncB.update({ pluginId: 'lingshu-mute', category: 'sync', confirmed: true })
+  const pending = syncB.snapshot().pending.find((item) => item.pluginId === 'lingshu-mute')
+  assert.ok(pending, '对端静音状态应进入待确认')
+  const result = await syncB.apply({ pluginId: 'lingshu-mute', fromDeviceId: 'ps_a' })
+  assert.ok(result.applied.includes('mute.state'))
+  const stateB = JSON.parse(fs.readFileSync(path.join(homeB, '.dsh-memory', 'mute.json'), 'utf8'))
+  assert.equal(stateB.sessions.s1.mode, 'no_read')
+  assert.equal(stateB.workspaces['/work/a'].cwd, '/work/a')
+})
+
+test('refresh 检测 Fairy 设置与凭据变化并自动重新发布', async () => {
+  const { dir: profile } = makeProfile()
+  const dshHome = tmpDir('lingshu-dsh-home-')
+  writeJson(path.join(dshHome, 'storages', 'fairy-skin', 'settings.json'), { motion: 'full' })
+  const creds = makeCredentialService({ AMAP_API_KEY: 'key-1' })
+  const syncRoot = tmpDir('lingshu-sync-root-')
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot,
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings: makeSettings(),
+    dshHome,
+    getCredentials: () => creds.service,
+  })
+  await sync.refresh()
+  sync.update({ pluginId: 'dsh-fairy-skin', category: 'sync', confirmed: true })
+  let doc = JSON.parse(fs.readFileSync(sync.snapshot().publishPath, 'utf8'))
+  assert.equal(doc.plugins['dsh-fairy-skin'].fields['storage.motion'], 'full')
+  assert.equal(doc.plugins['dsh-fairy-skin'].fields['credential.AMAP_API_KEY'], 'key-1')
+  writeJson(path.join(dshHome, 'storages', 'fairy-skin', 'settings.json'), { motion: 'low' })
+  creds.values.set('AMAP_API_KEY', 'key-2')
+  const refreshed = await sync.refresh()
+  assert.equal(refreshed.changed, true)
+  assert.equal(refreshed.published, true)
+  doc = JSON.parse(fs.readFileSync(sync.snapshot().publishPath, 'utf8'))
+  assert.equal(doc.plugins['dsh-fairy-skin'].fields['storage.motion'], 'low')
+  assert.equal(doc.plugins['dsh-fairy-skin'].fields['credential.AMAP_API_KEY'], 'key-2')
+  const stable = await sync.refresh()
+  assert.equal(stable.changed, false)
+})

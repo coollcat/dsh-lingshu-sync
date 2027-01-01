@@ -103,3 +103,91 @@ test('SSH spawn 同步抛错时也快速失败并清理', async () => {
   await transport.stop()
   await transport.stop()
 })
+
+test('SSH 隧道 start 成功后进程退出会通知 onExit 并清空通道地址', async () => {
+  const child = new EventEmitter()
+  child.stderr = new EventEmitter()
+  child.killed = false
+  child.kill = () => {
+    child.killed = true
+    return true
+  }
+  let server = null
+  const optionExits = []
+  const transport = await createTransport({
+    mode: 'ssh',
+    profile: { host: 'example.com', user: 'ubuntu' },
+    remotePort: 3080,
+    onExit: (info) => optionExits.push(info),
+    spawnImpl: (_cmd, args) => {
+      // args 里有 -L 127.0.0.1:<localPort>:127.0.0.1:3080；在本地端口上监听让 start() 成功。
+      const spec = args[args.indexOf('-L') + 1]
+      const localPort = Number(spec.split(':')[1])
+      server = net.createServer()
+      server.listen(localPort, '127.0.0.1')
+      return child
+    },
+  })
+  const methodExits = []
+  transport.onExit((info) => methodExits.push(info))
+  try {
+    await transport.start()
+    assert.equal(transport.alive, true)
+    assert.match(transport.baseUrl, /^http:\/\/127\.0\.0\.1:\d+$/)
+
+    // 模拟隧道进程在连接成功后意外退出
+    child.emit('exit', 255, null)
+    assert.equal(transport.alive, false)
+    assert.equal(transport.baseUrl, '')
+    assert.equal(optionExits.length, 1)
+    assert.equal(methodExits.length, 1)
+    assert.equal(methodExits[0].code, 255)
+    assert.match(methodExits[0].error.message, /SSH 隧道进程退出[\s\S]*255/)
+
+    // 退出后再注册也能收到一次通知，不会错过事件
+    const lateExits = []
+    transport.onExit((info) => lateExits.push(info))
+    await new Promise((resolve) => setImmediate(resolve))
+    assert.equal(lateExits.length, 1)
+    assert.match(lateExits[0].message, /255/)
+  } finally {
+    await transport.stop()
+    if (server) await new Promise((resolve) => server.close(resolve))
+  }
+})
+
+test('SSH 隧道主动 stop 不触发 onExit，且 alive 变为 false', async () => {
+  const child = new EventEmitter()
+  child.stderr = new EventEmitter()
+  child.killed = false
+  child.kill = () => {
+    child.killed = true
+    return true
+  }
+  let server = null
+  const exits = []
+  const transport = await createTransport({
+    mode: 'ssh',
+    profile: { host: 'example.com', user: 'ubuntu' },
+    remotePort: 3080,
+    onExit: (info) => exits.push(info),
+    spawnImpl: (_cmd, args) => {
+      const spec = args[args.indexOf('-L') + 1]
+      server = net.createServer()
+      server.listen(Number(spec.split(':')[1]), '127.0.0.1')
+      return child
+    },
+  })
+  try {
+    await transport.start()
+    assert.equal(transport.alive, true)
+    await transport.stop()
+    assert.equal(transport.alive, false)
+    assert.equal(child.killed, true)
+    // 即使子进程随后发出 exit（被主动终止），也不应再通知观察者
+    child.emit('exit', 0, 'SIGTERM')
+    assert.equal(exits.length, 0)
+  } finally {
+    if (server) await new Promise((resolve) => server.close(resolve))
+  }
+})

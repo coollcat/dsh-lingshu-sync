@@ -159,3 +159,95 @@ test('生成新配对码时清理已过期的旧码', () => {
   assert.ok(registry.state.codes[second.record.code])
   assert.equal(Object.keys(registry.state.codes).length, 1)
 })
+
+test('重新生成配对码吊销未使用的旧码：旧码 410 明确提示已失效，新码可用', () => {
+  const { registry } = setup()
+  const first = registry.createCode('lan')
+  const second = registry.createCode('lan')
+  const old = registry.getCode(first.record.code)
+  assert.equal(old.ok, false)
+  assert.equal(old.status, 410)
+  assert.equal(old.error, '配对链接已失效，请重新生成')
+  assert.equal(old.code.revoked, true)
+
+  const oldPair = registry.pair({ code: first.record.code, deviceName: '旧码设备', os: { platform: 'linux' } })
+  assert.equal(oldPair.ok, false)
+  assert.equal(oldPair.status, 410)
+  assert.equal(oldPair.error, '配对链接已失效，请重新生成')
+  assert.equal(registry.listDevices().length, 0)
+
+  const fresh = registry.pair({ code: second.record.code, deviceName: '新码设备', os: { platform: 'linux' } })
+  assert.equal(fresh.ok, true)
+})
+
+test('重新生成不吊销已使用的旧码，过期清理与一次性语义保持不变', () => {
+  const { registry, advance } = setup()
+  const first = registry.createCode('lan')
+  const paired = registry.pair({ code: first.record.code, deviceName: '已用旧码机', os: { platform: 'linux' } })
+  assert.equal(paired.ok, true)
+  const second = registry.createCode('lan')
+  const old = registry.getCode(first.record.code)
+  assert.equal(old.ok, true)
+  assert.equal(old.code.used, true)
+  assert.equal(old.code.revoked, false)
+  // 已用码仍拒绝复用
+  const reuse = registry.pair({ code: first.record.code, deviceName: '复用机', os: { platform: 'linux' } })
+  assert.equal(reuse.ok, false)
+  assert.equal(reuse.error, '配对链接已被使用，请重新生成')
+
+  advance(CODE_TTL_MS + 1)
+  const third = registry.createCode('lan')
+  assert.equal(registry.state.codes[first.record.code], undefined)
+  assert.equal(registry.state.codes[second.record.code], undefined)
+  assert.ok(registry.state.codes[third.record.code])
+  assert.equal(Object.keys(registry.state.codes).length, 1)
+})
+
+test('回滚恢复配对码：仅使用者本人且未过期时恢复为可重试', () => {
+  const { registry } = setup()
+  const first = registry.createCode('lan')
+  const paired = registry.pair({ code: first.record.code, deviceName: '回滚机', os: { platform: 'win32' } })
+  assert.equal(paired.ok, true)
+
+  // 其他设备不能把别人用过的码恢复
+  const wrong = registry.restorePairing({ code: first.record.code, deviceId: 'someone-else' })
+  assert.equal(wrong.ok, false)
+  assert.equal(wrong.status, 409)
+  assert.equal(registry.getCode(first.record.code).code.used, true)
+
+  // 本设备恢复：码回到未使用，可以直接重试
+  const restored = registry.restorePairing({ code: first.record.code, deviceId: paired.device.id })
+  assert.equal(restored.ok, true)
+  assert.equal(restored.restored, true)
+  assert.equal(restored.code.used, false)
+  assert.equal(restored.code.usedAt, null)
+  assert.equal(restored.code.pairedCount, 0)
+  assert.equal(registry.getCode(first.record.code).ok, true)
+  const retry = registry.pair({ code: first.record.code, deviceName: '回滚机二号', os: { platform: 'win32' } })
+  assert.equal(retry.ok, true)
+
+  // 幂等：未使用的码返回 restored=false
+  const second = registry.createCode('lan')
+  const noop = registry.restorePairing({ code: second.record.code, deviceId: 'any-device' })
+  assert.equal(noop.ok, true)
+  assert.equal(noop.restored, false)
+})
+
+test('回滚恢复：过期或已被吊销的配对码不能恢复', () => {
+  const { registry, advance } = setup()
+  const first = registry.createCode('lan')
+  const paired = registry.pair({ code: first.record.code, deviceName: '过期回滚机', os: { platform: 'linux' } })
+  advance(CODE_TTL_MS + 1)
+  const expired = registry.restorePairing({ code: first.record.code, deviceId: paired.device.id })
+  assert.equal(expired.ok, false)
+  assert.equal(expired.status, 410)
+  assert.equal(registry.state.codes[first.record.code].usedAt !== null, true)
+
+  // 未使用但已被新码吊销的旧码同样不能恢复
+  const stale = registry.createCode('lan')
+  registry.createCode('lan')
+  const revoked = registry.restorePairing({ code: stale.record.code, deviceId: 'any-device' })
+  assert.equal(revoked.ok, false)
+  assert.equal(revoked.status, 410)
+  assert.equal(revoked.error, '配对链接已失效，请重新生成')
+})

@@ -99,6 +99,16 @@ window.__ModuleLoader__.load({
       coreAddressRequired: '只粘贴配对码时，请填写核心地址；或粘贴完整配对链接。',
       linkInvalid: '配对链接格式不正确，应以 lingshu-sync:// 开头。',
       connectedWithoutLingshu: '已连接；本次未检测/配置灵枢，可稍后重新连接并启用。',
+      connectedSuccess: '连接成功，正在开始同步',
+      coreAddressIgnored: '已粘贴完整配对链接，将使用链接内的核心地址；此输入不会生效。',
+      installableTitle: '可安装的缺失插件',
+      installableHint: '以下插件由其他设备发布、本机尚未安装。安装后需要重启 DSH 才会加载。',
+      installFromPeer: '安装',
+      installableDone: '已安装 {plugin}，重启 DSH 后生效',
+      pendingRestartTitle: '待重启生效',
+      pendingRestartHint: '以下插件已安装或更新，重启 DSH 后才会加载：',
+      pendingRestartAck: '已重启，确认',
+      pendingRestartAckDone: '已确认重启',
       reconnected: '已重新连接',
       disconnected: '已断开',
       onboardInstalledRestart: '灵枢已安装，需要重启 DSH 后加载',
@@ -138,6 +148,9 @@ window.__ModuleLoader__.load({
       onboardInstalling: '正在安装…',
       onboardInstallFailed: '安装失败，见下方日志',
       onboardInstallLog: '安装日志',
+      onboardInstallingWait: '正在安装灵枢，完成后会自动继续检测…',
+      onboardInstallStale: '上次安装未完成或已超时，请重新检测或重试安装',
+      onboardInstallRecovered: '检测到灵枢已安装，已按成功处理',
       onboardSkipInstall: '跳过安装，仅连接',
       onboardConnectTitle: '建立连接',
       onboardConnectHint: '选择这台设备作为核心，还是接入其他设备。',
@@ -206,6 +219,10 @@ window.__ModuleLoader__.load({
       experimentalTag: '实验性',
       experimentalHint: '实验性插件默认不同步，也不进入插件选择列表。',
       secretNotSynced: '密钥类配置不同步',
+      credentialReady: '本机已配置该凭据，勾选后参与同步',
+      credentialMissing: '本机未配置该凭据，勾选后等待其他设备提供',
+      muteStateEmpty: '当前没有静音记录',
+      credentialSyncHint: '凭据与静音状态会写入插件发布文档，并随灵枢记忆同步到服务器；界面只显示是否配置，不返回明文。',
       noSyncFields: '该插件没有可同步的配置项。',
       otherDevices: '其他设备',
       otherDevicesEmpty: '还没有其他设备发布配置。',
@@ -397,6 +414,18 @@ window.__ModuleLoader__.load({
       linkInvalid: 'Invalid pairing link; it must start with lingshu-sync://.',
       connectedWithoutLingshu:
         'Connected without configuring Lingshu; reconnect later to enable it.',
+      connectedSuccess: 'Connected; sync is starting',
+      coreAddressIgnored:
+        'A full pairing link is pasted; its built-in address is used and this input is ignored.',
+      installableTitle: 'Missing plugins available to install',
+      installableHint:
+        'These plugins were published by other devices but are not installed here. Restart DSH after installing to load them.',
+      installFromPeer: 'Install',
+      installableDone: 'Installed {plugin}; restart DSH to load it',
+      pendingRestartTitle: 'Restart pending',
+      pendingRestartHint: 'These plugins were installed or updated; restart DSH to load them:',
+      pendingRestartAck: 'Restarted — acknowledge',
+      pendingRestartAckDone: 'Restart acknowledged',
       reconnected: 'Reconnected',
       disconnected: 'Disconnected',
       onboardInstalledRestart: 'Lingshu installed; restart DSH to load it',
@@ -436,6 +465,9 @@ window.__ModuleLoader__.load({
       onboardInstalling: 'Installing…',
       onboardInstallFailed: 'Installation failed; see the log below',
       onboardInstallLog: 'Installation log',
+      onboardInstallingWait: 'Installing Lingshu; detection resumes automatically when it finishes…',
+      onboardInstallStale: 'The previous install did not finish in time; check again or retry the install.',
+      onboardInstallRecovered: 'Lingshu was detected; the install is treated as successful.',
       onboardSkipInstall: 'Skip installation, just connect',
       onboardConnectTitle: 'Connect',
       onboardConnectHint: 'Choose whether this device is the core or joins another device.',
@@ -505,6 +537,10 @@ window.__ModuleLoader__.load({
       experimentalTag: 'Experimental',
       experimentalHint: 'Experimental plugins are not synced and never enter the plugin picker.',
       secretNotSynced: 'Secret values are not synced',
+      credentialReady: 'Configured on this device; check to sync it',
+      credentialMissing: 'Not configured here; check to receive it from another device',
+      muteStateEmpty: 'No mute state yet',
+      credentialSyncHint: 'Credentials and mute state are written to the plugin publish document and synced with Lingshu memory to the server; the UI only reports presence, never plaintext.',
       noSyncFields: 'This plugin has no syncable settings.',
       otherDevices: 'Other devices',
       otherDevicesEmpty: 'No other device has published settings yet.',
@@ -1188,6 +1224,8 @@ window.__ModuleLoader__.load({
       }
       .lsync-update-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
       .lsync-update-title { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 13px; color: var(--dsw-alias-state-warn-primary); }
+      .lsync-installable-banner .lsync-update-title { color: var(--dsw-alias-brand-primary); }
+      .lsync-restart-banner { border-color: var(--dsw-alias-state-warn-primary); }
       .lsync-update-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
       .lsync-update-item {
         display: flex;
@@ -1562,19 +1600,56 @@ window.__ModuleLoader__.load({
       return `${hours}:${minutes}:${seconds}`
     }
 
+    const REQUEST_TIMEOUT_MS = 15_000
+    const INSTALL_TIMEOUT_MS = 300_000
+
     async function request(route, options = {}) {
-      const response = await fetch(`${MOUNT}${route}`, {
-        headers: { 'content-type': 'application/json', ...(options.headers ?? {}) },
-        ...options,
-      })
-      const payload = await response.json().catch(() => ({}))
-      if (!response.ok) {
-        const error = new Error(payload.error || payload.result?.error || `请求失败（${response.status}）`)
-        error.status = response.status
-        error.payload = payload
-        throw error
+      const { timeoutMs = REQUEST_TIMEOUT_MS, signal: callerSignal, headers: extraHeaders, ...fetchOptions } = options
+      const controller = new AbortController()
+      let timedOut = false
+      const timer = setTimeout(() => {
+        timedOut = true
+        controller.abort()
+      }, Math.max(1, Number(timeoutMs) || REQUEST_TIMEOUT_MS))
+      const forwardAbort = () => controller.abort()
+      if (callerSignal) {
+        if (callerSignal.aborted) controller.abort()
+        else callerSignal.addEventListener('abort', forwardAbort, { once: true })
       }
-      return payload
+      try {
+        let response
+        try {
+          response = await fetch(`${MOUNT}${route}`, {
+            headers: { 'content-type': 'application/json', ...(extraHeaders ?? {}) },
+            ...fetchOptions,
+            signal: controller.signal,
+          })
+        } catch (error) {
+          if (error?.name === 'AbortError') {
+            const seconds = Math.round((Number(timeoutMs) || REQUEST_TIMEOUT_MS) / 1000)
+            const failure = new Error(timedOut ? `请求超时（${seconds} 秒），请重试` : '请求已取消')
+            failure.code = timedOut ? 'timeout' : 'aborted'
+            failure.timedOut = timedOut
+            throw failure
+          }
+          const failure = new Error(`无法连接到本地服务：${error?.message || error}`)
+          failure.code = 'network'
+          failure.cause = error
+          throw failure
+        }
+        clearTimeout(timer)
+        const payload = await response.json().catch(() => ({}))
+        if (!response.ok) {
+          const error = new Error(payload.error || payload.result?.error || `请求失败（${response.status}）`)
+          error.status = response.status
+          error.payload = payload
+          throw error
+        }
+        return payload
+      } finally {
+        clearTimeout(timer)
+        if (callerSignal) callerSignal.removeEventListener('abort', forwardAbort)
+      }
     }
 
     function modeLabel(t, mode) {
@@ -2211,10 +2286,14 @@ window.__ModuleLoader__.load({
         setMessageIsError(isError)
       }
 
+      const fullLink = /^lingshu-sync:\/\//i.test(link.trim())
+
       const connect = async () => {
+        if (busy) return
         const trimmedName = name.trim()
         const trimmedLink = link.trim()
         const trimmedServer = serverUrl.trim()
+        const linkIsFull = /^lingshu-sync:\/\//i.test(trimmedLink)
         if (!trimmedName) {
           show(t('nameRequired'), true)
           return
@@ -2238,15 +2317,18 @@ window.__ModuleLoader__.load({
         try {
           await request('/api/plugin/connect', {
             method: 'POST',
+            // 连接可能需要先静默安装灵枢，因此给足超时；失败/超时会给出可读错误。
+            timeoutMs: 360_000,
             body: JSON.stringify({
               deviceName: trimmedName,
               link: trimmedLink,
-              ...(trimmedServer ? { serverUrl: trimmedServer } : {}),
+              // 完整配对链接自带 server，只有裸配对码才使用「核心地址」输入框。
+              ...(trimmedServer && !linkIsFull ? { serverUrl: trimmedServer } : {}),
               ...(skipLingshu ? { skipLingshu: true } : {}),
             }),
           })
           setLink('')
-          show(skipLingshu ? t('connectedWithoutLingshu') : '')
+          show(skipLingshu ? t('connectedWithoutLingshu') : t('connectedSuccess'))
         } catch (error) {
           show(error.message, true)
         } finally {
@@ -2281,19 +2363,22 @@ window.__ModuleLoader__.load({
               label: `${t('deviceName')}（${t('deviceNameHint')}）`,
               value: name,
               maxLength: 40,
+              disabled: busy,
               placeholder: 'Studio PC',
               onChange: (event) => setName(event.target.value),
             }),
             h(Field, {
               label: t('pairingLink'),
               value: link,
+              disabled: busy,
               placeholder: t('pairingLinkPlaceholder'),
               onChange: (event) => setLink(event.target.value),
             }),
             h(Field, {
               label: t('coreAddress'),
-              hint: t('coreAddressHint'),
+              hint: fullLink ? t('coreAddressIgnored') : t('coreAddressHint'),
               value: serverUrl,
+              disabled: busy || fullLink,
               placeholder: 'http://192.168.1.10:3080',
               onChange: (event) => setServerUrl(event.target.value),
             }),
@@ -2364,66 +2449,252 @@ window.__ModuleLoader__.load({
       )
     }
 
-    /** 首次打开的引导：是否同步灵枢 → 检查/安装 → 建立连接。 */
+    /** 首次打开的引导：是否同步灵枢 → 检查/安装 → 建立连接。草稿持久化在 onboarding 设置里，重载后可恢复。 */
     function OnboardingCard({ t, status, onFinish }) {
-      const [step, setStep] = useState('sync')
-      const [syncLingshu, setSyncLingshu] = useState(null)
+      const savedDraft = status.onboarding && typeof status.onboarding === 'object' ? status.onboarding : {}
+      const savedSync = savedDraft.syncLingshu === true ? true : savedDraft.syncLingshu === false ? false : null
+      const savedStep =
+        savedDraft.step === 'connect' && savedSync !== null
+          ? 'connect'
+          : savedDraft.step === 'lingshu' && savedSync === true
+            ? 'lingshu'
+            : 'sync'
+      const savedInstalling = Boolean(savedDraft.installing)
+      const savedStartedAt = Number.isFinite(savedDraft.installStartedAt)
+        ? savedDraft.installStartedAt
+        : savedInstalling ? Date.now() : null
+      const savedInstalled = Boolean(savedDraft.lingshuInstalled)
+      const savedNeedsRestart = Boolean(savedDraft.needsRestart)
+      const savedInstallError = typeof savedDraft.installError === 'string' ? savedDraft.installError : ''
+      const savedSkipInstall = Boolean(savedDraft.skipInstall)
+
+      const [step, setStep] = useState(savedStep)
+      const [syncLingshu, setSyncLingshu] = useState(savedSync)
       const [lingshu, setLingshu] = useState(null)
       const [checking, setChecking] = useState(false)
-      const [installing, setInstalling] = useState(false)
-      const [installResult, setInstallResult] = useState(null)
+      const [installing, setInstalling] = useState(savedInstalling)
+      const [installStartedAt, setInstallStartedAt] = useState(savedStartedAt)
+      const [lingshuInstalled, setLingshuInstalled] = useState(savedInstalled)
+      const [needsRestart, setNeedsRestart] = useState(savedNeedsRestart)
+      const [installError, setInstallError] = useState(savedInstallError)
+      const [installResult, setInstallResult] = useState(
+        savedInstallError
+          ? { ok: false, error: savedInstallError, needsRestart: savedNeedsRestart, log: '' }
+          : savedNeedsRestart
+            ? { ok: true, needsRestart: true, log: '' }
+            : null,
+      )
       const [choice, setChoice] = useState(status.role === 'desktop' ? 'join' : 'create')
-      const [skipInstall, setSkipInstall] = useState(false)
+      const [skipInstall, setSkipInstall] = useState(savedSkipInstall)
       const [message, setMessage] = useState('')
       const [saving, setSaving] = useState(false)
 
-      const loadLingshu = async () => {
+      const draftRef = useRef(null)
+      if (draftRef.current === null) {
+        draftRef.current = {
+          syncLingshu: savedSync,
+          step: savedStep,
+          skipInstall: savedSkipInstall,
+          installing: savedInstalling,
+          installStartedAt: savedStartedAt,
+          lingshuInstalled: savedInstalled,
+          needsRestart: savedNeedsRestart,
+          installError: savedInstallError || null,
+        }
+      }
+      const draftChain = useRef(Promise.resolve())
+      const localInstallRef = useRef(false)
+
+      const persistDraft = (patch = {}) => {
+        draftRef.current = { ...draftRef.current, ...patch }
+        const body = JSON.stringify({ completed: false, ...draftRef.current })
+        // 串行化写入，避免旧请求后落盘把新步骤覆盖掉。
+        const task = draftChain.current.then(() =>
+          request('/api/plugin/onboarding', { method: 'PUT', body, timeoutMs: 10_000 }),
+        )
+        draftChain.current = task.catch(() => null)
+        return task
+      }
+      const saveDraft = (patch = {}) => persistDraft(patch).catch(() => null)
+
+      const detectLingshu = async () => {
         setChecking(true)
         try {
-          const payload = await request('/api/plugin/lingshu')
-          setLingshu(payload.lingshu)
+          const payload = await request('/api/plugin/lingshu', { timeoutMs: 30_000 })
+          const detected = payload.lingshu ?? { installed: false }
+          setLingshu(detected)
+          setLingshuInstalled(Boolean(detected.installed))
+          return detected
         } catch (error) {
-          setLingshu({ installed: false, error: error.message })
+          const failed = { installed: false, error: error.message }
+          setLingshu(failed)
+          return failed
         } finally {
           setChecking(false)
         }
       }
 
+      // 重载/重启后若草稿停在灵枢步，自动重新检测；安装中的情形交给下面的轮询。
+      useEffect(() => {
+        if (savedStep === 'lingshu' && !savedInstalling) {
+          detectLingshu().then((detected) => {
+            if (detected?.installed) saveDraft({ lingshuInstalled: true })
+          })
+        }
+      }, [])
+
+      // 草稿里 installing=true（上次安装中途重载/重启）：轮询检测，完成后自动停在已安装态。
+      useEffect(() => {
+        if (!installing || localInstallRef.current) return undefined
+        let cancelled = false
+        let timer = null
+        const check = async () => {
+          let detected = null
+          try {
+            const payload = await request('/api/plugin/lingshu', { timeoutMs: 30_000 })
+            detected = payload.lingshu ?? null
+          } catch {
+            detected = null
+          }
+          if (cancelled) return
+          if (detected) {
+            setLingshu(detected)
+            if (detected.installed) {
+              setInstalling(false)
+              setLingshuInstalled(true)
+              setInstallError('')
+              setInstallResult((current) => current ?? { ok: true, needsRestart, recovered: true, log: '' })
+              saveDraft({ installing: false, lingshuInstalled: true, installError: null })
+              return
+            }
+          }
+          if (installStartedAt && Date.now() - installStartedAt > 6 * 60 * 1000) {
+            const stale = t('onboardInstallStale')
+            setInstalling(false)
+            setInstallError(stale)
+            setInstallResult({ ok: false, error: stale, needsRestart: false, log: '' })
+            saveDraft({ installing: false, installError: stale })
+            return
+          }
+          timer = setTimeout(check, 2000)
+        }
+        check()
+        return () => {
+          cancelled = true
+          if (timer) clearTimeout(timer)
+        }
+      }, [installing])
+
+      const busyInstall = installing || checking || saving
+      const restartPending = needsRestart || Boolean(installResult?.ok && installResult?.needsRestart)
+      const lingshuReady = Boolean(lingshu?.installed || restartPending)
+
       const chooseSync = (value) => {
+        if (busyInstall) return
         setSyncLingshu(value)
         setInstallResult(null)
+        setInstallError('')
         setSkipInstall(false)
         if (value) {
           setStep('lingshu')
-          loadLingshu()
+          saveDraft({
+            syncLingshu: true,
+            step: 'lingshu',
+            skipInstall: false,
+            installing: false,
+            installStartedAt: null,
+            lingshuInstalled: Boolean(lingshu?.installed || lingshuInstalled),
+            installError: null,
+          })
+          detectLingshu()
         } else {
+          setNeedsRestart(false)
           setStep('connect')
+          saveDraft({
+            syncLingshu: false,
+            step: 'connect',
+            skipInstall: false,
+            installing: false,
+            installStartedAt: null,
+            lingshuInstalled: Boolean(lingshu?.installed || lingshuInstalled),
+            needsRestart: false,
+            installError: null,
+          })
         }
       }
 
       const install = async () => {
+        if (installing || checking) return
+        const startedAt = Date.now()
+        localInstallRef.current = true
         setInstalling(true)
+        setInstallStartedAt(startedAt)
+        setInstallError('')
+        setInstallResult(null)
+        setNeedsRestart(false)
         setMessage('')
+        // 开始安装前先落盘，保证安装触发重载后能恢复。
+        await saveDraft({
+          installing: true,
+          installStartedAt: startedAt,
+          installError: null,
+          needsRestart: false,
+          lingshuInstalled: Boolean(lingshu?.installed || lingshuInstalled),
+        })
         try {
           const payload = await request('/api/plugin/lingshu', {
             method: 'POST',
             body: JSON.stringify({ action: 'install' }),
+            timeoutMs: INSTALL_TIMEOUT_MS,
           })
-          setInstallResult(
-            payload.result
-              ? {
-                  ...payload.result,
-                  needsRestart: Boolean(
-                    payload.result.needsRestart || payload.result.application === 'restart-required',
-                  ),
-                }
-              : payload.result,
-          )
-          await loadLingshu()
+          const raw = payload.result && typeof payload.result === 'object' ? payload.result : null
+          const finished = raw
+            ? {
+                ...raw,
+                ok: Boolean(raw.ok) && payload.ok !== false,
+                needsRestart: Boolean(raw.needsRestart || raw.application === 'restart-required'),
+                error: raw.error || (payload.ok === false ? payload.error : null) || null,
+                log: raw.log || '',
+              }
+            : {
+                ok: Boolean(payload.ok),
+                needsRestart: false,
+                error: payload.error || null,
+                log: '',
+              }
+          setInstallResult(finished)
+          const restart = Boolean(finished.ok && finished.needsRestart)
+          setNeedsRestart(restart)
+          const failure = finished.ok ? '' : (finished.error || t('onboardInstallFailed'))
+          setInstallError(failure)
+          const detected = await detectLingshu()
+          setLingshuInstalled(Boolean(detected?.installed))
+          saveDraft({
+            installing: false,
+            lingshuInstalled: Boolean(detected?.installed),
+            needsRestart: restart,
+            installError: finished.ok ? null : failure,
+          })
         } catch (error) {
           const result = error.payload?.result
-          setInstallResult(
-            result && typeof result === 'object'
+          // 请求中断/超时不能直接判定失败：先重新检测，可能安装其实已经完成。
+          let detected = null
+          try {
+            const check = await request('/api/plugin/lingshu', { timeoutMs: 30_000 })
+            detected = check.lingshu ?? null
+            if (detected) setLingshu(detected)
+          } catch {
+            detected = null
+          }
+          if (detected?.installed) {
+            setInstalling(false)
+            setLingshuInstalled(true)
+            setInstallError('')
+            setInstallResult({ ok: true, needsRestart: false, recovered: true, error: null, log: result?.log || '' })
+            saveDraft({ installing: false, lingshuInstalled: true, needsRestart: false, installError: null })
+          } else {
+            setLingshuInstalled(false)
+            const failure = result && typeof result === 'object'
               ? {
                   ...result,
                   ok: false,
@@ -2431,23 +2702,36 @@ window.__ModuleLoader__.load({
                   error: result.error || error.message,
                   log: result.log || '',
                 }
-              : { ok: false, error: error.message, log: '' },
-          )
+              : { ok: false, needsRestart: false, error: error.message, log: '' }
+            setInstallResult(failure)
+            setNeedsRestart(false)
+            setInstallError(failure.error)
+            saveDraft({ installing: false, lingshuInstalled: false, needsRestart: false, installError: failure.error })
+          }
         } finally {
+          localInstallRef.current = false
           setInstalling(false)
         }
       }
 
       const finish = async (extra = {}) => {
+        if (saving || installing || checking) return
         setSaving(true)
         setMessage('')
         try {
+          await draftChain.current.catch(() => null)
           const payload = await request('/api/plugin/onboarding', {
             method: 'PUT',
             body: JSON.stringify({
               completed: true,
               syncLingshu: Boolean(syncLingshu),
-              lingshuInstalled: Boolean(lingshu?.installed),
+              skipInstall: Boolean(skipInstall),
+              step: `done`,
+              installing: false,
+              installStartedAt,
+              lingshuInstalled: Boolean(lingshu?.installed || lingshuInstalled),
+              needsRestart: Boolean(needsRestart),
+              installError: installError || null,
               completedAt: Date.now(),
               ...extra,
             }),
@@ -2461,9 +2745,27 @@ window.__ModuleLoader__.load({
       }
 
       const back = () => {
+        if (busyInstall) return
         setSkipInstall(false)
-        if (step === 'connect') setStep(syncLingshu ? 'lingshu' : 'sync')
-        else if (step === 'lingshu') setStep('sync')
+        setMessage('')
+        let next = 'sync'
+        if (step === 'connect') next = syncLingshu ? 'lingshu' : 'sync'
+        setStep(next)
+        saveDraft({ step: next, skipInstall: false })
+      }
+
+      const skipInstallAndContinue = () => {
+        if (busyInstall) return
+        setSkipInstall(true)
+        setStep('connect')
+        saveDraft({ step: 'connect', skipInstall: true, installing: false })
+      }
+
+      const finishInstallAndContinue = () => {
+        if (!lingshuReady || busyInstall) return
+        setSkipInstall(false)
+        setStep('connect')
+        saveDraft({ step: 'connect', skipInstall: false })
       }
 
       let body
@@ -2473,63 +2775,78 @@ window.__ModuleLoader__.load({
           { className: 'lsync-card' },
           h('h3', { className: 'lsync-card-title' }, t('onboardSyncQuestion')),
           h('div', { className: 'lsync-choices' },
-            h('button', { className: 'lsync-choice', type: 'button', onClick: () => chooseSync(true) },
+            h('button', { className: 'lsync-choice', type: 'button', disabled: busyInstall, onClick: () => chooseSync(true) },
               h('strong', null, t('onboardSyncYes')), h('span', null, t('onboardSyncYesHint'))),
-            h('button', { className: 'lsync-choice', type: 'button', onClick: () => chooseSync(false) },
+            h('button', { className: 'lsync-choice', type: 'button', disabled: busyInstall, onClick: () => chooseSync(false) },
               h('strong', null, t('onboardSyncNo')), h('span', null, t('onboardSyncNoHint'))),
           ),
           h('div', { className: 'lsync-wizard-actions' },
             h('span', { className: 'lsync-hint' }, ''),
-            h('button', { className: 'lsync-btn', type: 'button', disabled: saving, onClick: () => finish({ skipped: true }) }, t('onboardSkip')),
+            h('button', { className: 'lsync-btn', type: 'button', disabled: busyInstall, onClick: () => finish({ skipped: true, syncLingshu: false, needsRestart: false }) }, t('onboardSkip')),
           ),
         )
       } else if (step === 'lingshu') {
+        const showInstalled = Boolean(lingshu?.installed)
+        const showRestart = !showInstalled && restartPending
+        const showInstalling = !showInstalled && !showRestart && installing
         body = h(
           'div',
           { className: 'lsync-card' },
           h('h3', { className: 'lsync-card-title' }, t('onboardLingshuTitle')),
           checking
-            ? h('p', { className: 'lsync-hint' }, t('onboardChecking'))
-            : lingshu?.installed
+            ? h('p', { className: 'lsync-hint', role: 'status' }, t('onboardChecking'))
+            : showInstalled
               ? h('div', { className: 'lsync-ok' },
                   h('span', null, `✓ ${t('onboardInstalled')}`),
                   lingshu.detail ? h('span', { className: 'lsync-mono' }, lingshu.detail) : null)
-              : h('div', null,
-                  h(
-                    'p',
-                    { className: lingshu?.error ? 'lsync-error' : 'lsync-hint', role: lingshu?.error ? 'alert' : undefined },
-                    lingshu?.error
-                      ? t('detectFailed').replace('{error}', lingshu.error)
-                      : t('onboardNotInstalled'),
-                  ),
-                  h(
-                    'div',
-                    { className: 'lsync-row' },
-                    lingshu?.error
-                      ? h('button', { className: 'lsync-btn', type: 'button', disabled: checking, onClick: loadLingshu }, t('retry'))
-                      : null,
-                    h('button', { className: 'lsync-btn primary', type: 'button', disabled: installing, onClick: install },
-                      installing ? t('onboardInstalling') : t('onboardInstall')),
-                  ),
-                ),
+              : showRestart
+                ? h('div', { className: 'lsync-warn', role: 'alert' }, `! ${t('onboardInstalledRestart')}`)
+                : showInstalling
+                  ? h('p', { className: 'lsync-hint', role: 'status' }, t('onboardInstallingWait'))
+                  : h('div', null,
+                      h(
+                        'p',
+                        { className: lingshu?.error ? 'lsync-error' : 'lsync-hint', role: lingshu?.error ? 'alert' : undefined },
+                        lingshu?.error
+                          ? t('detectFailed').replace('{error}', lingshu.error)
+                          : t('onboardNotInstalled'),
+                      ),
+                      h(
+                        'div',
+                        { className: 'lsync-row' },
+                        lingshu?.error
+                          ? h('button', { className: 'lsync-btn', type: 'button', disabled: busyInstall, onClick: () => { detectLingshu().then((detected) => { if (detected?.installed) saveDraft({ lingshuInstalled: true }) }) } }, t('retry'))
+                          : null,
+                        h('button', { className: 'lsync-btn primary', type: 'button', disabled: busyInstall, onClick: install },
+                          installing ? t('onboardInstalling') : t('onboardInstall')),
+                      ),
+                    ),
+          showInstalled && restartPending
+            ? h('div', { className: 'lsync-warn', role: 'alert' }, `! ${t('onboardInstalledRestart')}`)
+            : null,
+          installResult?.recovered && showInstalled
+            ? h('div', { className: 'lsync-hint', role: 'status' }, t('onboardInstallRecovered'))
+            : null,
           installResult
             ? h('div', null,
                 installResult.ok
-                  ? installResult.needsRestart
-                    ? h('div', { className: 'lsync-warn', role: 'status' }, `! ${t('onboardInstalledRestart')}`)
-                    : h('div', { className: 'lsync-ok' }, `✓ ${t('onboardInstalled')}`)
-                  : h('div', { className: 'lsync-error' }, `${t('onboardInstallFailed')}${installResult.error ? `：${installResult.error}` : ''}`),
-                h('details', { className: 'lsync-details' },
-                  h('summary', null, t('onboardInstallLog')),
-                  h('pre', { className: 'lsync-logs' }, installResult.log || t('noLogs')),
-                ),
+                  ? (installResult.needsRestart && !showInstalled && !showRestart
+                      ? h('div', { className: 'lsync-warn', role: 'status' }, `! ${t('onboardInstalledRestart')}`)
+                      : null)
+                  : h('div', { className: 'lsync-error', role: 'alert' }, `${t('onboardInstallFailed')}${installResult.error ? `：${installResult.error}` : ''}`),
+                installResult.log || installResult.error
+                  ? h('details', { className: 'lsync-details' },
+                      h('summary', null, t('onboardInstallLog')),
+                      h('pre', { className: 'lsync-logs' }, installResult.log || installResult.error || t('noLogs')),
+                    )
+                  : null,
               )
             : null,
           h('div', { className: 'lsync-wizard-actions' },
-            h('button', { className: 'lsync-btn', type: 'button', onClick: back }, t('onboardBack')),
+            h('button', { className: 'lsync-btn', type: 'button', disabled: busyInstall, onClick: back }, t('onboardBack')),
             h('div', { className: 'lsync-row' },
-              h('button', { className: 'lsync-btn', type: 'button', onClick: () => { setSkipInstall(true); setStep('connect') } }, t('onboardSkipInstall')),
-              h('button', { className: 'lsync-btn primary', type: 'button', disabled: !lingshu?.installed, onClick: () => { setSkipInstall(false); setStep('connect') } }, t('onboardNext')),
+              h('button', { className: 'lsync-btn', type: 'button', disabled: busyInstall, onClick: skipInstallAndContinue }, t('onboardSkipInstall')),
+              h('button', { className: 'lsync-btn primary', type: 'button', disabled: !lingshuReady || busyInstall, onClick: finishInstallAndContinue }, t('onboardNext')),
             ),
           ),
         )
@@ -2544,12 +2861,14 @@ window.__ModuleLoader__.load({
             { className: status.agent?.peerCount ? 'lsync-ok' : 'lsync-hint' },
             status.agent?.peerCount ? t('onboardConnectedHint') : t('onboardNotConnectedHint'),
           ),
+          restartPending ? h('div', { className: 'lsync-warn', role: 'status' }, `! ${t('onboardInstalledRestart')}`) : null,
           h('div', { className: 'lsync-connect-switch', role: 'group', 'aria-label': t('onboardConnectTitle') },
             [{ id: 'create', label: t('onboardCreate') }, { id: 'join', label: t('onboardJoin') }].map((option) =>
               h('button', {
                 key: option.id,
                 type: 'button',
                 'aria-pressed': String(choice === option.id),
+                disabled: busyInstall,
                 className: `lsync-btn lsync-connect-choice${choice === option.id ? ' primary' : ''}`,
                 onClick: () => setChoice(option.id),
               }, option.label),
@@ -2563,8 +2882,8 @@ window.__ModuleLoader__.load({
               : h(DesktopPanel, { t, status, defaultSkipLingshu: syncLingshu === false || skipInstall }),
           ),
           h('div', { className: 'lsync-wizard-actions' },
-            h('button', { className: 'lsync-btn', type: 'button', onClick: back }, t('onboardBack')),
-            h('button', { className: 'lsync-btn primary', type: 'button', disabled: saving, onClick: () => finish() }, t('onboardFinish')),
+            h('button', { className: 'lsync-btn', type: 'button', disabled: busyInstall, onClick: back }, t('onboardBack')),
+            h('button', { className: 'lsync-btn primary', type: 'button', disabled: busyInstall, onClick: () => finish() }, t('onboardFinish')),
           ),
         )
       }
@@ -2633,7 +2952,7 @@ window.__ModuleLoader__.load({
         h('div', { hidden: choice !== 'join' }, h(DesktopPanel, {
           t,
           status,
-          defaultSkipLingshu: status.onboarding?.syncLingshu === false,
+          defaultSkipLingshu: status.onboarding?.syncLingshu === false || status.onboarding?.skipInstall === true,
         })),
       )
     }
@@ -2758,7 +3077,16 @@ window.__ModuleLoader__.load({
     }
 
 
-    function PluginSyncPanel({ t, sync, onUpdate, onApply, onApplyPackage, onReset }) {
+    function PluginSyncPanel({
+      t,
+      sync,
+      onUpdate,
+      onApply,
+      onApplyPackage,
+      onInstallMissing,
+      onAckRestart,
+      onReset,
+    }) {
       const [draft, setDraft] = useState({})
       const [packageDraft, setPackageDraft] = useState({})
       const [busy, setBusy] = useState('')
@@ -2793,6 +3121,14 @@ window.__ModuleLoader__.load({
         )
       }
 
+      // 新后端契约：可安装的缺失插件与待重启确认项；字段缺失或类型不符时按空数组容错。
+      const installable = Array.isArray(sync.installable)
+        ? sync.installable.filter((item) => item && item.pluginId)
+        : []
+      const pendingRestart = Array.isArray(sync.pendingRestart)
+        ? sync.pendingRestart.filter((item) => item && item.pluginId)
+        : []
+
       // DSH 自带插件默认不参与同步；实验性插件固定不同步，也不进入选择列表。
       const allPlugins = sync.plugins ?? []
       const visiblePlugins = allPlugins.filter(
@@ -2808,7 +3144,7 @@ window.__ModuleLoader__.load({
           plugin.builtin &&
           plugin.category === 'builtin' &&
           plugin.settingsAvailable &&
-          (plugin.fields ?? []).some((field) => field.editable !== false && !field.secret),
+          (plugin.fields ?? []).some((field) => field.editable !== false && (!field.secret || Boolean(field.credential))),
       )
       const counts = {
         pending: pendingPlugins.length,
@@ -2856,7 +3192,7 @@ window.__ModuleLoader__.load({
         setDraft((current) => {
           const next = { ...(current[plugin.id] ?? {}) }
           for (const field of plugin.fields ?? []) {
-            if (field.secret || !field.syncable || field.editable === false) continue
+            if ((field.secret && !field.credential) || !field.syncable || field.editable === false) continue
             const key = field.path.join('.')
             next[key] = { ...(next[key] ?? {}), enabled }
           }
@@ -2875,6 +3211,18 @@ window.__ModuleLoader__.load({
         }
       }
 
+      const installMissing = (item) =>
+        run('missing:' + item.pluginId + ':' + item.deviceId, async () => {
+          await onInstallMissing(item)
+          show(t('installableDone').replace('{plugin}', item.pluginName || item.pluginId))
+        })
+
+      const ackRestart = (item) =>
+        run('restart-ack:' + item.pluginId, async () => {
+          await onAckRestart({ pluginId: item.pluginId })
+          show(t('pendingRestartAckDone'))
+        })
+
       const setCategory = (plugin, category) =>
         run('category:' + plugin.id, async () => {
           const next = await onUpdate({ pluginId: plugin.id, category, confirmed: true })
@@ -2885,7 +3233,7 @@ window.__ModuleLoader__.load({
         run('save:' + plugin.id, async () => {
           const fields = {}
           for (const field of plugin.fields ?? []) {
-            if (field.secret || !field.syncable || field.editable === false) continue
+            if ((field.secret && !field.credential) || !field.syncable || field.editable === false) continue
             const key = field.path.join('.')
             if (draft[plugin.id]?.[key]?.clear) {
               fields[key] = { clear: true }
@@ -2896,7 +3244,7 @@ window.__ModuleLoader__.load({
             if (!enabled && !field.saved) continue
             const value = valueOf(plugin, field)
             const entry = { enabled }
-            if (enabled && value !== undefined && value !== null) {
+            if (!field.credential && field.state !== 'mute' && enabled && value !== undefined && value !== null) {
               entry.value = normalizeFieldValue(field, value)
             }
             fields[key] = entry
@@ -3086,6 +3434,8 @@ window.__ModuleLoader__.load({
         const enabled = enabledOf(plugin, field)
         const current = valueOf(plugin, field)
         const canUseCurrent =
+          !field.credential &&
+          field.state !== 'mute' &&
           field.saved && field.value !== null && JSON.stringify(field.value) !== JSON.stringify(current)
         return h(
           'div',
@@ -3110,14 +3460,18 @@ window.__ModuleLoader__.load({
           h(
             'div',
             { className: 'lsync-field-value' },
-            h(FieldInput, {
-              t,
-              field,
-              value: current,
-              disabled: !enabled || Boolean(busy),
-              hideLabel: true,
-              onChange: (value) => setValue(plugin.id, key, value),
-            }),
+            field.credential
+              ? h('div', { className: 'lsync-hint' }, field.hasValue ? t('credentialReady') : t('credentialMissing'))
+              : field.state === 'mute'
+                ? h('div', { className: 'lsync-hint' }, field.summary || t('muteStateEmpty'))
+                : h(FieldInput, {
+                    t,
+                    field,
+                    value: current,
+                    disabled: !enabled || Boolean(busy),
+                    hideLabel: true,
+                    onChange: (value) => setValue(plugin.id, key, value),
+                  }),
             canUseCurrent
               ? h(
                   'button',
@@ -3210,7 +3564,7 @@ window.__ModuleLoader__.load({
 
       const renderSyncCard = (plugin) => {
         const open = expanded[plugin.id] !== false
-        const fields = (plugin.fields ?? []).filter((field) => !field.secret)
+        const fields = (plugin.fields ?? []).filter((field) => !field.secret || Boolean(field.credential))
         const editable = fields.filter((field) => field.editable !== false)
         const enabledCount = editable.filter((field) => enabledOf(plugin, field)).length
         const secretCount = (plugin.fields ?? []).length - fields.length
@@ -3282,6 +3636,9 @@ window.__ModuleLoader__.load({
                   secretCount
                     ? h('div', { className: 'lsync-secret' }, String(secretCount) + ' · ' + t('secretNotSynced'))
                     : null,
+                  (plugin.fields ?? []).some((field) => field.credential || field.state === 'mute')
+                    ? h('div', { className: 'lsync-hint' }, t('credentialSyncHint'))
+                    : null,
                   editable.some((field) => !enabledOf(plugin, field))
                     ? h('div', { className: 'lsync-hint' }, t('pluginFieldDisabledHint'))
                     : null,
@@ -3327,7 +3684,7 @@ window.__ModuleLoader__.load({
       }
 
       const renderPendingCard = (plugin) => {
-        const editable = (plugin.fields ?? []).filter((field) => field.editable !== false && !field.secret)
+        const editable = (plugin.fields ?? []).filter((field) => field.editable !== false && (!field.secret || Boolean(field.credential)))
         return h(
           'article',
           { className: 'lsync-plugin-card', key: plugin.id, 'data-category': 'pending' },
@@ -3549,6 +3906,129 @@ window.__ModuleLoader__.load({
               )
             : null
 
+      const installableFieldCount = (item) => {
+        if (Array.isArray(item.fields)) return item.fields.length
+        if (item.fields && typeof item.fields === 'object') return Object.keys(item.fields).length
+        const numeric = Number(item.fields)
+        return Number.isFinite(numeric) && numeric > 0 ? numeric : 0
+      }
+
+      const renderInstallable = () =>
+        installable.length
+          ? h(
+              'div',
+              {
+                className: 'lsync-update-banner lsync-installable-banner',
+                role: 'region',
+                'aria-label': t('installableTitle'),
+              },
+              h(
+                'div',
+                { className: 'lsync-update-head' },
+                h(
+                  'div',
+                  { className: 'lsync-update-title' },
+                  h(Icon, { name: 'download', size: 16 }),
+                  t('installableTitle') + ' · ' + String(installable.length),
+                ),
+                h('span', { className: 'lsync-hint' }, t('installableHint')),
+              ),
+              h(
+                'ul',
+                { className: 'lsync-update-list' },
+                installable.map((item, index) => {
+                  const fieldCount = installableFieldCount(item)
+                  const meta = [
+                    item.deviceName,
+                    item.version ? 'v' + item.version : '',
+                    fieldCount ? t('updateFields').replace('{n}', String(fieldCount)) : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')
+                  return h(
+                    'li',
+                    { className: 'lsync-update-item', key: 'installable|' + item.pluginId + '|' + item.deviceId + '|' + index },
+                    h(
+                      'div',
+                      { className: 'lsync-update-main' },
+                      h('div', { className: 'lsync-update-name' }, item.pluginName || item.pluginId),
+                      meta ? h('div', { className: 'lsync-update-meta' }, meta) : null,
+                    ),
+                    h(
+                      'div',
+                      { className: 'lsync-update-actions' },
+                      h(
+                        'button',
+                        {
+                          type: 'button',
+                          className: 'lsync-btn primary',
+                          disabled: Boolean(busy),
+                          onClick: () => installMissing(item),
+                        },
+                        t('installFromPeer'),
+                      ),
+                    ),
+                  )
+                }),
+              ),
+            )
+          : null
+
+      const renderPendingRestart = () =>
+        pendingRestart.length
+          ? h(
+              'div',
+              { className: 'lsync-update-banner lsync-restart-banner', role: 'status' },
+              h(
+                'div',
+                { className: 'lsync-update-head' },
+                h(
+                  'div',
+                  { className: 'lsync-update-title' },
+                  h(Icon, { name: 'refresh', size: 16 }),
+                  t('pendingRestartTitle') + ' · ' + String(pendingRestart.length),
+                ),
+                h('span', { className: 'lsync-hint' }, t('pendingRestartHint')),
+              ),
+              h(
+                'ul',
+                { className: 'lsync-update-list' },
+                pendingRestart.map((item, index) => {
+                  const meta = [
+                    item.version ? 'v' + item.version : '',
+                    item.reason || '',
+                    item.at ? formatMinute(item.at) : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')
+                  return h(
+                    'li',
+                    { className: 'lsync-update-item', key: 'restart|' + item.pluginId + '|' + index },
+                    h(
+                      'div',
+                      { className: 'lsync-update-main' },
+                      h('div', { className: 'lsync-update-name' }, item.pluginName || item.pluginId),
+                      meta ? h('div', { className: 'lsync-update-meta' }, meta) : null,
+                    ),
+                    h(
+                      'div',
+                      { className: 'lsync-update-actions' },
+                      h(
+                        'button',
+                        {
+                          type: 'button',
+                          className: 'lsync-btn',
+                          disabled: Boolean(busy),
+                          onClick: () => ackRestart(item),
+                        },
+                        t('pendingRestartAck'),
+                      ),
+                    ),
+                  )
+                }),
+              ),
+            )
+          : null
       const renderGroup = (group) => {
         const open = isGroupOpen(group)
         return h(
@@ -3727,6 +4207,8 @@ window.__ModuleLoader__.load({
               t('pluginSettingsError').replace('{error}', sync.settingsError),
             )
           : null,
+        renderInstallable(),
+        renderPendingRestart(),
         renderUpdates(),
         h(
           'div',
@@ -4418,6 +4900,40 @@ window.__ModuleLoader__.load({
         return payload.result
       }
 
+      // 新契约：安装对端发布、本机缺失的 npm 插件。失败抛出，由面板就地显示错误；
+      // 成功时优先合并响应里的快照，并立即补拉一次 status（老后端没有这些字段时也不崩溃）。
+      const installMissingPlugin = async (item) => {
+        beginLocalChange()
+        const payload = await request('/api/plugin/plugin-sync/install', {
+          method: 'POST',
+          body: JSON.stringify({ pluginId: item.pluginId, fromDeviceId: item.deviceId }),
+          timeoutMs: 120_000,
+        })
+        beginLocalChange()
+        if (payload?.ok === false) throw new Error(payload.error || '安装失败')
+        if (payload?.pluginSync) {
+          setStatus((current) => (current ? { ...current, pluginSync: payload.pluginSync } : current))
+        }
+        setRefreshTick((value) => value + 1)
+        return payload
+      }
+
+      // 新契约：确认已重启，消费待重启条目。
+      const ackPluginRestart = async (body) => {
+        beginLocalChange()
+        const payload = await request('/api/plugin/plugin-sync/restart-ack', {
+          method: 'POST',
+          body: JSON.stringify({ pluginId: body.pluginId }),
+        })
+        beginLocalChange()
+        if (payload?.ok === false) throw new Error(payload.error || '确认重启失败')
+        if (payload?.pluginSync) {
+          setStatus((current) => (current ? { ...current, pluginSync: payload.pluginSync } : current))
+        }
+        setRefreshTick((value) => value + 1)
+        return payload
+      }
+
       const loadSkillSync = async () => {
         try {
           const payload = await request('/api/plugin/skill-sync')
@@ -4525,7 +5041,9 @@ window.__ModuleLoader__.load({
       const agent = status.agent ?? {}
       const devices = status.devices ?? []
       const peerCount = agent.peerCount ?? 0
-      const connected = agent.status === '已连接' || peerCount > 0
+      const agentPeers = Array.isArray(agent.peers) ? agent.peers : []
+      // 主状态圆点只看真实在线的对端，不能用「已配置但全部错误」的对端数点亮。
+      const connected = agentPeers.some((peer) => peer?.status === 'connected')
       const showOnboarding = status.onboarding?.completed !== true
       const finishOnboarding = (next) => {
         beginLocalChange()
@@ -4536,7 +5054,17 @@ window.__ModuleLoader__.load({
         try {
           const payload = await request('/api/plugin/onboarding', {
             method: 'PUT',
-            body: JSON.stringify({ ...(status.onboarding ?? {}), completed: false }),
+            body: JSON.stringify({
+              completed: false,
+              syncLingshu: null,
+              step: 'sync',
+              skipInstall: false,
+              installing: false,
+              installStartedAt: null,
+              lingshuInstalled: false,
+              needsRestart: false,
+              installError: null,
+            }),
           })
           setActionError('')
           finishOnboarding(payload.onboarding)
@@ -4695,6 +5223,8 @@ window.__ModuleLoader__.load({
                 onUpdate: updatePluginSync,
                 onApply: applyPluginSync,
                 onApplyPackage: applyPluginPackage,
+                onInstallMissing: installMissingPlugin,
+                onAckRestart: ackPluginRestart,
                 onReset: resetPluginSync,
               }),
             ),

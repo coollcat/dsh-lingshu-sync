@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
-import { apply } from '../index.js'
+import { apply, resolveRuntimeInfo } from '../index.js'
 import { jsonFetch, startTestServer, tmpHome } from './helpers.js'
 
 function setupPlugin() {
@@ -238,6 +238,227 @@ test('prefix 路由：skill 同步读取、更新与扫描', async () => {
     assert.equal(resetRow.at, null)
   } finally {
     await app.close()
+    await state.disposer?.()
+  }
+})
+
+test('profile 识别：profileContext 的 desktop 优先于环境变量并得到 local site', () => {
+  const home = tmpHome('lingshu-profile-home-')
+  const dshHome = path.join(home, '.dsh')
+  const profileDir = path.join(dshHome, 'profiles', 'desktop')
+  const info = resolveRuntimeInfo({
+    config: {},
+    ctx: {
+      get: (name) =>
+        name === 'profileContext'
+          ? {
+              name: 'desktop',
+              dir: profileDir,
+              home: dshHome,
+              startedBundles: ['@deepseek-ai/dsh-desktop-host'],
+            }
+          : undefined,
+    },
+    env: { DSH_PROFILE: 'web' },
+    argv: ['node', 'server.js'],
+    versions: {},
+    home,
+  })
+  assert.equal(info.role, 'desktop')
+  assert.equal(info.roleSource, 'profileContext')
+  assert.equal(info.profileName, 'desktop')
+  assert.equal(info.profileDir, path.resolve(profileDir))
+  assert.equal(info.site, 'local')
+})
+
+test('profile 识别：profileContext 的 web 优先于环境变量并得到 server site', () => {
+  const home = tmpHome('lingshu-profile-home-')
+  const dshHome = path.join(home, '.dsh')
+  const profileDir = path.join(dshHome, 'profiles', 'web')
+  const info = resolveRuntimeInfo({
+    config: {},
+    ctx: {
+      get: (name) =>
+        name === 'profileContext'
+          ? { name: 'web', dir: profileDir, home: dshHome, startedBundles: ['@deepseek-ai/dsh-web-app'] }
+          : undefined,
+    },
+    env: { DSH_PROFILE: 'desktop' },
+    argv: ['node', 'server.js'],
+    versions: { electron: '37.0.0' },
+    home,
+  })
+  assert.equal(info.role, 'web')
+  assert.equal(info.roleSource, 'profileContext')
+  assert.equal(info.profileName, 'web')
+  assert.equal(info.profileDir, path.resolve(profileDir))
+  assert.equal(info.site, 'server')
+})
+
+test('profile 识别：无 profileContext/env 时 Electron 后备判定 desktop', () => {
+  const home = tmpHome('lingshu-profile-home-')
+  const info = resolveRuntimeInfo({
+    config: {},
+    ctx: undefined,
+    env: {},
+    argv: ['electron', 'app.asar'],
+    versions: { electron: '37.0.0' },
+    home,
+  })
+  assert.equal(info.role, 'desktop')
+  assert.equal(info.roleSource, 'electron')
+  assert.equal(info.profileName, 'desktop')
+  assert.equal(info.profileDir, path.resolve(path.join(home, '.dsh', 'profiles', 'desktop')))
+  assert.equal(info.site, 'local')
+})
+
+test('profile 识别：argv 中的 dsh-desktop-host 线索也作为 Electron 后备', () => {
+  const home = tmpHome('lingshu-profile-home-')
+  const info = resolveRuntimeInfo({
+    config: {},
+    ctx: undefined,
+    env: {},
+    argv: ['electron', path.join('D:', 'app.asar', 'dsh-desktop-host', 'lib', 'index.js')],
+    versions: {},
+    home,
+  })
+  assert.equal(info.role, 'desktop')
+  assert.equal(info.roleSource, 'electron')
+  assert.equal(info.site, 'local')
+})
+
+test('profile 识别：显式 role 最高优先，且 site 跟随解析后的 role', () => {
+  const home = tmpHome('lingshu-profile-home-')
+  const profileDir = path.join(home, '.dsh', 'profiles', 'desktop')
+  const info = resolveRuntimeInfo({
+    config: { role: 'web' },
+    ctx: {
+      get: (name) =>
+        name === 'profileContext'
+          ? { name: 'desktop', dir: profileDir, home: path.join(home, '.dsh') }
+          : undefined,
+    },
+    env: {},
+    argv: [],
+    versions: { electron: '37.0.0' },
+    home,
+  })
+  assert.equal(info.role, 'web')
+  assert.equal(info.roleSource, 'config')
+  assert.equal(info.profileDir, path.resolve(profileDir))
+  assert.equal(info.site, 'server')
+})
+
+test('profileDir 优先级：config > DSH_PROFILE_DIR > profileContext.dir > argv', () => {
+  const home = tmpHome('lingshu-profile-home-')
+  const ctxDir = path.join(home, 'profiles', 'ctx-desktop')
+  const envDir = path.join(home, 'profiles', 'env-web')
+  const configDir = path.join(home, 'profiles', 'config-custom')
+  const argvDir = path.join(home, 'profiles', 'argv-clue')
+  const ctx = {
+    get: (name) =>
+      name === 'profileContext'
+        ? { name: 'desktop', dir: ctxDir, home: path.join(home, '.dsh') }
+        : undefined,
+  }
+  const base = { ctx, env: {}, argv: ['node', argvDir], versions: {}, home }
+  assert.equal(
+    resolveRuntimeInfo({ ...base, config: { profileDir: configDir } }).profileDir,
+    path.resolve(configDir),
+  )
+  assert.equal(
+    resolveRuntimeInfo({ ...base, config: {}, env: { DSH_PROFILE_DIR: envDir } }).profileDir,
+    path.resolve(envDir),
+  )
+  assert.equal(resolveRuntimeInfo({ ...base, config: {} }).profileDir, path.resolve(ctxDir))
+  assert.equal(
+    resolveRuntimeInfo({ ...base, config: {}, ctx: undefined, env: {} }).profileDir,
+    path.resolve(argvDir),
+  )
+})
+
+test('profileContext：apply 自动判定 desktop 并读取真实 profile 清单', async () => {
+  const home = tmpHome('lingshu-index-desktop-')
+  const dshHome = path.join(home, '.dsh')
+  const profileDir = path.join(dshHome, 'profiles', 'desktop')
+  fs.mkdirSync(profileDir, { recursive: true })
+  fs.writeFileSync(
+    path.join(profileDir, 'package.json'),
+    JSON.stringify({
+      dependencies: { 'dsh-fairy-skin': '1.0.0' },
+      dsh: { profile: { bundles: ['dsh-fairy-skin'] } },
+    }),
+  )
+  const syncRoot = path.join(home, 'sync')
+  const memoryRoot = path.join(home, 'memory')
+  fs.mkdirSync(syncRoot, { recursive: true })
+  fs.mkdirSync(memoryRoot, { recursive: true })
+  const state = { registered: null, disposer: null, logged: [] }
+  const profileContext = {
+    name: 'desktop',
+    dir: profileDir,
+    home: dshHome,
+    startedBundles: ['@deepseek-ai/dsh-desktop-host'],
+  }
+  const ctx = {
+    webServer: {
+      register(options) {
+        state.registered = options
+        return () => {
+          state.disposed = true
+        }
+      },
+    },
+    effect(fn) {
+      state.disposer = fn()
+      return state.disposer
+    },
+    get(name) {
+      return name === 'profileContext' ? profileContext : undefined
+    },
+    logger: {
+      info: (...args) => state.logged.push(args),
+      warn: (...args) => state.logged.push(args),
+      error: (...args) => state.logged.push(args),
+    },
+  }
+  apply(ctx, {
+    dataDir: path.join(home, 'data'),
+    syncRoot,
+    memoryRoot,
+    profileDir,
+    skillRoot: path.join(home, '.dsh', 'skills'),
+  })
+  try {
+    const readJsonRoute = async (pathname) => {
+      let body = ''
+      const res = {
+        headersSent: false,
+        writableEnded: false,
+        writeHead() {
+          this.headersSent = true
+        },
+        end(chunk) {
+          body += chunk ? String(chunk) : ''
+          this.writableEnded = true
+        },
+      }
+      await state.registered.handler({ url: pathname, method: 'GET', headers: {} }, res)
+      return JSON.parse(body)
+    }
+    const status = await readJsonRoute('/lingshu-sync/api/plugin/status')
+    assert.equal(status.role, 'desktop')
+    assert.equal(status.pluginSync.summary.total, 1)
+    const skill = await readJsonRoute('/lingshu-sync/api/plugin/skill-sync')
+    assert.equal(skill.skillSync.site, 'local')
+    assert.ok(
+      state.logged.some(
+        (args) =>
+          String(args[0]).includes('role=desktop') &&
+          String(args[0]).includes(`profile=${path.resolve(profileDir)}`),
+      ),
+    )
+  } finally {
     await state.disposer?.()
   }
 })
