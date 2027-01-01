@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>灵枢同步 · 设备配对</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%234cc9a4'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand"><span class="logo" aria-hidden="true">◉</span> 灵枢同步</div>
+      <div class="sub">Web 端 · 配对与设备管理</div>
+    </header>
+
+    <main>
+      <section class="card" aria-labelledby="pair-title">
+        <div class="card-head">
+          <h2 id="pair-title"><span class="step">1</span> 选择连接模式</h2>
+          <span class="hint">选择后立即生成配对码，有效期 24 小时</span>
+        </div>
+
+        <div class="modes" role="radiogroup" aria-label="连接模式">
+          <label class="mode">
+            <input type="radio" name="mode" value="ssh" />
+            <span class="mode-body">
+              <strong>SSH</strong>
+              <small>经 SSH 隧道接入，适合跨网段与公网，加密由 SSH 提供</small>
+            </span>
+          </label>
+          <label class="mode">
+            <input type="radio" name="mode" value="lan" />
+            <span class="mode-body">
+              <strong>局域网 (LAN)</strong>
+              <small>同一局域网内直连，延迟最低（验收目标 &lt; 100ms）</small>
+            </span>
+          </label>
+          <label class="mode">
+            <input type="radio" name="mode" value="public" />
+            <span class="mode-body">
+              <strong>公网 (Public Internet)</strong>
+              <small>经公网 HTTPS 地址接入，需要公网域名与证书</small>
+            </span>
+          </label>
+        </div>
+
+        <div class="pairing" id="pairing" hidden>
+          <div class="pairing-main">
+            <div class="code-label">一次性配对链接</div>
+            <div class="linkrow">
+              <input class="link" id="pair-link" readonly aria-label="配对链接" />
+              <button class="ghost" id="copy-link" type="button">复制</button>
+            </div>
+            <div class="code" id="code">LS-XXXX-XXXX</div>
+            <div class="meta" id="code-meta"></div>
+            <div class="error" id="code-error" hidden></div>
+          </div>
+          <div class="pairing-side">
+            <div class="side-label">在桌面端插件中粘贴链接</div>
+            <div class="side-note">链接一次性有效：配对成功后立即失效。</div>
+            <button class="ghost" id="regenerate" type="button">重新生成</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="profile-title">
+        <div class="card-head">
+          <h2 id="profile-title"><span class="step">2</span> 连接参数</h2>
+          <span class="hint">Web 端预设，配对时随码下发给桌面端</span>
+        </div>
+        <form id="profile-form" class="profile-form" autocomplete="off"></form>
+        <div class="form-actions">
+          <button class="primary" id="generate" type="button">生成一次性配对链接</button>
+          <button class="ghost" id="save-profile" type="button">仅保存参数</button>
+          <span class="save-status" id="save-status" role="status"></span>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="devices-title">
+        <div class="card-head">
+          <h2 id="devices-title"><span class="step">3</span> 已连接设备</h2>
+          <span class="pill" id="device-count">0 台</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>设备名称</th>
+                <th>设备类型</th>
+                <th>上线时间</th>
+                <th>连接模式</th>
+                <th>连接状态</th>
+                <th>延迟</th>
+              </tr>
+            </thead>
+            <tbody id="device-rows">
+              <tr class="empty"><td colspan="6">暂无设备，等待桌面端配对…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="live"><span class="dot live-dot"></span> 实时更新（SSE）</div>
+      </section>
+    </main>
+
+    <footer class="footer">灵枢同步 · 配对码 24 小时有效 · 同一时间只允许一台设备写入记忆库</footer>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

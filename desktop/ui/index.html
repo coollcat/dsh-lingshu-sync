@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>灵枢同步 · 桌面端</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%234cc9a4'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand"><span class="logo" aria-hidden="true">◉</span> 灵枢同步</div>
+      <div class="sub">桌面端 · 设备连接</div>
+    </header>
+
+    <main>
+      <section class="card">
+        <div class="card-head">
+          <h2>连接 Web 端</h2>
+          <span class="chip" id="status-chip">未连接</span>
+        </div>
+
+        <form id="connect-form" autocomplete="off">
+          <div class="field">
+            <label for="device-name">设备名称 <em>必填，需唯一</em></label>
+            <input id="device-name" name="deviceName" maxlength="40" placeholder="例如：工作室 Windows PC" required />
+          </div>
+          <div class="field">
+            <label for="pairing-code">配对链接 / 配对码</label>
+            <input id="pairing-code" name="code" placeholder="lingshu-sync://pair?code=… 或 LS-XXXX-XXXX" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label for="server-url">Web 端地址</label>
+            <input id="server-url" name="serverUrl" placeholder="http://192.168.1.10:7787" spellcheck="false" />
+          </div>
+          <div class="actions">
+            <button class="primary" id="connect" type="submit">连接</button>
+            <button class="ghost" id="disconnect" type="button">断开</button>
+            <span class="hint" id="form-hint" role="status"></span>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>连接状态</h2></div>
+        <dl class="facts">
+          <div><dt>设备名称</dt><dd id="fact-name">—</dd></div>
+          <div><dt>设备类型</dt><dd id="fact-type">—</dd></div>
+          <div><dt>连接模式</dt><dd id="fact-mode">—</dd></div>
+          <div><dt>延迟</dt><dd id="fact-latency">—</dd></div>
+          <div><dt>同步目录</dt><dd id="fact-sync-root" class="mono">—</dd></div>
+          <div><dt>灵枢记忆根</dt><dd id="fact-lingshu-root" class="mono">—</dd></div>
+        </dl>
+        <div class="error" id="last-error" hidden></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>日志</h2>
+          <span class="hint">最近 200 条 · 完整日志见 ~/.lingshu-sync/agent.log</span>
+        </div>
+        <pre class="logs" id="logs" aria-live="polite"></pre>
+      </section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
