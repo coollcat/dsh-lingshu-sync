@@ -21,11 +21,11 @@ window.__ModuleLoader__.load({
     const zh = {
       title: 'dsh同步',
       loading: '正在加载…',
-      topologyHint: '任意设备都可作为核心或接入端：一台核心 + 多台设备即中心化，设备两两互连即去中心化。',
-      createLead: '生成一次性配对链接，等待其他设备接入。',
-      joinLead: '粘贴核心端的配对链接，自动检测、安装并配置灵枢。',
+      topologyHint: '每台设备都可以生成配对链接，也可以接入其他设备：一台核心 + 多台设备即中心化，设备两两互连即去中心化。',
+      createLead: '选择连接模式并填写参数，生成一次性配对链接，供其他设备粘贴接入。',
+      joinLead: '填写设备名称并粘贴核心端的配对链接，即可接入；默认同时检测并配置灵枢。',
       modeTitle: '连接模式',
-      modeHint: '选择模式并填写参数，再生成配对链接。',
+      modeHint: '先选连接模式，再填写对应参数。',
       modeSsh: 'SSH',
       modeLan: '局域网 (LAN)',
       modePublic: '公网 (Public Internet)',
@@ -44,7 +44,7 @@ window.__ModuleLoader__.load({
       saveParams: '保存参数',
       saved: '参数已保存',
       pairingTitle: '一次性配对链接',
-      pairingHint: '在另一台设备的「接入设备」页粘贴；配对成功后立即失效。',
+      pairingHint: '另一台设备在「连接与配对 → 输入连接」中粘贴；配对成功后立即失效。',
       copy: '复制',
       copied: '已复制',
       expires: '有效期至',
@@ -113,7 +113,7 @@ window.__ModuleLoader__.load({
       installableDone: '已安装 {plugin}，重启 DSH 后生效',
       pendingRestartTitle: '待重启生效',
       pendingRestartHint: '以下插件已安装或更新，重启 DSH 后才会加载：',
-      pendingRestartAck: '已重启，确认',
+      pendingRestartAck: '我已重启，确认',
       pendingRestartAckDone: '已确认重启',
       reconnected: '已重新连接',
       disconnected: '已断开',
@@ -129,7 +129,7 @@ window.__ModuleLoader__.load({
       notConfigured: '（未配置）',
       reset: '重置',
       confirmReset: '确认重置',
-      resetAll: '重置全部',
+      resetAll: '重置全部选择',
       resetDone: '已重置，可重新确认',
       onboardTitle: '欢迎使用灵枢同步',
       onboardWelcome: '先完成引导，之后可随时在插件页调整。',
@@ -171,9 +171,9 @@ window.__ModuleLoader__.load({
       sectionPlugins: '插件同步',
       fieldsCount: '{n} 个同步项',
       packageEnabled: '代码包',
-      show: '显示',
+      show: '展开',
       hide: '收起',
-      edit: '编辑',
+      edit: '展开设置',
       collapse: '收起',
       restore: '恢复',
       markAllNoSync: '全部设为不同步',
@@ -193,7 +193,7 @@ window.__ModuleLoader__.load({
       syncPushed: '推送',
       syncFailed: '失败',
       pluginSyncHint:
-        '逐个确认插件是否参与同步；待确认的插件不会自行猜测。需同步的插件可以配置同步项，密钥类配置永不同步。',
+        '逐个确认插件是否跨设备同步：未确认的插件不会生效；需同步的插件可勾选具体同步项，密钥类配置永不同步。',
       pluginSyncSummary: '共 {total} 个 · 需同步 {sync} · 不同步 {noSync} · 待确认 {pending}',
       pluginSyncNoService: '运行时插件配置服务不可用：只能查看清单，不能读取或应用配置。',
       pluginSettingsUnavailable: '该插件没有可编辑的运行时配置，字段与保存已禁用。',
@@ -209,12 +209,12 @@ window.__ModuleLoader__.load({
       markNoSync: '设为不同步',
       saveSyncSettings: '保存同步设置',
       syncSaved: '同步设置已保存',
-      syncField: '同步',
+      syncField: '同步此项',
       selectAllFields: '全选',
       clearAllFields: '全不选',
       useCurrentValue: '用当前值',
       clearSaved: '清除保存值',
-      savedValue: '已保存',
+      savedValue: '已保存值',
       valueOn: '开启',
       valueOff: '关闭',
       fieldsSelected: '{n}/{total} 项已选',
@@ -315,8 +315,8 @@ window.__ModuleLoader__.load({
       pluginListEmptyHint: '试试清除搜索或切换分类。',
       pluginClearFilters: '清除筛选',
       pluginSettingsError: '读取运行时插件配置失败：{error}',
-      pluginBusyHint: '正在处理上一项操作…',
-      pluginFieldDisabledHint: '勾选同步项后才能编辑对应的值。',
+      pluginBusyHint: '正在处理，请稍候…',
+      pluginFieldDisabledHint: '先勾选左上角复选框，才能编辑该项的值。',
       pluginCategoryLabel: '插件分类',
       pendingUpdatesTitle: '待确认更新',
       pluginBuiltinEmpty: '没有可同步设置的自带插件。',
@@ -339,10 +339,10 @@ window.__ModuleLoader__.load({
       title: 'dsh sync',
       loading: 'Loading…',
       topologyHint: 'Any device can be a core or a joiner: one core with many devices is centralized; devices joining each other form a decentralized mesh.',
-      createLead: 'Create a one-time pairing link and wait for other devices to join.',
-      joinLead: 'Paste the pairing link from the core device; Lingshu is detected, installed, and configured automatically.',
+      createLead: 'Pick a connection mode, fill in its parameters, and create a one-time pairing link for other devices to paste.',
+      joinLead: 'Enter a device name and paste the pairing link from the core device to join; Lingshu is detected and configured by default.',
       modeTitle: 'Connection mode',
-      modeHint: 'Pick a mode, fill its parameters, then create the pairing link.',
+      modeHint: 'Pick a connection mode first, then fill in its parameters.',
       modeSsh: 'SSH',
       modeLan: 'LAN',
       modePublic: 'Public Internet',
@@ -361,7 +361,7 @@ window.__ModuleLoader__.load({
       saveParams: 'Save parameters',
       saved: 'Parameters saved',
       pairingTitle: 'One-time pairing link',
-      pairingHint: 'Paste it on another device’s Join tab; it becomes invalid after the first pairing.',
+      pairingHint: 'Paste it on another device under Connection & pairing → Enter connection; it becomes invalid after the first pairing.',
       copy: 'Copy',
       copied: 'Copied',
       expires: 'Expires',
@@ -436,7 +436,7 @@ window.__ModuleLoader__.load({
       installableDone: 'Installed {plugin}; restart DSH to load it',
       pendingRestartTitle: 'Restart pending',
       pendingRestartHint: 'These plugins were installed or updated; restart DSH to load them:',
-      pendingRestartAck: 'Restarted — acknowledge',
+      pendingRestartAck: 'I restarted — acknowledge',
       pendingRestartAckDone: 'Restart acknowledged',
       reconnected: 'Reconnected',
       disconnected: 'Disconnected',
@@ -452,7 +452,7 @@ window.__ModuleLoader__.load({
       notConfigured: 'Not configured',
       reset: 'Reset',
       confirmReset: 'Confirm reset',
-      resetAll: 'Reset all',
+      resetAll: 'Reset all choices',
       resetDone: 'Reset; you can confirm again',
       onboardTitle: 'Welcome to Lingshu sync',
       onboardWelcome: 'Finish the setup once; you can change everything later on this page.',
@@ -494,9 +494,9 @@ window.__ModuleLoader__.load({
       sectionPlugins: 'Plugin sync',
       fieldsCount: '{n} field(s)',
       packageEnabled: 'Code package',
-      show: 'Show',
-      hide: 'Hide',
-      edit: 'Edit',
+      show: 'Expand',
+      hide: 'Collapse',
+      edit: 'Edit settings',
       collapse: 'Collapse',
       restore: 'Restore',
       markAllNoSync: 'Mark all as no-sync',
@@ -516,7 +516,7 @@ window.__ModuleLoader__.load({
       syncPushed: 'pushed',
       syncFailed: 'failed',
       pluginSyncHint:
-        'Confirm each plugin one by one. Unconfirmed plugins stay pending and are never guessed. Syncable plugins expose their settings; secrets are never synced.',
+        'Confirm each plugin one by one: unconfirmed plugins never sync. Plugins marked for sync expose per-field toggles; secret values are never synced.',
       pluginSyncSummary: '{total} plugins · {sync} sync · {noSync} no-sync · {pending} pending',
       pluginSyncNoService:
         'Runtime plugin config service is unavailable: inventory is visible, but values cannot be read or applied.',
@@ -533,12 +533,12 @@ window.__ModuleLoader__.load({
       markNoSync: 'Mark as no-sync',
       saveSyncSettings: 'Save sync settings',
       syncSaved: 'Sync settings saved',
-      syncField: 'Sync',
+      syncField: 'Sync this field',
       selectAllFields: 'Select all',
       clearAllFields: 'Clear all',
       useCurrentValue: 'Use current',
       clearSaved: 'Clear saved',
-      savedValue: 'Saved',
+      savedValue: 'Saved value',
       valueOn: 'On',
       valueOff: 'Off',
       fieldsSelected: '{n}/{total} selected',
@@ -640,8 +640,8 @@ window.__ModuleLoader__.load({
       pluginListEmptyHint: 'Try clearing the search or switching category.',
       pluginClearFilters: 'Clear filters',
       pluginSettingsError: 'Failed to read runtime plugin settings: {error}',
-      pluginBusyHint: 'Working on the previous action…',
-      pluginFieldDisabledHint: 'Tick the sync checkbox to edit this value.',
+      pluginBusyHint: 'Working, please wait…',
+      pluginFieldDisabledHint: 'Tick the checkbox at the top left before editing this value.',
       pluginCategoryLabel: 'Plugin category',
       pendingUpdatesTitle: 'Pending updates',
       pluginBuiltinEmpty: 'No built-in plugin exposes syncable settings.',
@@ -3415,7 +3415,7 @@ window.__ModuleLoader__.load({
         })
 
       const toggle = (pluginId) =>
-        setExpanded((current) => ({ ...current, [pluginId]: current[pluginId] !== false ? false : true }))
+        setExpanded((current) => ({ ...current, [pluginId]: current[pluginId] !== true }))
 
       const splitList = (text) =>
         String(text ?? '')
@@ -3529,7 +3529,8 @@ window.__ModuleLoader__.load({
         .filter((group) => {
           if (filter !== 'all' && filter !== group.id) return false
           if (queryText && !group.items.some(matchesQuery)) return false
-          if (filter === 'all' && group.id === 'builtin' && !group.items.length) return false
+          // 没有待确认项/自带可同步项时不占版面；筛选到该分组时仍显示空状态说明。
+          if (filter === 'all' && !group.items.length && (group.id === 'builtin' || group.id === 'pending')) return false
           return true
         })
         .map((group) => ({ ...group, visibleItems: group.items.filter(matchesQuery) }))
@@ -3697,7 +3698,8 @@ window.__ModuleLoader__.load({
       }
 
       const renderSyncCard = (plugin) => {
-        const open = expanded[plugin.id] !== false
+        // 默认折叠：先看摘要，点「展开设置」再编辑字段。
+        const open = expanded[plugin.id] === true
         const fields = (plugin.fields ?? []).filter((field) => !field.secret || Boolean(field.credential))
         const editable = fields.filter((field) => field.editable !== false)
         const enabledCount = editable.filter((field) => enabledOf(plugin, field)).length
@@ -4932,7 +4934,9 @@ window.__ModuleLoader__.load({
       const [refreshTick, setRefreshTick] = useState(0)
       const [skillSync, setSkillSync] = useState(null)
       const [skillSyncError, setSkillSyncError] = useState('')
-      const [tab, setTab] = useState('sync')
+      // 首次进入先落在「连接与配对」，拿到状态后若已有连接再切回插件同步。
+      const [tab, setTab] = useState('connect')
+      const tabChosen = useRef(false)
       const pollSeq = useRef(0)
       const localRev = useRef(0)
 
@@ -4963,17 +4967,21 @@ window.__ModuleLoader__.load({
           }
         }
         load()
-        // 页面隐藏时不轮询（后台标签页没必要每 2 秒拉一次完整状态），
-        // 回到前台立即补拉一次。
+        // 页面隐藏时不轮询（后台标签页没必要拉完整状态）；回到前台/窗口重新聚焦立即补拉一次。
+        // 间隔放宽到 5 秒：写操作会就地更新状态，主动作不依赖轮询。
         const timer = setInterval(() => {
           if (typeof document !== 'undefined' && document.hidden) return
           load()
-        }, 2000)
+        }, 5000)
         const onVisible = () => {
           if (typeof document !== 'undefined' && !document.hidden) load()
         }
+        const onFocus = () => load()
         if (typeof document !== 'undefined') {
           document.addEventListener('visibilitychange', onVisible)
+        }
+        if (typeof window !== 'undefined') {
+          window.addEventListener('focus', onFocus)
         }
         return () => {
           alive = false
@@ -4982,8 +4990,29 @@ window.__ModuleLoader__.load({
           if (typeof document !== 'undefined') {
             document.removeEventListener('visibilitychange', onVisible)
           }
+          if (typeof window !== 'undefined') {
+            window.removeEventListener('focus', onFocus)
+          }
         }
       }, [refreshTick])
+
+      // 只在状态首次到达时决定默认页签：已连接进「插件同步」，未连接留在「连接与配对」。
+      // 之后即使用户停在该页发生新连接，也不抢切页签。
+      const initialTabApplied = useRef(false)
+      useEffect(() => {
+        if (!status || initialTabApplied.current) return
+        initialTabApplied.current = true
+        if (tabChosen.current) return
+        const hasConnection =
+          (status.devices?.length ?? 0) + (status.agent?.peerCount ?? 0) > 0 ||
+          status.agent?.status === 'connected'
+        if (hasConnection) setTab('sync')
+      }, [status])
+
+      const selectTab = (next) => {
+        tabChosen.current = true
+        setTab(next)
+      }
 
       const beginLocalChange = () => {
         localRev.current += 1
@@ -5176,8 +5205,10 @@ window.__ModuleLoader__.load({
       const devices = status.devices ?? []
       const peerCount = agent.peerCount ?? 0
       const agentPeers = Array.isArray(agent.peers) ? agent.peers : []
-      // 主状态圆点只看真实在线的对端，不能用「已配置但全部错误」的对端数点亮。
-      const connected = agentPeers.some((peer) => peer?.status === 'connected')
+      // 主状态圆点只看真实在线连接：出站对端已连接，或核心端有在线设备，
+      // 都不能用「已配置但全部错误」的对端数点亮。
+      const onlineDevices = devices.filter((device) => device?.status === 'online').length
+      const connected = agentPeers.some((peer) => peer?.status === 'connected') || onlineDevices > 0
       const showOnboarding = status.onboarding?.completed !== true
       const finishOnboarding = (next) => {
         beginLocalChange()
@@ -5221,10 +5252,17 @@ window.__ModuleLoader__.load({
         )
       }
 
+      // Skill 徽标只提示待处理项，避免把已应用的全部条目算成待办。
+      const skillSummary = skillSync?.summary ?? {}
+      const skillActionable =
+        (skillSummary.pendingApply ?? 0) +
+        (skillSummary.pendingRemove ?? 0) +
+        (skillSummary.conflicts ?? 0) +
+        (skillSummary.missing ?? 0)
       const tabs = [
-        { id: 'sync', label: t('sectionPlugins'), icon: 'package', count: status.pluginSync?.pending?.length ?? 0 },
-        { id: 'skills', label: t('sectionSkills'), icon: 'sparkles', count: skillSync?.rows?.length ?? 0 },
         { id: 'connect', label: t('sectionConnect'), icon: 'link', count: devices.length + peerCount },
+        { id: 'sync', label: t('sectionPlugins'), icon: 'package', count: status.pluginSync?.pending?.length ?? 0 },
+        { id: 'skills', label: t('sectionSkills'), icon: 'sparkles', count: skillActionable },
         { id: 'status', label: t('sectionStatus'), icon: 'activity', count: 0 },
       ]
       const onTabKeyDown = (event) => {
@@ -5238,7 +5276,7 @@ window.__ModuleLoader__.load({
         else if (event.key === 'ArrowLeft') next = (index - 1 + buttons.length) % buttons.length
         else next = (index + 1) % buttons.length
         buttons[next]?.focus()
-        if (tabs[next]) setTab(tabs[next].id)
+        if (tabs[next]) selectTab(tabs[next].id)
       }
 
       return h(
@@ -5274,9 +5312,12 @@ window.__ModuleLoader__.load({
                   h('span', { className: 'lsync-sep', 'aria-hidden': 'true' }, '·'),
                   h(
                     'span',
-                    { className: statusPillClass(agent.status), 'aria-label': t('statusLabel') + '：' + (agent.statusLabel || t('idle')) },
+                    {
+                      className: statusPillClass(connected ? 'connected' : agent.status),
+                      'aria-label': t('statusLabel') + '：' + (connected ? t('connected') : agent.statusLabel || t('idle')),
+                    },
                     h('span', { className: 'lsync-dot ' + (connected ? 'online' : ''), 'aria-hidden': 'true' }),
-                    agent.statusLabel || t('idle'),
+                    connected ? t('connected') : agent.statusLabel || t('idle'),
                   ),
                 ),
               ),
@@ -5292,7 +5333,7 @@ window.__ModuleLoader__.load({
                   type: 'button',
                   className: 'lsync-btn primary',
                   onClick: () => {
-                    setTab('connect')
+                    selectTab('connect')
                     document.getElementById?.('lsync-tab-connect')?.focus()
                   },
                 },
@@ -5330,7 +5371,7 @@ window.__ModuleLoader__.load({
                   tabIndex: tab === item.id ? 0 : -1,
                   className: 'lsync-tab',
                   'data-active': String(tab === item.id),
-                  onClick: () => setTab(item.id),
+                  onClick: () => selectTab(item.id),
                   onKeyDown: onTabKeyDown,
                 },
                 h(Icon, { name: item.icon, size: 15 }),

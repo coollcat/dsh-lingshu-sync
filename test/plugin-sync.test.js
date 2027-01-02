@@ -1692,3 +1692,98 @@ test('refresh 检测 Fairy 设置与凭据变化并自动重新发布', async ()
   const stable = await sync.refresh()
   assert.equal(stable.changed, false)
 })
+
+test('descriptor 缓存：TTL 内复用 settings 描述，过期后重新读取', () => {
+  const { dir: profile } = makeProfile()
+  let clock = 1_000
+  let describes = 0
+  const base = makeSettings()
+  const settings = {
+    ...base,
+    describe: () => {
+      describes += 1
+      return base.describe()
+    },
+  }
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot: tmpDir('lingshu-sync-root-'),
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings,
+    descriptorTtlMs: 5_000,
+    now: () => clock,
+  })
+  sync.snapshot()
+  assert.equal(describes, 1)
+  clock += 4_000
+  sync.snapshot()
+  assert.equal(describes, 1)
+  clock += 2_000
+  sync.snapshot()
+  assert.equal(describes, 2)
+})
+
+test('refresh 并发合流：同时触发只解析一次凭据', async () => {
+  const { dir: profile } = makeProfile()
+  const dshHome = tmpDir('lingshu-dsh-home-')
+  writeJson(path.join(dshHome, 'storages', 'fairy-skin', 'settings.json'), { motion: 'full' })
+  let resolves = 0
+  const creds = {
+    resolve: async (ref) => {
+      resolves += 1
+      await new Promise((resolve) => setTimeout(resolve, 10))
+      return ref === 'AMAP_API_KEY' ? { value: 'key-1' } : undefined
+    },
+  }
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot: tmpDir('lingshu-sync-root-'),
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings: makeSettings(),
+    dshHome,
+    getCredentials: () => creds,
+  })
+  const [first, second] = await Promise.all([sync.refresh(), sync.refresh()])
+  assert.deepEqual(first, second)
+  assert.ok(resolves > 0)
+  const perCall = resolves
+  await sync.refresh()
+  assert.equal(resolves, perCall * 2, '串行刷新各自执行一次，不与上一轮残留合并')
+})
+
+test('refresh 限频：间隔内复用结果，force 立即刷新', async () => {
+  const { dir: profile } = makeProfile()
+  const dshHome = tmpDir('lingshu-dsh-home-')
+  writeJson(path.join(dshHome, 'storages', 'fairy-skin', 'settings.json'), { motion: 'full' })
+  let clock = 10_000
+  let resolves = 0
+  const creds = {
+    resolve: async (ref) => {
+      resolves += 1
+      return ref === 'AMAP_API_KEY' ? { value: 'key-1' } : undefined
+    },
+  }
+  const sync = createPluginSync({
+    stateDir: tmpDir('lingshu-state-'),
+    syncRoot: tmpDir('lingshu-sync-root-'),
+    profileDir: profile,
+    deviceId: 'ps_test',
+    settings: makeSettings(),
+    dshHome,
+    getCredentials: () => creds,
+    refreshMinIntervalMs: 3_000,
+    now: () => clock,
+  })
+  await sync.refresh()
+  const first = resolves
+  clock += 1_000
+  await sync.refresh()
+  assert.equal(resolves, first, '限频窗口内不重复解析凭据')
+  await sync.refresh({ force: true })
+  assert.equal(resolves, first * 2, 'force 跳过限频')
+  clock += 4_000
+  await sync.refresh()
+  assert.equal(resolves, first * 3, '窗口过后重新解析')
+})

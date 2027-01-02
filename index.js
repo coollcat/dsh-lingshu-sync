@@ -327,6 +327,9 @@ export function apply(ctx, config = {}) {
     getPluginManager: () => ctx.get('pluginManager'),
     getCredentials: () => ctx.get('credentials'),
     dshHome,
+    // 状态轮询频繁，settings 描述与凭据巡检在短时间内可复用；本机设置变更由写操作主动失效。
+    descriptorTtlMs: 6000,
+    refreshMinIntervalMs: 3000,
   })
   const skillSync = createSkillSync({
     stateDir: path.join(dataDir, 'agent'),
@@ -385,11 +388,10 @@ export function apply(ctx, config = {}) {
         const pathname = url.pathname.replace(new RegExp(`^${MOUNT_PATH}`), '') || '/'
 
         if (pathname === '/api/plugin/status' && (req.method ?? 'GET') === 'GET') {
-          try {
-            await pluginSync.refresh()
-          } catch (error) {
-            agent.log(`插件同步刷新失败：${error.message}`)
-          }
+          // 状态轮询频繁：刷新在后台合流执行，不阻塞本次响应，结果由下一次轮询带回。
+          void pluginSync
+            .refresh()
+            .catch((error) => agent.log(`插件同步刷新失败：${error.message}`))
           sendJson(res, 200, {
             ok: true,
             role,
@@ -466,7 +468,7 @@ export function apply(ctx, config = {}) {
         if (pathname === '/api/plugin/plugin-sync' && req.method === 'PUT') {
           const body = await readJson(req)
           try {
-            await pluginSync.refresh({ publishChanges: false })
+            await pluginSync.refresh({ publishChanges: false, force: true })
             sendJson(res, 200, { ok: true, pluginSync: pluginSync.update(body) })
           } catch (error) {
             sendJson(res, 400, { ok: false, error: error.message })
