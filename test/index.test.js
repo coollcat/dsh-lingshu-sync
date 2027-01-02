@@ -241,3 +241,45 @@ test('prefix 路由：skill 同步读取、更新与扫描', async () => {
     await state.disposer?.()
   }
 })
+
+test('prefix 路由：所有者设置与清除设备备注名', async () => {
+  const { state } = setupPlugin()
+  const app = await listen(state.registered.handler)
+  try {
+    assert.equal(
+      state.registered.auth({ url: new URL('http://x/lingshu-sync/api/plugin/devices/abc/alias') }),
+      'required',
+    )
+    const created = await jsonFetch(`${app.baseUrl}/lingshu-sync/api/pairing`, {
+      method: 'POST',
+      body: JSON.stringify({ mode: 'lan' }),
+    })
+    const paired = await jsonFetch(`${app.baseUrl}/lingshu-sync/api/pair`, {
+      method: 'POST',
+      body: JSON.stringify({ code: created.payload.pairing.code, deviceName: 'home-本机', os: { platform: 'win32' } }),
+    })
+    const id = paired.payload.device.id
+    const saved = await jsonFetch(`${app.baseUrl}/lingshu-sync/api/plugin/devices/${id}/alias`, {
+      method: 'PUT',
+      body: JSON.stringify({ alias: '家里的电脑' }),
+    })
+    assert.equal(saved.status, 200)
+    assert.equal(saved.payload.device.alias, '家里的电脑')
+    const list = await jsonFetch(`${app.baseUrl}/lingshu-sync/api/devices`)
+    assert.equal(list.payload.devices[0].alias, '家里的电脑')
+    const cleared = await jsonFetch(`${app.baseUrl}/lingshu-sync/api/plugin/devices/${id}/alias`, {
+      method: 'PUT',
+      body: JSON.stringify({ alias: '' }),
+    })
+    assert.equal(cleared.status, 200)
+    assert.equal(cleared.payload.device.alias, '')
+    const missing = await jsonFetch(`${app.baseUrl}/lingshu-sync/api/plugin/devices/nope/alias`, {
+      method: 'PUT',
+      body: JSON.stringify({ alias: 'x' }),
+    })
+    assert.equal(missing.status, 404)
+  } finally {
+    await app.close()
+    await state.disposer?.()
+  }
+})

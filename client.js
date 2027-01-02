@@ -62,6 +62,12 @@ window.__ModuleLoader__.load({
       colStatus: '连接状态',
       colLatency: '延迟',
       colActions: '操作',
+      alias: '备注名',
+      aliasEdit: '备注',
+      aliasPlaceholder: '例如：家里的电脑',
+      aliasEditHint: '设置这个设备在来源里显示的名字',
+      aliasHelp: '留空则显示设备名称',
+      save: '保存',
       online: '在线',
       offline: '离线',
       remove: '删除',
@@ -356,6 +362,12 @@ window.__ModuleLoader__.load({
       colStatus: 'Status',
       colLatency: 'Latency',
       colActions: '',
+      alias: 'Alias',
+      aliasEdit: 'Alias',
+      aliasPlaceholder: 'e.g. Home PC',
+      aliasEditHint: 'Name this device shows as a source',
+      aliasHelp: 'Leave empty to use the device name',
+      save: 'Save',
       online: 'Online',
       offline: 'Offline',
       remove: 'Remove',
@@ -1279,6 +1291,25 @@ window.__ModuleLoader__.load({
       .lsync-table tr:last-child td { border-bottom: none; }
       .lsync-cell-main { font-weight: 550; }
       .lsync-cell-sub { color: var(--dsw-alias-label-secondary); font-size: 11.5px; margin-top: 2px; }
+      .lsync-alias-btn {
+        margin-left: 6px;
+        padding: 1px 6px;
+        font-size: 11px;
+        line-height: 1.5;
+        vertical-align: baseline;
+      }
+      .lsync-alias-form { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+      .lsync-alias-input {
+        width: 150px;
+        max-width: 100%;
+        padding: 3px 6px;
+        font-size: 12px;
+        color: var(--dsw-alias-label-primary);
+        background: var(--dsw-alias-bg-layer-1);
+        border: 1px solid var(--dsw-alias-border-l2);
+        border-radius: 6px;
+      }
+      .lsync-alias-input:focus { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: -1px; }
       .lsync-peers { display: grid; gap: 8px; }
       .lsync-peer {
         display: flex;
@@ -1851,7 +1882,103 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function DeviceTable({ t, devices, onRemove }) {
+    function DeviceAliasCell({ t, device, onSaveAlias }) {
+      const [editing, setEditing] = useState(false)
+      const [draft, setDraft] = useState('')
+      const [saving, setSaving] = useState(false)
+      const [error, setError] = useState('')
+      const [pending, setPending] = useState(null)
+      const alias = pending ?? device.alias ?? ''
+
+      useEffect(() => {
+        if (pending !== null && (device.alias ?? '') === pending) setPending(null)
+      }, [device.alias, pending])
+
+      const startEdit = () => {
+        setDraft(device.alias ?? '')
+        setError('')
+        setEditing(true)
+      }
+
+      const save = async () => {
+        if (saving) return
+        setSaving(true)
+        setError('')
+        try {
+          const saved = await onSaveAlias(device.id, draft)
+          setPending(saved?.alias ?? '')
+          setEditing(false)
+        } catch (failure) {
+          setError(failure?.message || String(failure))
+        } finally {
+          setSaving(false)
+        }
+      }
+
+      if (editing) {
+        return h(
+          'div',
+          null,
+          h(
+            'div',
+            { className: 'lsync-alias-form' },
+            h('input', {
+              className: 'lsync-alias-input',
+              value: draft,
+              maxLength: 40,
+              placeholder: t('aliasPlaceholder'),
+              'aria-label': t('alias'),
+              title: t('aliasEditHint'),
+              disabled: saving,
+              onChange: (event) => setDraft(event.target.value),
+              onKeyDown: (event) => {
+                if (event.key === 'Enter') save()
+                else if (event.key === 'Escape') setEditing(false)
+              },
+            }),
+            h(
+              'button',
+              { type: 'button', className: 'lsync-btn primary', disabled: saving, onClick: save },
+              t('save'),
+            ),
+            h(
+              'button',
+              { type: 'button', className: 'lsync-btn subtle', disabled: saving, onClick: () => setEditing(false) },
+              t('cancel'),
+            ),
+          ),
+          h('div', { className: 'lsync-cell-sub' }, t('aliasHelp')),
+          error ? h('div', { className: 'lsync-error' }, error) : null,
+        )
+      }
+
+      return h(
+        'div',
+        null,
+        h(
+          'div',
+          { className: 'lsync-cell-main' },
+          alias || device.name,
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'lsync-btn subtle lsync-alias-btn',
+              title: t('aliasEditHint'),
+              onClick: startEdit,
+            },
+            t('aliasEdit'),
+          ),
+        ),
+        h(
+          'div',
+          { className: 'lsync-cell-sub' },
+          alias ? `${device.name} · ${device.type}` : device.type,
+        ),
+      )
+    }
+
+    function DeviceTable({ t, devices, onRemove, onSaveAlias }) {
       if (!devices.length) {
         return h(EmptyState, { icon: 'server', title: t('noDevices'), hint: t('noDevicesHint') })
       }
@@ -1873,8 +2000,7 @@ window.__ModuleLoader__.load({
                 h(
                   'td',
                   { 'data-label': t('colName') },
-                  h('div', { className: 'lsync-cell-main' }, device.name),
-                  h('div', { className: 'lsync-cell-sub' }, device.type),
+                  h(DeviceAliasCell, { t, device, onSaveAlias }),
                 ),
                 h('td', { 'data-label': t('colMode') }, modeLabel(t, device.mode)),
                 h('td', { className: 'lsync-mono', 'data-label': t('colOnline') }, device.connectedAtText),
@@ -2117,6 +2243,14 @@ window.__ModuleLoader__.load({
         }
       }
 
+      const saveAlias = async (deviceId, alias) => {
+        const payload = await request(`/api/plugin/devices/${encodeURIComponent(deviceId)}/alias`, {
+          method: 'PUT',
+          body: JSON.stringify({ alias }),
+        })
+        return payload.device
+      }
+
       const remaining = pairing ? pairing.expiresAt - Date.now() : 0
       const expired = pairing ? pairing.expired || remaining <= 0 : false
       void tick
@@ -2185,7 +2319,7 @@ window.__ModuleLoader__.load({
             h('h3', { className: 'lsync-card-title' }, t('devices')),
             h('span', { className: 'lsync-pill' }, t('deviceCount').replace('{n}', String(devices.length))),
           ),
-          h(DeviceTable, { t, devices, onRemove: removeDevice }),
+          h(DeviceTable, { t, devices, onRemove: removeDevice, onSaveAlias: saveAlias }),
         ),
       )
     }

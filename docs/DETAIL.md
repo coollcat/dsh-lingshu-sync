@@ -37,6 +37,12 @@
 - 必填，1–40 字符，全局唯一（大小写不敏感）。
 - 重复时连接被阻止，提示「名称已存在，请修改」。
 
+## 设备备注名与来源
+
+- Web 端「连接与设备 → 已接入设备」每行可点「备注」就地设置备注名（≤40 字符，可留空恢复设备名称）。配对名称不变、不参与唯一性校验，仅用于展示与来源标签。
+- 备注名由所有者会话接口 `PUT /api/plugin/devices/:id/alias`（请求体 `{ alias }`）写入 `dataDir/registry.json` 的设备记录，`GET /api/plugin/status` 与 SSE `devices` 事件中的设备都带 `alias` 字段；`registry.json` 多进程共用时每次操作前重读磁盘，避免旧快照覆盖。
+- 记忆文件的来源：第一次经 `PUT /api/memory/file` 落到核心端时记入 `dataDir/memory-origins.json`（按记忆根相对路径记录 `{ deviceId, at }`），之后本机或对端改写（如 access_count 更新）不改来源；本机原生创建的文件没有记录，视为核心端本机。删除文件时对应记录一并清除。
+
 ## 配置
 
 插件在 `cordis.patch.yml` 中的配置项：

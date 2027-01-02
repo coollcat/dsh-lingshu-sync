@@ -1,5 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import { createRegistry } from '../lib/registry.js'
 import { CODE_TTL_MS, OFFLINE_AFTER_MS } from '../lib/protocol.js'
 
@@ -158,4 +161,44 @@ test('生成新配对码时清理已过期的旧码', () => {
   assert.equal(registry.state.codes[first.record.code], undefined)
   assert.ok(registry.state.codes[second.record.code])
   assert.equal(Object.keys(registry.state.codes).length, 1)
+})
+
+test('设备备注名：设置、清除与长度校验', () => {
+  const { registry } = setup()
+  const { record } = registry.createCode('lan')
+  const paired = registry.pair({ code: record.code, deviceName: 'home-本机', os: { platform: 'win32' } })
+  assert.equal(paired.device.alias, '')
+  const saved = registry.setDeviceAlias(paired.device.id, '  家里的电脑  ')
+  assert.equal(saved.ok, true)
+  assert.equal(saved.device.alias, '家里的电脑')
+  assert.equal(registry.listDevices()[0].alias, '家里的电脑')
+  assert.equal(registry.state.devices[paired.device.id].name, 'home-本机')
+  const tooLong = registry.setDeviceAlias(paired.device.id, 'x'.repeat(41))
+  assert.equal(tooLong.ok, false)
+  assert.equal(tooLong.status, 400)
+  const invalid = registry.setDeviceAlias(paired.device.id, 123)
+  assert.equal(invalid.status, 400)
+  const missing = registry.setDeviceAlias('missing', '任意')
+  assert.equal(missing.status, 404)
+  const cleared = registry.setDeviceAlias(paired.device.id, '')
+  assert.equal(cleared.ok, true)
+  assert.equal(cleared.device.alias, '')
+})
+
+test('两个实例共用 registry 文件时，备注名不会被旧快照的心跳覆盖', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lingshu-registry-shared-'))
+  const file = path.join(dir, 'registry.json')
+  const a = createRegistry({ file })
+  const b = createRegistry({ file })
+  const created = a.createCode('lan')
+  const paired = a.pair({ code: created.record.code, deviceName: '家里的电脑', os: { platform: 'win32' } })
+  assert.equal(paired.ok, true)
+  const alias = b.setDeviceAlias(paired.device.id, '客厅主机')
+  assert.equal(alias.ok, true)
+  // a 的内存状态还停留在配对时；心跳前的重读不能把它写回去。
+  const beat = a.heartbeat(paired.device.id, paired.token, { latencyMs: 12 })
+  assert.equal(beat.ok, true)
+  assert.equal(a.listDevices()[0].alias, '客厅主机')
+  const raw = JSON.parse(fs.readFileSync(file, 'utf8'))
+  assert.equal(raw.devices[paired.device.id].alias, '客厅主机')
 })

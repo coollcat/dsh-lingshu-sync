@@ -52,7 +52,10 @@ const memoryRoot =
   path.join(os.homedir(), '.dsh', '.dsh-memory', 'data', 'mdcg')
 
 const registry = createRegistry({ file: path.join(dataDir, 'registry.json') })
-const memory = createMemoryService({ root: memoryRoot })
+const memory = createMemoryService({
+  root: memoryRoot,
+  originFile: path.join(dataDir, 'memory-origins.json'),
+})
 const app = createSyncServer({ registry, memory })
 
 const address = await app.listen({ host, port })
