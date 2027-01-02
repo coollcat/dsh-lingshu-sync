@@ -303,7 +303,10 @@ export function apply(ctx, config = {}) {
     explicitMemoryRoot || lingshu.readConfiguredRoot() || defaultMemoryRoot
 
   const registry = createRegistry({ file: path.join(dataDir, 'registry.json') })
-  const memory = createMemoryService({ root: resolveMemoryRoot })
+  const memory = createMemoryService({
+    root: resolveMemoryRoot,
+    originFile: path.join(dataDir, 'memory-origins.json'),
+  })
   const router = createApiRouter({ registry, memory, mountPath: MOUNT_PATH })
   router.startTicker()
 
@@ -616,6 +619,19 @@ export function apply(ctx, config = {}) {
           }
           router.broadcastDevices()
           sendJson(res, 200, { ok: true, removed: result.name })
+          return
+        }
+
+        const ownerDeviceAliasMatch = /^\/api\/plugin\/devices\/([^/]+)\/alias$/.exec(pathname)
+        if (ownerDeviceAliasMatch && req.method === 'PUT') {
+          const body = await readJson(req)
+          const result = registry.setDeviceAlias(decodeURIComponent(ownerDeviceAliasMatch[1]), body.alias)
+          if (!result.ok) {
+            sendJson(res, result.status ?? 404, { ok: false, error: result.error })
+            return
+          }
+          router.broadcastDevices()
+          sendJson(res, 200, { ok: true, device: result.device })
           return
         }
 
